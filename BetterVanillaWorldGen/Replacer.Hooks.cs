@@ -7,10 +7,47 @@ public static partial class Replacer
 	private static List<GenPass>? GenPasses;
 	public static List<Hook>? TimerHooks;
 
+	// When another mod hooked one of these vanilla methods, the overhauled replacement would silently skip their hook
+	// (ours is added last, so it runs first and never called orig). In that case we call orig instead.
+	private static bool OverhaulHooksApplied;
+	private static bool YieldDesertHive;
+	private static bool YieldBuriedChest;
+	private static bool YieldTraps;
+	public static bool YieldTrapsToOtherMods => YieldTraps;
+	private static bool YieldDesertDescription;
+
+	private static bool ShouldYield(MethodBase? method, string description)
+	{
+		if (method == null || !WorldgenSettings.Instance.YieldToOtherMods)
+			return false;
+		HashSet<string> owners = ModCompatibility.ForeignHookOwners(method);
+		if (owners.Count == 0)
+			return false;
+		AdvancedWorldGenMod.Instance.Logger.Info(
+			$"{description} is modified by {string.Join(", ", owners)}, using the vanilla version so their changes apply");
+		return true;
+	}
+
+	private static MethodInfo? FindStatic(Type type, string name)
+	{
+		return type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+			.FirstOrDefault(method => method.Name == name);
+	}
+
 	public static void WorldgenReplace()
 	{
-		if (WorldgenSettings.Instance.FasterWorldgen)
+		if (GameVersion.OverhaulActive)
 		{
+			OverhaulHooksApplied = true;
+			YieldDesertHive = ShouldYield(FindStatic(typeof(DesertHive), "Place"), "DesertHive.Place");
+			YieldBuriedChest = ShouldYield(typeof(WorldGen).GetMethod(nameof(WorldGen.AddBuriedChest),
+					new[] { typeof(int), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(bool), typeof(ushort) }),
+				"WorldGen.AddBuriedChest");
+			YieldTraps = ShouldYield(FindStatic(typeof(WorldGen), "placeTrap"), "WorldGen.placeTrap");
+			YieldDesertDescription = ShouldYield(
+				FindStatic(typeof(DesertDescription), "CreateFromPlacement"),
+				"DesertDescription.CreateFromPlacement");
+
 			On_DesertHive.Place += ReplaceDesertHive;
 			On_WorldGen.AddBuriedChest_int_int_int_bool_int_bool_ushort += ReplaceChest;
 			On_WorldGen.placeTrap += PlaceTraps.ReplaceTraps;
@@ -27,8 +64,9 @@ public static partial class Replacer
 
 	public static void WorldgenUnreplace()
 	{
-		if (WorldgenSettings.Instance.FasterWorldgen)
+		if (OverhaulHooksApplied)
 		{
+			OverhaulHooksApplied = false;
 			On_DesertHive.Place -= ReplaceDesertHive;
 			On_WorldGen.AddBuriedChest_int_int_int_bool_int_bool_ushort -= ReplaceChest;
 			On_WorldGen.placeTrap -= PlaceTraps.ReplaceTraps;
@@ -56,18 +94,28 @@ public static partial class Replacer
 	private static void ReplaceDesertHive(On_DesertHive.orig_Place orig,
 		DesertDescription description)
 	{
+		if (YieldDesertHive)
+		{
+			orig(description);
+			return;
+		}
+
 		ModifiedDesertHive.Place(description);
 	}
 
 	private static bool ReplaceChest(On_WorldGen.orig_AddBuriedChest_int_int_int_bool_int_bool_ushort orig, int i,
 		int j, int contain, bool notNearOtherChests, int style, bool trySlope, ushort chestTileType)
 	{
+		if (YieldBuriedChest)
+			return orig(i, j, contain, notNearOtherChests, style, trySlope, chestTileType);
 		return GenerationChests.AddBuriedChest(i, j, contain, notNearOtherChests, style, chestTileType);
 	}
 
 	private static DesertDescription ReplaceDesertDescriptionCreation(
 		On_DesertDescription.orig_CreateFromPlacement orig, Point origin)
 	{
+		if (YieldDesertDescription)
+			return orig(origin);
 		return Desert.CreateFromPlacement(origin);
 	}
 

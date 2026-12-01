@@ -10,7 +10,12 @@ public class DrunkOptions
 		ILCursor cursor = new(il);
 
 		for (int i = 0; i < 3; i++)
-			cursor.GotoNext(MoveType.Before, instruction => instruction.MatchLdsfld<WorldGen>("drunkWorldGen"));
+			if (!cursor.TryGotoNext(MoveType.Before, instruction => instruction.MatchLdsfld<WorldGen>("drunkWorldGen")))
+			{
+				// Nothing edited yet: safe to give up if another mod rewrote MakeDungeon
+				AdvancedWorldGenMod.Instance.Logger.Warn("WorldGen.MakeDungeon was changed by another mod, the Crimruption dungeon chest edit is skipped");
+				return;
+			}
 
 		OrOptionContainsCrimruption(cursor);
 	}

@@ -2,8 +2,9 @@ namespace AdvancedWorldGen.UI.InputUI.List;
 
 public class ValuesList : FocusElement
 {
-	public static bool SkipFrame;
 	public Array EnumValues;
+	private bool ExpandQueued;
+	private bool CollapseQueued;
 
 	public InputBox<string> ParentBox;
 	public List<UIElement> ShownOptions;
@@ -17,24 +18,50 @@ public class ValuesList : FocusElement
 
 	public override string DisplayText => ParentBox.Value;
 
+	// The UI tree can't be changed while it is being updated, so expanding/collapsing is deferred to after the draw
 	public override void Focus()
 	{
 		base.Focus();
 
-		Main.OnPostDraw += ExpandList;
+		if (CollapseQueued)
+		{
+			Main.OnPostDraw -= CollapseList;
+			CollapseQueued = false;
+		}
+
+		if (!ExpandQueued && ShownOptions.Count == 0)
+		{
+			Main.OnPostDraw += ExpandList;
+			ExpandQueued = true;
+		}
 	}
 
 	public override void Unfocus()
 	{
 		base.Unfocus();
 
-		Main.OnPostDraw += CollapseList;
+		if (ExpandQueued)
+		{
+			Main.OnPostDraw -= ExpandList;
+			ExpandQueued = false;
+		}
+
+		if (!CollapseQueued)
+		{
+			Main.OnPostDraw += CollapseList;
+			CollapseQueued = true;
+		}
+	}
+
+	protected override bool Owns(UIElement element)
+	{
+		return ShownOptions.Any(option => IsInside(element, option));
 	}
 
 	public void ExpandList(GameTime gameTime)
 	{
 		UIList? parentList = null;
-		UIPanel parentPanel = null!;
+		UIPanel? parentPanel = null;
 		UIElement? currentElement = this;
 		while (currentElement != null)
 		{
@@ -49,6 +76,11 @@ public class ValuesList : FocusElement
 					break;
 			}
 		}
+
+		Main.OnPostDraw -= ExpandList;
+		ExpandQueued = false;
+		if (parentPanel?.Parent == null || !IsTheCurrentFocus)
+			return; // The menu was closed before the list could open
 
 		CalculatedStyle windowDimension = parentPanel.GetDimensions();
 		float top = ParentBox.Top.Pixels + ParentBox.Height.Pixels - (parentList?.ViewPosition ?? 0f) +
@@ -73,21 +105,17 @@ public class ValuesList : FocusElement
 			option.OnMouseOut += UIChanger.FadedMouseOut;
 			ShownOptions.Add(option);
 			parentPanel.Parent.Append(option);
+			option.Recalculate();
 		}
-
-		Main.OnPostDraw -= ExpandList;
 	}
 
 	public void CollapseList(GameTime gameTime)
 	{
-		SkipFrame = !SkipFrame;
-		if (!SkipFrame)
-		{
-			foreach (UIElement option in ShownOptions) option.Remove();
-			ShownOptions.Clear();
+		foreach (UIElement option in ShownOptions) option.Remove();
+		ShownOptions.Clear();
 
-			Main.OnPostDraw -= CollapseList;
-		}
+		Main.OnPostDraw -= CollapseList;
+		CollapseQueued = false;
 	}
 
 	protected override void DrawSelf(SpriteBatch spriteBatch)

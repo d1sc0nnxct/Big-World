@@ -5,7 +5,8 @@ public static class HardmodeConversion
 	public static void ReplaceHardmodeConversion(On_WorldGen.orig_GERunner orig, int baseX, int baseY, double baseSpeedX,
 		double baseSpeedY, bool good)
 	{
-		if (!WorldgenSettings.Instance.FasterWorldgen)
+		if (!WorldgenSettings.Instance.FasterWorldgen ||
+		    ModCompatibility.ShouldYield(typeof(WorldGen), nameof(WorldGen.GERunner)))
 		{
 			orig(baseX, baseY, baseSpeedX, baseSpeedY, good);
 			return;

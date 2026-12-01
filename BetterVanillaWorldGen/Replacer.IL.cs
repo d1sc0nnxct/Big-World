@@ -1,4 +1,4 @@
-﻿using Mono.Cecil;
+using Mono.Cecil;
 using MonoMod.Utils;
 
 namespace AdvancedWorldGen.BetterVanillaWorldGen;
@@ -13,25 +13,40 @@ public static partial class Replacer
 
 		Hooks = new List<ILHook>();
 
-		if (OptionHelper.OptionsContains("Celebrationmk10.Painted"))
+		// These edits look for vanilla code shapes; if another mod already rewrote them, skip the edit instead of
+		// failing the whole world generation.
+		try
 		{
-			cursor.GotoNext(MoveType.After, instruction => instruction.MatchLdstr("Final Cleanup"));
-			WorldGenLegacyMethod finalCleanup =
-				(WorldGenLegacyMethod)((FieldReference)cursor.Next.Operand).ResolveReflection().GetValue(null);
-			Hooks.Add(new ILHook(finalCleanup.Method, CelebrationFinisher));
+			if (OptionHelper.OptionsContains("Celebrationmk10.Painted"))
+			{
+				cursor.GotoNext(MoveType.After, instruction => instruction.MatchLdstr("Final Cleanup"));
+				WorldGenLegacyMethod finalCleanup =
+					(WorldGenLegacyMethod)((FieldReference)cursor.Next.Operand).ResolveReflection().GetValue(null);
+				Hooks.Add(new ILHook(finalCleanup.Method, CelebrationFinisher));
+			}
+		}
+		catch (Exception exception)
+		{
+			AdvancedWorldGenMod.Instance.Logger.Warn("Could not apply the Celebrationmk10.Painted edit, another mod probably changed Final Cleanup", exception);
 		}
 
-		Hooks.Add(new ILHook(
-			typeof(WorldGen).GetMethod("FinishTenthAnniversaryWorld", BindingFlags.NonPublic | BindingFlags.Static),
-			CelebrationPaint));
+		try
+		{
+			Hooks.Add(new ILHook(
+				typeof(WorldGen).GetMethod("FinishTenthAnniversaryWorld", BindingFlags.NonPublic | BindingFlags.Static),
+				CelebrationPaint));
+		}
+		catch (Exception exception)
+		{
+			AdvancedWorldGenMod.Instance.Logger.Warn("Could not apply the Celebrationmk10 paint edit", exception);
+		}
 	}
 
 	private static void ILUnreplace()
 	{
-		foreach (ILHook ilHook in Hooks)
-		{
-			ilHook.Dispose();
-		}
+		if (Hooks != null)
+			foreach (ILHook ilHook in Hooks)
+				ilHook.Dispose();
 
 		IL_WorldGen.AddGenPasses -= ILReplace;
 		Hooks = null;

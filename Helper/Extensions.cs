@@ -7,7 +7,7 @@ public static class Extensions
 	public static bool TryReplacePass(this List<GenPass> genPasses, string passName, GenPass newPass)
 	{
 		int index = genPasses.FindIndex(pass => pass.Name == passName);
-		if (index == -1 || genPasses[index].GetType().Assembly != typeof(PassLegacy).Assembly)
+		if (index == -1 || !ModCompatibility.IsVanillaPass(genPasses[index]) || !genPasses[index].Enabled)
 			return false;
 		genPasses[index] = newPass;
 		return true;

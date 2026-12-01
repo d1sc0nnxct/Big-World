@@ -1,0 +1,9 @@
+﻿{
+  "CustomSizes": {
+    "SizeX": "Ширина :",
+    "SizeY": "Высота :",
+    "TempleMultiplier": "Множитель размера Храма джунглей :",
+    "DungeonMultiplier": "Множитель размера Данжа :",
+    "BeachMultiplier": "Множитель размера пляжа :"
+  }
+}

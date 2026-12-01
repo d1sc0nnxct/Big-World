@@ -1,19 +1,16 @@
 namespace AdvancedWorldGen.BetterVanillaWorldGen.MicroBiomesStuff;
 
+/// <summary>
+/// Overhauled "Micro Biomes" pass. It used to be split into 8 passes plus an empty "Micro Biomes" placeholder, which
+/// moved the real work away from the name other mods anchor their passes on ("insert before/after Micro Biomes").
+/// It is now a single pass with the vanilla name, running every part in order.
+/// </summary>
 public class MicroBiomes : ControlledWorldGenPass
 {
-	private readonly int Index;
-	private readonly string? Variation;
+	public const int PartCount = 8;
 
-	public MicroBiomes(int index) : base("Micro Biomes", 0)
+	public MicroBiomes() : base("Micro Biomes", 3547.4304f)
 	{
-		Index = index;
-		if (index != -1)
-		{
-			Variation = GetVariationFromIndex();
-			Name = "Micro Biomes " + Variation;
-			Weight = 3547.4304f / 8;
-		}
 	}
 
 	protected override void ApplyPass()
@@ -21,8 +18,19 @@ public class MicroBiomes : ControlledWorldGenPass
 		WorldGenConfiguration configuration = GenVars.configuration;
 		Configuration = configuration.GetPassConfiguration("Micro Biomes");
 
-		Progress.Message = Language.GetTextValue("LegacyWorldGen.76") + ".." + Variation;
-		switch (Index)
+		for (int part = 1; part <= PartCount; part++)
+		{
+			Progress.Set(part - 1, PartCount);
+			ApplyPart(part, configuration);
+		}
+
+		Progress.Set(1f);
+	}
+
+	private void ApplyPart(int index, WorldGenConfiguration configuration)
+	{
+		Progress.Message = Language.GetTextValue("LegacyWorldGen.76") + ".." + GetVariationFromIndex(index);
+		switch (index)
 		{
 			case 1:
 				MakeDeadManChests(configuration);
@@ -62,9 +70,9 @@ public class MicroBiomes : ControlledWorldGenPass
 		}
 	}
 
-	private string GetVariationFromIndex()
+	private static string GetVariationFromIndex(int index)
 	{
-		return Index switch
+		return index switch
 		{
 			1 => "Dead Man's Chests",
 			2 => "Thin Ice",
@@ -227,7 +235,7 @@ public class MicroBiomes : ControlledWorldGenPass
 				    RandomUnderSurfaceWorldPoint((int)Main.worldSurface, 200, 10, 10),
 				    (int)worldGenLongRange.ScaledMinimum, (int)worldGenLongRange.ScaledMaximum))
 			{
-				Progress.Add(1, tracks, 0.5f);
+				Progress.Add(1, tracks, 0.5f / PartCount);
 				longTrackGenerated++;
 			}
 			else

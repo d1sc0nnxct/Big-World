@@ -14,7 +14,9 @@ public partial class DungeonPass : ControlledWorldGenPass
 		bool solidGround = false;
 		if (WorldGen.drunkWorldGen)
 		{
-			dungeonY = (int)Main.worldSurface + 70 * Main.maxTilesY / 1200;
+			// Vanilla uses a fixed 70 tiles below the surface. Scaling it with the world height put the drunk
+			// dungeon far too deep in big worlds (GitHub issue #11); only grow it a little for very tall worlds.
+			dungeonY = (int)Main.worldSurface + 70 + Math.Max(0, Main.maxTilesY - 2400) / 120;
 		}
 		else
 		{

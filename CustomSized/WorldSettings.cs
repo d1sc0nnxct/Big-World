@@ -109,10 +109,36 @@ public class WorldSettings
 		orig();
 	}
 
+	/// <summary>Rounds a size up to a whole number of sections (vanilla sizes all are).</summary>
+	public static int RoundToSections(int size, int sectionSize)
+	{
+		return (size + sectionSize - 1) / sectionSize * sectionSize;
+	}
+
+	/// <summary>
+	/// Terraria splits the world into 200 x 150 sections (Main.maxSectionsX = maxTilesX / 200, rounded down), so a
+	/// width like 4201 leaves a strip of tiles outside every section and generation fails. Round custom sizes up.
+	/// </summary>
+	public static void RoundParamsToSections()
+	{
+		if (Params.SizeX <= 0 || Params.SizeY <= 0)
+			return;
+		int roundedX = RoundToSections(Params.SizeX, Main.sectionWidth);
+		int roundedY = RoundToSections(Params.SizeY, Main.sectionHeight);
+		if (roundedX == Params.SizeX && roundedY == Params.SizeY)
+			return;
+
+		AdvancedWorldGenMod.Instance.Logger.Info(Language.GetTextValue("Mods.AdvancedWorldGen.InvalidSizes.Rounded",
+			Main.sectionWidth, Main.sectionHeight, roundedX, roundedY));
+		Params.SizeX = roundedX;
+		Params.SizeY = roundedY;
+	}
+
 	private static void SetWorldSize()
 	{
 		if (Params.SizeX != -1)
 		{
+			RoundParamsToSections();
 			Main.maxTilesX = Params.SizeX;
 			Main.maxTilesY = Params.SizeY;
 		}

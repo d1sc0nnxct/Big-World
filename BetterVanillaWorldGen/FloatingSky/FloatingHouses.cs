@@ -8,8 +8,9 @@ public class FloatingHouses : ControlledWorldGenPass
 
 	protected override void ApplyPass()
 	{
+		// Reads vanilla's island arrays, so it also works when the vanilla "Floating Islands" pass was kept
 		foreach (FloatingIslandInfo floatingIslandInfo in VanillaInterface.FloatingIslandInfos.Where(
-			         floatingIslandInfo => !floatingIslandInfo.IsLake))
+			         floatingIslandInfo => !floatingIslandInfo.IsLake).ToList())
 			WorldGen.IslandHouse(floatingIslandInfo.X, floatingIslandInfo.Y, floatingIslandInfo.Style);
 	}
 }

@@ -211,9 +211,12 @@ public class ModifiedWorld : ModSystem
 		Replacer.ReplaceGenPasses(tasks);
 		DrunkOptions.AddDrunkEdits(tasks);
 
-		tasks.TryReplacePass("Spawn Point", new SpawnPass());
+		// Only take over these vanilla passes when an option of this mod needs it, so other mods' changes to them apply
+		if (OptionHelper.OptionsContains("Celebrationmk10.BeachSpawn"))
+			Replacer.TryOverhaulPass(tasks, "Spawn Point", _ => new SpawnPass());
 
-		tasks.TryReplacePass("Guide", new NPCPass());
+		if (NPCPass.Needed())
+			Replacer.TryOverhaulPass(tasks, "Guide", vanilla => new NPCPass(vanilla), true);
 
 		HalloweenCommon.InsertTasks(tasks);
 

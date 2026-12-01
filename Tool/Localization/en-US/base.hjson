@@ -18,6 +18,14 @@
     "VanillaWeight": {
       "Label": "Less accurate worldgen time prediction",
       "Tooltip": "Enable it to debug your mods faster not much sense to enable it otherwise."
+    },
+    "YieldToOtherMods": {
+      "Label": "Let other world generation mods win",
+      "Tooltip": "When another mod changes a vanilla generation step (dungeon, sky islands, temple...), the overhauled worldgen keeps the vanilla step for it so the other mod's changes are not lost.\nThe decisions are written to the log (client.log / server.log).\nDisable to always use the overhauled steps, like older versions."
+    },
+    "KeepVanillaPasses": {
+      "Label": "Never overhaul these passes",
+      "Tooltip": "Names of generation passes (for example Dungeon, Jungle Temple, Floating Island Houses) that the overhauled worldgen must leave vanilla."
     }
   },
   "WorldGenMessage": {
@@ -27,6 +35,7 @@
   },
   "InvalidSizes": {
     "TooBigFromRAM": "A world with a size of {0} x {1} is too big for this computer.",
+    "Rounded": "World sizes must be multiples of {0} x {1} (Terraria's section size). The size was rounded up to {2} x {3}.",
     "OverhauledMinX": "The world is known to not be able to generate under x={0}.",
     "OverhauledMinY": "The world is known to not be able to generate under y={0}.",
     "NormalMinX": "You need to enable the overhauled worldgen in the mod settings \nto be able to generate a world under x={0}.",

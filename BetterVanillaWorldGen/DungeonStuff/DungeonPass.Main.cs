@@ -13,6 +13,8 @@ public partial class DungeonPass
 
 	private static List<(int x, int y)> DungeonPlatforms = null!;
 
+	private const int MinRooms = 15;
+	private const int MaxChestTries = 200_000;
 	private static int DungeonEntranceX;
 	private static bool DungeonSurface;
 	private static double DungeonXStrength1;
@@ -101,6 +103,9 @@ public partial class DungeonPass
 		DungeonYStrength2 = WorldGen.genRand.Next(10, 15);
 
 		int maxRooms = (int)(Main.maxTilesX * Main.maxTilesY * Params.DungeonMultiplier / (1200 * 60));
+		// A dungeon needs some rooms to host the biome chests, statues... A tiny multiplier (e.g. 0.01) used to
+		// leave no room for them and generation looped forever
+		maxRooms = Math.Max(maxRooms, MinRooms);
 		maxRooms += WorldGen.genRand.Next(maxRooms / 3);
 
 		int num6 = 5;
@@ -778,15 +783,21 @@ public partial class DungeonPass
 			}
 
 			bool chestPlaced = false;
-			while (!chestPlaced)
+			int minY = (int)Main.worldSurface;
+			if (minY > GenVars.dMaxY)
+				minY = GenVars.dMinY;
+			for (int tries = 0; !chestPlaced && tries < MaxChestTries; tries++)
 			{
-				int randX = WorldGen.genRand.Next(GenVars.dMinX, GenVars.dMaxX);
-				int randY = WorldGen.genRand.Next((int)Main.worldSurface, GenVars.dMaxY);
+				int randX = WorldGen.genRand.Next(GenVars.dMinX, GenVars.dMaxX + 1);
+				int randY = WorldGen.genRand.Next(minY, GenVars.dMaxY + 1);
 				if (!Main.wallDungeon[Main.tile[randX, randY].WallType] || Main.tile[randX, randY].HasTile)
 					continue;
 
 				chestPlaced = GenerationChests.AddBuriedChest(randX, randY, contain, false, style2, chestTileType);
 			}
+
+			if (!chestPlaced)
+				AdvancedWorldGenMod.Instance.Logger.Warn($"The dungeon is too small to place the biome chest containing item {contain}");
 		}
 
 		int[] frameMult =

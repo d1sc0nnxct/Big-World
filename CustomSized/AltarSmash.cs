@@ -4,7 +4,8 @@ public static class AltarSmash
 {
 	public static void SmashAltar(On_WorldGen.orig_SmashAltar orig, int x, int y)
 	{
-		if (!WorldgenSettings.Instance.FasterWorldgen || ModLoader.TryGetMod("CalamityMod", out Mod _))
+		if (!WorldgenSettings.Instance.FasterWorldgen || ModLoader.TryGetMod("CalamityMod", out Mod _) ||
+		    ModCompatibility.ShouldYield(typeof(WorldGen), nameof(WorldGen.SmashAltar)))
 		{
 			orig(x, y);
 			return;

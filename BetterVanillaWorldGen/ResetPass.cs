@@ -5,13 +5,29 @@ public class ResetPass : ControlledWorldGenPass
     private static readonly MethodInfo ResetGenerator =
         typeof(WorldGen).GetMethod("ResetGenerator", BindingFlags.Static | BindingFlags.NonPublic)!;
 
-    public ResetPass() : base("Reset", 0.9667f)
+    /// <summary>
+    /// The vanilla "Reset" pass, when other mods hooked it. It is run first so their changes (forced dungeon side,
+    /// their own variables...) still happen, then the overhauled reset keeps the sides they chose.
+    /// </summary>
+    private readonly GenPass? HookedVanillaPass;
+
+    public ResetPass(GenPass? hookedVanillaPass = null) : base("Reset", 0.9667f)
     {
+        HookedVanillaPass = hookedVanillaPass;
     }
 
     protected override void ApplyPass()
     {
-        GenVars.crimsonLeft = WorldGen.genRand.NextBool(2);
+        int? forcedDungeonSide = null;
+        bool? forcedCrimsonLeft = null;
+        if (HookedVanillaPass != null)
+        {
+            HookedVanillaPass.Apply(Progress, Configuration);
+            forcedDungeonSide = GenVars.dungeonSide;
+            forcedCrimsonLeft = GenVars.crimsonLeft;
+        }
+
+        GenVars.crimsonLeft = forcedCrimsonLeft ?? WorldGen.genRand.NextBool(2);
         GenVars.numOceanCaveTreasure = 0;
         GenVars.skipDesertTileCheck = false;
         WorldGen.gen = true;
@@ -126,7 +142,7 @@ public class ResetPass : ControlledWorldGenPass
         WorldGen.RandomizeMoonState(WorldGen.genRand);
         WorldGen.TreeTops.CopyExistingWorldInfoForWorldGeneration();
 
-        int dungeonSide = WorldGen.genRand.NextBool(2) ? 1 : -1;
+        int dungeonSide = forcedDungeonSide is 1 or -1 ? forcedDungeonSide.Value : WorldGen.genRand.NextBool(2) ? 1 : -1;
         GenVars.dungeonSide = dungeonSide;
 
         int minShift;

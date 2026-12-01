@@ -19,11 +19,12 @@ public class WorldGenPreviewer : ModSystem
 
 	private static void Unpause()
 	{
-		Mod mod = ModLoader.GetMod("WorldGenPreviewer");
-		Assembly assembly = mod.GetType().Assembly;
-		Type type = assembly.GetType("WorldGenPreviewer.WorldGenPreviewerModWorld")!;
-		FieldInfo fieldInfo = type.GetField("continueWorldGen", BindingFlags.NonPublic | BindingFlags.Static)!;
-		fieldInfo.SetValue(null, true);
+		if (!ModLoader.TryGetMod("WorldGenPreviewer", out Mod mod))
+			return;
+		Type? type = mod.GetType().Assembly.GetType("WorldGenPreviewer.WorldGenPreviewerModWorld");
+		FieldInfo? fieldInfo = type?.GetField("continueWorldGen",
+			BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static);
+		fieldInfo?.SetValue(null, true);
 	}
 
 	private static void CancelClick(Action<object, UIMouseEvent, UIElement> action, object self, UIMouseEvent evt,

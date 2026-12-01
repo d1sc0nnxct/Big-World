@@ -1,9 +1,12 @@
-﻿namespace AdvancedWorldGen.BetterVanillaWorldGen.Traps;
+namespace AdvancedWorldGen.BetterVanillaWorldGen.Traps;
 
 public static class PlaceTraps
 {
 	public static bool ReplaceTraps(On_WorldGen.orig_placeTrap orig, int x, int y, int type)
 	{
+		if (Replacer.YieldTrapsToOtherMods)
+			return orig(x, y, type);
+
 		if (Vector2D.Distance(new Vector2D(x, y), GenVars.shimmerPosition) < 100.0)
 			return false;
 

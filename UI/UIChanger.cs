@@ -9,6 +9,7 @@ public class UIChanger
 	private GenerationProgress? Progress;
 	public Stopwatch Stopwatch;
 	private Thread Thread = null!;
+	private volatile bool Aborting;
 	public VanillaWorldGenConfigurator? VanillaWorldGenConfigurator;
 	public UIState UIWorldCreation;
 
@@ -31,6 +32,7 @@ public class UIChanger
 		{
 			threadContext ??= new GenerationProgress();
 			Progress = (GenerationProgress)threadContext;
+			Aborting = false;
 			Thread = new Thread(() =>
 			{
 				try
@@ -39,10 +41,25 @@ public class UIChanger
 				}
 				catch (Exception exception)
 				{
+					if (Aborting)
+						return; // Abort() already saved (or not) and handles the menu
+
+					// This used to be swallowed silently, leaving the player stuck on the loading screen with no log
+					AdvancedWorldGenMod.Instance.Logger.Error("World generation failed", exception);
 					if (Main.tile.Width > 0)
 					{
-						EmergencySaving("Failed");
+						try
+						{
+							EmergencySaving("Failed");
+						}
+						catch (Exception saveException)
+						{
+							AdvancedWorldGenMod.Instance.Logger.Error("Emergency save failed", saveException);
+						}
 					}
+
+					// Same behaviour as tModLoader's own world generation callback
+					Utils.ShowFancyErrorMessage(Language.GetTextValue("tModLoader.WorldGenError") + "\n" + exception, 0);
 				}
 			}) { Name = "WorldGen" };
 			Thread.Start();
@@ -99,15 +116,15 @@ public class UIChanger
 			uiTextPanel.OnMouseOver += (_, _) => SoundEngine.PlaySound(SoundID.MenuTick);
 			uiTextPanel.OnMouseOut += (_, _) => SoundEngine.PlaySound(SoundID.MenuTick);
 			uiTextPanel.OnLeftClick += Abort;
+			Stopwatch.Start();
 		}
-
-		Stopwatch.Start();
 	}
 
 	public void Abort(UIMouseEvent evt, UIElement listeningElement)
 	{
 		AdvancedWorldGenMod.Instance.Logger.Info("Worldgen aborted, ignore any exception below");
 		SoundEngine.PlaySound(SoundID.MenuClose);
+		Aborting = true;
 		Tilemap tiles = Main.tile;
 		Main.tile = new Tilemap();
 		WorldGen._genRand = null;

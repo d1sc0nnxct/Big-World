@@ -23,6 +23,15 @@ public class WorldgenSettings : ModConfig
 	[TooltipKey("$Mods.AdvancedWorldGen.Config.ZenithEnabler.Tooltip")]
 	public bool ZenithEnabler;
 
+	[DefaultValue(true)]
+	[LabelKey("$Mods.AdvancedWorldGen.Config.YieldToOtherMods.Label")]
+	[TooltipKey("$Mods.AdvancedWorldGen.Config.YieldToOtherMods.Tooltip")]
+	public bool YieldToOtherMods = true;
+
+	[LabelKey("$Mods.AdvancedWorldGen.Config.KeepVanillaPasses.Label")]
+	[TooltipKey("$Mods.AdvancedWorldGen.Config.KeepVanillaPasses.Tooltip")]
+	public List<string> KeepVanillaPasses = new();
+
 	public static WorldgenSettings Instance => ModContent.GetInstance<WorldgenSettings>();
 
 	public override ConfigScope Mode => ConfigScope.ServerSide;

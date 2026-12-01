@@ -103,10 +103,9 @@ public class FloatingIslands : ControlledWorldGenPass
 						}
 					}
 
-					VanillaInterface.FloatingIslandInfos.Add(floatingIslandInfo);
-						
+					VanillaInterface.AddFloatingIsland(floatingIslandInfo); // also counts it in GenVars.numIslandHouses
+
 					randomPointInLine.AddBlock(true, x - 180, x + 180);
-					GenVars.numIslandHouses++;
 				}
 			}
 		}

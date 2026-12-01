@@ -97,9 +97,17 @@ public class SnowWorld
 	{
 		ILCursor cursor = new(il);
 		for (int i = 0; i < 3; i++)
-			cursor.GotoNext(instruction => instruction.MatchLdcI4(109));
+			if (!cursor.TryGotoNext(instruction => instruction.MatchLdcI4(109)))
+			{
+				AdvancedWorldGenMod.Instance.Logger.Warn("Projectile.Kill was changed by another mod, the Santa snow drop edit is skipped");
+				return;
+			}
 
-		cursor.GotoNext(MoveType.After, instruction => instruction.OpCode == OpCodes.Bne_Un_S);
+		if (!cursor.TryGotoNext(MoveType.After, instruction => instruction.OpCode == OpCodes.Bne_Un_S))
+		{
+			AdvancedWorldGenMod.Instance.Logger.Warn("Projectile.Kill was changed by another mod, the Santa snow drop edit is skipped");
+			return;
+		}
 		object label = cursor.Prev.Operand;
 
 		cursor.OptionContains("Santa");

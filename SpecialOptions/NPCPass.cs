@@ -14,14 +14,43 @@ public class NPCPass : ControlledWorldGenPass
 		NPCID.TownDog
 	};
 
-	public NPCPass() : base("Guide", 0.016f)
+	/// <summary>The vanilla "Guide" pass when other mods hooked it: it runs first and this pass only adds what is missing.</summary>
+	private readonly GenPass? HookedVanillaPass;
+
+	public NPCPass(GenPass? hookedVanillaPass = null) : base("Guide", 0.016f)
 	{
+		HookedVanillaPass = hookedVanillaPass;
+	}
+
+	/// <summary>
+	/// Vanilla's "Guide" pass already handles a single secret seed. This pass is only needed for this mod's own
+	/// options (Santa, Random...) or when several secret seeds are combined, so the vanilla pass is kept otherwise.
+	/// </summary>
+	public static bool Needed()
+	{
+		if (OptionHelper.OptionsContains("Santa") || OptionHelper.OptionsContains("Random") ||
+		    OptionHelper.OptionsContains("Random.Painted"))
+			return true;
+		int seeds = 0;
+		if (WorldGen.notTheBees) seeds++;
+		if (WorldGen.getGoodWorldGen) seeds++;
+		if (WorldGen.drunkWorldGen) seeds++;
+		if (WorldGen.tenthAnniversaryWorldGen) seeds++;
+		return seeds >= 2 || _100kWorld.Enabled;
 	}
 
 	protected override void ApplyPass()
 	{
 		HashSet<int> availableNPCs = NPCs.ToHashSet();
 		int alreadyPlaced = 0;
+		if (HookedVanillaPass != null)
+		{
+			HookedVanillaPass.Apply(Progress, Configuration);
+			foreach (NPC existing in Main.npc)
+				if (existing.active && existing.townNPC && availableNPCs.Remove(existing.type))
+					alreadyPlaced++;
+		}
+
 		if (OptionHelper.OptionsContains("Random.Painted"))
 			TryAddNpc(availableNPCs, NPCID.Painter, ref alreadyPlaced, out _);
 
@@ -76,7 +105,7 @@ public class NPCPass : ControlledWorldGenPass
 	{
 		if (!availableNPCs.Contains(npcType))
 		{
-			npc = Main.npc.FirstOrDefault(n => n.type == npcType);
+			npc = Main.npc.FirstOrDefault(n => n.active && n.type == npcType);
 			return npc != null;
 		}
 

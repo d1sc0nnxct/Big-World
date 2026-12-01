@@ -1,0 +1,127 @@
+{
+    "Celebrationmk10": {
+        "$parentVal": "Celebration Mk 10",
+        "BeachSpawn": {
+            "$parentVal": "Apparition à la plage",
+            "Conflicts": {},
+            "Description": "Faît apparaître le joueur et les PNJ à la plage"
+        },
+        "Conflicts": {},
+        "Description": "La graine secrète du dixième anniversaire.",
+        "Painted": {
+            "$parentVal": "Peint",
+            "Conflicts": {},
+            "Description": "Peint le monde entier avec les couleurs de Celebrationmk10"
+        }
+    },
+    "Drunk": {
+        "$parentVal": "Ivre",
+        "BothOres": {
+            "$parentVal": "Tous les minerais",
+            "Conflicts": {},
+            "Description": "Fait en sourte que tous les types de minerais sont générés"
+        },
+        "Conflicts": {},
+        "Crimruption": {
+            "$parentVal": "Carmruption",
+            "Conflicts": {},
+            "Description": "Le Carmin et la Corruption sont tous eux générés."
+        },
+        "Description": "La graine secrète du neuvième anniversaire.",
+        "MiddleLavaOcean": {
+            "$parentVal": "Océan de lave",
+            "Conflicts": {},
+            "Description": "Crée un océan de lave au milieu de l'Enfer"
+        }
+    },
+    "Entropy": {
+        "$parentVal": "Entropie",
+        "Conflicts": {},
+        "Description": "A monde où chaque aube et crépuscule, une partie du monde a un type de blocs et murs randomisé."
+    },
+    "Evil": {
+        "$parentVal": "Maléfique",
+        "Conflicts": {
+            "NotTheBees": {
+                "JungleWorld": {
+                    "$parentVal": "Not The Bees ne laisse pas beaucoup de bloc corruptibles."
+                }
+            },
+            "Random": {
+                "$parentVal": "Maléfique ne laisse que peu de blocs à randomiser."
+            }
+        },
+        "Description": "Transforme chaque bloc en un bloc démoniaque."
+    },
+    "ForTheWorthy": {
+        "$parentVal": "For The Worthy",
+        "Conflicts": {},
+        "Description": "La graine secrète \"for the worthy\"."
+    },
+    "NotTheBees": {
+        "$parentVal": "Not The Bees",
+        "Conflicts": {},
+        "Description": "La graine secrète \"Not The Bees\".",
+        "JungleWorld": {
+            "$parentVal": "Monde Jungle",
+            "Conflicts": {
+                "Evil": {
+                    "$parentVal": "Not The Bees ne laisse pas beaucoup de bloc corruptibles."
+                },
+                "Random": {
+                    "$parentVal": "Not The Bees ne laisse que peu de blocs à randomiser."
+                },
+                "Santa": {
+                    "$parentVal": "Noël n'aura pas beaucoup d'effets avec Not The Bees."
+                }
+            },
+            "Description": "Le monde entier est une jungle."
+        }
+    },
+    "Random": {
+        "$parentVal": "Aléatoire",
+        "Conflicts": {
+            "Evil": {
+                "$parentVal": "Maléfique ne laisse que peu de blocs à randomiser."
+            },
+            "NotTheBees": {
+                "JungleWorld": {
+                    "$parentVal": "Not The Bees ne laisse que peu de blocs à randomiser."
+                }
+            },
+            "Santa": {
+                "$parentVal": "Noël ne laisse que peu de blocs Ã  randomiser."
+            }
+        },
+        "Description": "Un monde où chaque type de bloc et mur est randomisé.",
+        "Painted": {
+            "$parentVal": "Peint",
+            "Conflicts": {},
+            "Description": "A monde où chaque type de bloc et mur est peint."
+        }
+    },
+    "Santa": {
+        "$parentVal": "Noël",
+        "Conflicts": {
+            "NotTheBees": {
+                "JungleWorld": {
+                    "$parentVal": "Noël n'aura pas beaucoup d'effets avec Not The Bees."
+                }
+            },
+            "Random": {
+                "$parentVal": "Noël ne laisse que peu de blocs Ã  randomiser."
+            }
+        },
+        "Description": "Un monde sur le thème de Noël."
+    },
+    "Spooky": {
+        "$parentVal": "Sinistre",
+        "Conflicts": {},
+        "Description": "Un monde sur le thème d'Halloween."
+    },
+    "TheConstant": {
+        "$parentVal": "Le Constant",
+        "Conflicts": {},
+        "Description": "La graine secrète de Don't Starve."
+    }
+}

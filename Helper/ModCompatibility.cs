@@ -1,0 +1,162 @@
+namespace AdvancedWorldGen.Helper;
+
+/// <summary>
+/// Finds out whether other mods changed a piece of vanilla world generation, so that the overhauled generator
+/// can step aside instead of silently discarding their changes.
+/// <para/>
+/// Mods usually change world generation in one of three ways, all of which are detected here:
+/// <list type="bullet">
+/// <item><c>WorldGen.ModifyPass</c> / <c>WorldGen.DetourPass</c> on a vanilla <see cref="PassLegacy"/> (an IL hook or detour on the pass delegate)</item>
+/// <item><c>IL_WorldGen.X</c> / <c>On_WorldGen.X</c> on a helper a pass calls (MakeDungeon, IslandHouse, AddBuriedChest...)</item>
+/// <item>Replacing the pass itself in <c>ModifyWorldGenTasks</c> (handled by <see cref="IsVanillaPass"/>)</item>
+/// </list>
+/// </summary>
+public static class ModCompatibility
+{
+	private static readonly FieldInfo? LegacyMethodField =
+		typeof(PassLegacy).GetField("_method", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+	private static readonly Assembly OwnAssembly = typeof(ModCompatibility).Assembly;
+	private static readonly Assembly TerrariaAssembly = typeof(Main).Assembly;
+
+	/// <summary>
+	/// Vanilla methods re-implemented by each overhauled pass. A hook from another mod on one of these means that mod
+	/// expects its change to apply during that pass.
+	/// </summary>
+	private static readonly Dictionary<string, (Type type, string method)[]> RelatedMethods = new()
+	{
+		["Floating Islands"] = new[]
+		{
+			(typeof(WorldGen), "FloatingIsland"), (typeof(WorldGen), "CloudIsland"), (typeof(WorldGen), "CloudLake"),
+			(typeof(WorldGen), "SnowCloudIsland"), (typeof(WorldGen), "DesertCloudIsland")
+		},
+		["Floating Island Houses"] = new[] { (typeof(WorldGen), "IslandHouse") },
+		["Mushroom Patches"] = new[] { (typeof(WorldGen), "ShroomPatch") },
+		["Corruption"] = new[]
+		{
+			(typeof(WorldGen), "CrimStart"), (typeof(WorldGen), "CrimEnt"), (typeof(WorldGen), "CrimPlaceHearts"),
+			(typeof(WorldGen), "ChasmRunner"), (typeof(WorldGen), "ChasmRunnerSideways")
+		},
+		["Dungeon"] = new[]
+		{
+			(typeof(WorldGen), "MakeDungeon"), (typeof(WorldGen), "DungeonRoom"), (typeof(WorldGen), "DungeonHalls"),
+			(typeof(WorldGen), "DungeonStairs"), (typeof(WorldGen), "DungeonEnt")
+		},
+		["Jungle Temple"] = new[] { (typeof(WorldGen), "makeTemple") },
+		["Granite"] = new[] { (typeof(Terraria.GameContent.Biomes.GraniteBiome), "Place") },
+		["Micro Biomes"] = new[]
+		{
+			(typeof(DeadMansChestBiome), "Place"), (typeof(ThinIceBiome), "Place"),
+			(typeof(EnchantedSwordBiome), "Place"), (typeof(CampsiteBiome), "Place"),
+			(typeof(MahoganyTreeBiome), "Place"), (typeof(TrackGenerator), "Place")
+		}
+	};
+
+	/// <summary>True when the pass is still the one tModLoader created (no other mod replaced it).</summary>
+	public static bool IsVanillaPass(GenPass pass)
+	{
+		return pass.GetType().Assembly == TerrariaAssembly;
+	}
+
+	/// <summary>
+	/// Names of the mods (assemblies) other than this one that hooked the given vanilla pass or one of the vanilla
+	/// methods it relies on. Empty when nobody did.
+	/// </summary>
+	public static HashSet<string> ForeignHookOwners(GenPass vanillaPass)
+	{
+		HashSet<string> owners = new();
+		if (vanillaPass is PassLegacy)
+		{
+			if (LegacyMethodField?.GetValue(vanillaPass) is Delegate legacyMethod)
+				AddForeignOwners(legacyMethod.Method, owners);
+		}
+		else
+		{
+			// Class based vanilla passes (TerrainPass, JunglePass...) are hooked through their ApplyPass override
+			MethodInfo? applyPass = vanillaPass.GetType().GetMethod("ApplyPass",
+				BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
+			if (applyPass != null)
+				AddForeignOwners(applyPass, owners);
+		}
+
+		if (RelatedMethods.TryGetValue(vanillaPass.Name, out (Type type, string method)[]? related))
+			foreach ((Type type, string methodName) in related)
+				foreach (MethodInfo method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
+				                                               BindingFlags.Static | BindingFlags.Instance |
+				                                               BindingFlags.DeclaredOnly))
+					if (method.Name == methodName)
+						AddForeignOwners(method, owners);
+
+		return owners;
+	}
+
+	private static readonly Dictionary<MethodBase, bool> HookedCache = new();
+
+	/// <summary>
+	/// Cached check for in-game replacements (altar smashing, hardmode stripes): true when
+	/// <see cref="WorldgenSettings.YieldToOtherMods"/> is on and another mod hooked the vanilla method, in which
+	/// case our replacement should call orig so their behaviour (e.g. Calamity's hardmode changes) is kept.
+	/// </summary>
+	public static bool ShouldYield(Type type, string methodName)
+	{
+		if (!WorldgenSettings.Instance.YieldToOtherMods)
+			return false;
+		MethodInfo? method = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static |
+		                                     BindingFlags.Instance)
+			.FirstOrDefault(m => m.Name == methodName);
+		if (method == null)
+			return false;
+		lock (HookedCache)
+		{
+			if (!HookedCache.TryGetValue(method, out bool hooked))
+			{
+				HashSet<string> owners = ForeignHookOwners(method);
+				hooked = owners.Count > 0;
+				HookedCache[method] = hooked;
+				if (hooked)
+					AdvancedWorldGenMod.Instance.Logger.Info(
+						$"{type.Name}.{methodName} is modified by {string.Join(", ", owners)}, using the vanilla version so their changes apply");
+			}
+
+			return hooked;
+		}
+	}
+
+	/// <summary>Names of the mods other than this one with a detour or IL hook on the method.</summary>
+	public static HashSet<string> ForeignHookOwners(MethodBase method)
+	{
+		HashSet<string> owners = new();
+		AddForeignOwners(method, owners);
+		return owners;
+	}
+
+	private static void AddForeignOwners(MethodBase method, HashSet<string> owners)
+	{
+		try
+		{
+			MethodDetourInfo info = DetourManager.GetDetourInfo(method);
+			foreach (DetourInfo detour in info.Detours)
+				if (detour.IsApplied)
+					AddOwner(detour.Entry.DeclaringType?.Assembly, owners);
+
+			foreach (ILHookInfo ilHook in info.ILHooks)
+				if (ilHook.IsApplied)
+					AddOwner(ilHook.ManipulatorMethod.DeclaringType?.Assembly, owners);
+		}
+		catch (Exception exception)
+		{
+			// Never let compatibility probing break world generation
+			AdvancedWorldGenMod.Instance.Logger.Debug($"Could not inspect hooks on {method.Name}: {exception.Message}");
+		}
+	}
+
+	private static void AddOwner(Assembly? assembly, HashSet<string> owners)
+	{
+		if (assembly == null || assembly == OwnAssembly || assembly == TerrariaAssembly)
+			return;
+		string? name = assembly.GetName().Name;
+		// Mod assemblies are loaded under their mod name; tML may suffix them with a version/hash after an underscore
+		if (name != null)
+			owners.Add(name.Split('_')[0]);
+	}
+}
