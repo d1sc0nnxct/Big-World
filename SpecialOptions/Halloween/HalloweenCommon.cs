@@ -45,22 +45,37 @@ public static class HalloweenCommon
 		orig(self, damageSource, dmg, hitDirection, pvp);
 		if (Main.netMode == NetmodeID.MultiplayerClient ||
 		    !OptionHelper.OptionsContains("Spooky")) return;
-		NPC npc = Main.npc[NPC.NewNPC(Entity.GetSource_NaturalSpawn(), 0, 0, Ghost)];
-		npc.position.X = self.position.X;
-		npc.position.Y = self.position.Y;
-		npc.netUpdate = true;
+		int index = NPC.NewNPC(Entity.GetSource_NaturalSpawn(), (int)self.Center.X, (int)self.Center.Y, Ghost);
+		if (index < Main.maxNPCs)
+			Main.npc[index].netUpdate = true;
 	}
+
+	private const int MaxPersistentGhosts = 5;
 
 	private static bool NoGhostDespawn(On_NPC.orig_DoesntDespawnToInactivity orig, NPC self)
 	{
-		if (self.type == Ghost && OptionHelper.OptionsContains("Spooky")) return true;
+		// Ghosts that never despawned piled up (one per player death, plus kills) until they filled the enemy spawn
+		// cap and nothing else spawned. Only a few of them are kept around now.
+		if (self.type == Ghost && OptionHelper.OptionsContains("Spooky"))
+		{
+			int ghosts = 0;
+			foreach (NPC npc in Main.npc)
+				if (npc.active && npc.type == Ghost && ++ghosts > MaxPersistentGhosts)
+					return orig(self);
+			return true;
+		}
+
 		return orig(self);
 	}
 
 	private static void PermanentGraveyard(ILContext il)
 	{
 		ILCursor cursor = new(il);
-		cursor.GotoNext(MoveType.After, instruction => instruction.MatchStloc(0));
+		if (!cursor.TryGotoNext(MoveType.After, instruction => instruction.MatchStloc(0)))
+		{
+			AdvancedWorldGenMod.Instance.Logger.Warn("Player.UpdateGraveyard was changed by another mod, the permanent Spooky graveyard edit is skipped");
+			return;
+		}
 
 		cursor.OptionContains("Spooky");
 		ILLabel label = cursor.DefineLabel();

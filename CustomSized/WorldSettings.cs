@@ -109,36 +109,13 @@ public class WorldSettings
 		orig();
 	}
 
-	/// <summary>Rounds a size up to a whole number of sections (vanilla sizes all are).</summary>
-	public static int RoundToSections(int size, int sectionSize)
-	{
-		return (size + sectionSize - 1) / sectionSize * sectionSize;
-	}
-
-	/// <summary>
-	/// Terraria splits the world into 200 x 150 sections (Main.maxSectionsX = maxTilesX / 200, rounded down), so a
-	/// width like 4201 leaves a strip of tiles outside every section and generation fails. Round custom sizes up.
-	/// </summary>
-	public static void RoundParamsToSections()
-	{
-		if (Params.SizeX <= 0 || Params.SizeY <= 0)
-			return;
-		int roundedX = RoundToSections(Params.SizeX, Main.sectionWidth);
-		int roundedY = RoundToSections(Params.SizeY, Main.sectionHeight);
-		if (roundedX == Params.SizeX && roundedY == Params.SizeY)
-			return;
-
-		AdvancedWorldGenMod.Instance.Logger.Info(Language.GetTextValue("Mods.AdvancedWorldGen.InvalidSizes.Rounded",
-			Main.sectionWidth, Main.sectionHeight, roundedX, roundedY));
-		Params.SizeX = roundedX;
-		Params.SizeY = roundedY;
-	}
+	private const int EdgeMarginX = 200;
+	private const int EdgeMarginY = 150;
 
 	private static void SetWorldSize()
 	{
 		if (Params.SizeX != -1)
 		{
-			RoundParamsToSections();
 			Main.maxTilesX = Params.SizeX;
 			Main.maxTilesY = Params.SizeY;
 		}
@@ -147,8 +124,13 @@ public class WorldSettings
 		{
 			int chunkX = (Main.maxTilesX - 1) / Main.sectionWidth + 1;
 			int chunkY = (Main.maxTilesY - 1) / Main.sectionHeight + 1;
-			int newSizeX = Math.Max(chunkX * Main.sectionWidth, 8400);
-			int newSizeY = Math.Max(chunkY * Main.sectionHeight, 2400);
+			// Keep a margin of allocated tiles past the world edge. Without it, a width/height that is an exact
+			// multiple of the section size (12800, 4800...) had no tile past the edge at all, while e.g. 12802 had
+			// almost a section of slack. Code that writes a few tiles past the edge (Calamity's Brimstone Crag, other
+			// mods' structures) then crashed only on "round" sizes: the "make the size end in 2" workaround.
+			// Vanilla itself always allocates at least one extra tile (8401 x 2401).
+			int newSizeX = Math.Min(ushort.MaxValue, Math.Max(chunkX * Main.sectionWidth + EdgeMarginX, 8401));
+			int newSizeY = Math.Min(ushort.MaxValue, Math.Max(chunkY * Main.sectionHeight + EdgeMarginY, 2401));
 
 			if (KnownLimits.WillCrashMissingEwe(newSizeX, newSizeY))
 			{

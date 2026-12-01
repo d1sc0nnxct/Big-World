@@ -24,14 +24,14 @@ public class HalloweenGlobalNPC : GlobalNPC
 	public override void OnKill(NPC npc)
 	{
 		if (!OptionHelper.OptionsContains("Spooky")) return;
-		if (Main.netMode == NetmodeID.MultiplayerClient && (npc.friendly ||
-		                                                    (npc.type != Ghost && npc.type != Wraith &&
-		                                                     Main.rand.NextBool(20))))
+		// Only the server (or single player) may spawn NPCs. This used to run only on multiplayer clients, creating
+		// local ghosts the server never knew about (desynced NPC slots, enemies "not spawning" for joining players)
+		if (Main.netMode != NetmodeID.MultiplayerClient && !npc.friendly && !npc.townNPC &&
+		    npc.type != Ghost && npc.type != Wraith && Main.rand.NextBool(20))
 		{
-			NPC newNPC = Main.npc[NPC.NewNPC(Entity.GetSource_NaturalSpawn(), 0, 0, Ghost)];
-			newNPC.position.X = npc.position.X;
-			newNPC.position.Y = npc.position.Y;
-			newNPC.netUpdate = true;
+			int index = NPC.NewNPC(npc.GetSource_Death(), (int)npc.Center.X, (int)npc.Center.Y, Ghost);
+			if (index < Main.maxNPCs)
+				Main.npc[index].netUpdate = true;
 		}
 
 		BrainOfCthulhu.OnKill(npc);

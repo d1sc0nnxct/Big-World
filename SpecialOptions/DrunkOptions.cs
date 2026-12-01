@@ -64,8 +64,8 @@ public class DrunkOptions
 			int passIndex = tasks.FindIndex(pass => pass.Name == "Underworld");
 			if (passIndex != -1)
 			{
-				tasks.Insert(passIndex, new PassLegacy("Crimruption1", Hell1));
-				tasks.Insert(passIndex + 2, new PassLegacy("Crimruption2", Hell2));
+				tasks.Insert(passIndex, new PassLegacy("MiddleLavaOcean1", Hell1));
+				tasks.Insert(passIndex + 2, new PassLegacy("MiddleLavaOcean2", Hell2));
 			}
 		}
 	}

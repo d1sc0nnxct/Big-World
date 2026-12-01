@@ -29,6 +29,8 @@ public class JungleChests : ControlledWorldGenPass
 		GenVars.numJChests = WorldGen.genRand.Next(7 * Main.maxTilesX / 4200, 12 * Main.maxTilesX / 4200);
 		GenVars.JChestX = new int[GenVars.numJChests];
 		GenVars.JChestY = new int[GenVars.numJChests];
+		const int MaxFailures = 1000;
+		int failures = 0;
 		for (int step = 0; step < GenVars.numJChests; step++)
 		{
 			Progress.Set(step, GenVars.numJChests);
@@ -48,7 +50,15 @@ public class JungleChests : ControlledWorldGenPass
 			(x, y) = TileFinder.SpiralSearch(x, y, IsValid);
 			if ((x, y) is (-1, -1))
 			{
-				AdvancedWorldGenMod.Instance.Logger.Info("Jungle grass not found for jungle chest");
+				// Used to retry forever: worlds whose jungle has no reachable grass hung on this step
+				if (++failures > MaxFailures)
+				{
+					AdvancedWorldGenMod.Instance.Logger.Warn(
+						$"Jungle grass not found for jungle chests, placed {step} of {GenVars.numJChests}");
+					GenVars.numJChests = step;
+					break;
+				}
+
 				step--;
 				continue;
 			}

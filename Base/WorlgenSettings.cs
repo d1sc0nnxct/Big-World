@@ -14,9 +14,10 @@ public class WorldgenSettings : ModConfig
 	public bool SaveOnFail;
 
 	[DefaultValue(false)]
-	[LabelKey("$Mods.AdvancedWorldGen.Config.VanillaWeight.Label")]
-	[TooltipKey("$Mods.AdvancedWorldGen.Config.VanillaWeight.Tooltip")]
-	public bool VanillaWeight;
+	[DefaultValue(false)]
+	[LabelKey("$Mods.AdvancedWorldGen.Config.AccurateTimePrediction.Label")]
+	[TooltipKey("$Mods.AdvancedWorldGen.Config.AccurateTimePrediction.Tooltip")]
+	public bool AccurateTimePrediction;
 
 	[DefaultValue(true)]
 	[LabelKey("$Mods.AdvancedWorldGen.Config.ZenithEnabler.Label")]

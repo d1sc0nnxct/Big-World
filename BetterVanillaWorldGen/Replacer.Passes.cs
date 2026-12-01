@@ -10,8 +10,11 @@ public static partial class Replacer
 		if (!GameVersion.OverhaulActive)
 			return;
 
-		// "Reset" picks the dungeon side, beaches and ores: other mods' changes to it are merged instead of discarded
-		TryOverhaulPass(genPasses, "Reset", vanilla => new ResetPass(vanilla), true);
+		// "Reset" picks the dungeon side, beaches and ores. The vanilla pass always runs first inside the overhauled one:
+		// the same seed then gives the same sides as vanilla (it used to come out mirrored), and other mods' changes
+		// to Reset (forced dungeon side...) are kept instead of discarded.
+		GenPass? vanillaReset = genPasses.Find(pass => pass.Name == "Reset");
+		TryOverhaulPass(genPasses, "Reset", _ => new ResetPass(vanillaReset), true);
 		TryOverhaulPass(genPasses, "Terrain", _ => new TerrainPass());
 		TryOverhaulPass(genPasses, "Generate Ice Biome", _ => new GenerateIceBiome());
 		TryOverhaulPass(genPasses, "Jungle", _ => new ModifiedJunglePass());

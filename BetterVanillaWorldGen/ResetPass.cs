@@ -6,8 +6,8 @@ public class ResetPass : ControlledWorldGenPass
         typeof(WorldGen).GetMethod("ResetGenerator", BindingFlags.Static | BindingFlags.NonPublic)!;
 
     /// <summary>
-    /// The vanilla "Reset" pass, when other mods hooked it. It is run first so their changes (forced dungeon side,
-    /// their own variables...) still happen, then the overhauled reset keeps the sides they chose.
+    /// The vanilla "Reset" pass. It is run first so the sides match vanilla for the same seed and other mods' changes
+    /// to it (forced dungeon side, their own variables...) still happen; the overhauled reset keeps those sides.
     /// </summary>
     private readonly GenPass? HookedVanillaPass;
 

@@ -139,8 +139,14 @@ public class ModifiedWorld : ModSystem
 		if (Times != null)
 		{
 			double totalTime = 0;
-			foreach ((string? _, TimeSpan value) in Times) totalTime += value.Milliseconds;
+			// Was value.Milliseconds (only the 0-999 ms component), which skewed every saved weight
+			foreach ((string? _, TimeSpan value) in Times) totalTime += value.TotalMilliseconds;
 			totalTime /= 10_000f;
+			if (totalTime <= 0)
+			{
+				Times = null;
+				return;
+			}
 
 			if (Weights.Count >= 20) Weights.RemoveAt(0);
 
@@ -159,12 +165,7 @@ public class ModifiedWorld : ModSystem
 			Weights.Add(weights);
 			SaveWeights();
 
-			if (Replacer.TimerHooks != null)
-			{
-				foreach (Hook timerHook in Replacer.TimerHooks) timerHook.Dispose();
-
-				Replacer.TimerHooks = null;
-			}
+			Times = null; // Don't let a later world without timing reuse these measurements
 		}
 	}
 
@@ -277,6 +278,10 @@ public class ModifiedWorld : ModSystem
 
 	public void LastMinuteChecks(On_UIWorldCreation.orig_FinishCreatingWorld orig, UIWorldCreation self)
 	{
+		// Seed flags were only cleared when going back to the world selection screen, so a Drunk / For the Worthy...
+		// world could leak its flags into the next world created in the same session
+		ResetFlags();
+
 		void OrigWithLog()
 		{
 			Mod.Logger.Info($"Overhauled : {WorldgenSettings.Instance.FasterWorldgen}");

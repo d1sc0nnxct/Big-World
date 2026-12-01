@@ -15,9 +15,9 @@
       "Label": "Enable other options with Zenith",
       "Tooltip": "Enables Drunk, Don't Starve, For The Worthy, No Traps and Remix options when enabling Zenith."
     },
-    "VanillaWeight": {
-      "Label": "Less accurate worldgen time prediction",
-      "Tooltip": "Enable it to debug your mods faster not much sense to enable it otherwise."
+    "AccurateTimePrediction": {
+      "Label": "Accurate worldgen time prediction",
+      "Tooltip": "Times every generation pass (including other mods' passes) to improve the remaining time estimate of future worlds.\nThis hooks every pass, so it is off by default."
     },
     "YieldToOtherMods": {
       "Label": "Let other world generation mods win",
@@ -35,7 +35,6 @@
   },
   "InvalidSizes": {
     "TooBigFromRAM": "A world with a size of {0} x {1} is too big for this computer.",
-    "Rounded": "World sizes must be multiples of {0} x {1} (Terraria's section size). The size was rounded up to {2} x {3}.",
     "OverhauledMinX": "The world is known to not be able to generate under x={0}.",
     "OverhauledMinY": "The world is known to not be able to generate under y={0}.",
     "NormalMinX": "You need to enable the overhauled worldgen in the mod settings \nto be able to generate a world under x={0}.",

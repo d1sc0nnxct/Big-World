@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.Helper;
+namespace AdvancedWorldGen.Helper;
 
 public class JsonRange
 {
@@ -29,7 +29,10 @@ public class JsonRange
 
 	public double GetRandom(UnifiedRandom random)
 	{
-		return random.Next(ScaledMinimum, ScaledMaximum + 1);
+		// The settings menus allow Min > Max; treat the pair as an unordered range instead of failing
+		double low = Math.Min(ScaledMinimum, ScaledMaximum);
+		double high = Math.Max(ScaledMinimum, ScaledMaximum);
+		return random.Next(low, high + 1);
 	}
 
 	private double ScaleValue(double value)

@@ -10,6 +10,7 @@ public static partial class Replacer
 	// When another mod hooked one of these vanilla methods, the overhauled replacement would silently skip their hook
 	// (ours is added last, so it runs first and never called orig). In that case we call orig instead.
 	private static bool OverhaulHooksApplied;
+	private static bool TimingApplied;
 	private static bool YieldDesertHive;
 	private static bool YieldBuriedChest;
 	private static bool YieldTraps;
@@ -54,8 +55,13 @@ public static partial class Replacer
 			On_DesertDescription.CreateFromPlacement += ReplaceDesertDescriptionCreation;
 		}
 
-		if (!WorldgenSettings.Instance.VanillaWeight)
+		// Timing every pass means hooking every mod's ApplyPass, which puts this mod in every world generation stack
+		// trace and adds overhead to all of them. It is now opt-in.
+		TimingApplied = WorldgenSettings.Instance.AccurateTimePrediction;
+		if (TimingApplied)
 			On_WorldGenerator.GenerateWorld += ChangeWeights;
+
+		SafeRandom.Enable();
 
 		_100kWorld.WorldgenReplace();
 
@@ -73,9 +79,21 @@ public static partial class Replacer
 			On_DesertDescription.CreateFromPlacement -= ReplaceDesertDescriptionCreation;
 		}
 
-		if (!WorldgenSettings.Instance.VanillaWeight)
+		if (TimingApplied)
+		{
 			On_WorldGenerator.GenerateWorld -= ChangeWeights;
-		
+			TimingApplied = false;
+		}
+
+		if (TimerHooks != null)
+		{
+			foreach (Hook timerHook in TimerHooks)
+				timerHook.Dispose();
+			TimerHooks = null;
+		}
+
+		SafeRandom.Disable();
+
 		_100kWorld.WorldgenUnreplace();
 
 		ILUnreplace();

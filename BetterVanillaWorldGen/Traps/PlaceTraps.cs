@@ -7,6 +7,21 @@ public static class PlaceTraps
 		if (Replacer.YieldTrapsToOtherMods)
 			return orig(x, y, type);
 
+		try
+		{
+			return PlaceTrap(x, y, type);
+		}
+		finally
+		{
+			// Several early returns left boulders non-solid for the rest of generation in No Traps worlds, so boulders
+			// fell or broke ("boulder traps don't trigger / boulders get destroyed")
+			if (WorldGen.noTrapsWorldGen)
+				Main.tileSolid[TileID.Boulder] = true;
+		}
+	}
+
+	private static bool PlaceTrap(int x, int y, int type)
+	{
 		if (Vector2D.Distance(new Vector2D(x, y), GenVars.shimmerPosition) < 100.0)
 			return false;
 

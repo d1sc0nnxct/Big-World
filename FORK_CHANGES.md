@@ -38,12 +38,28 @@ run `python setup.py` from `Tool/` to regenerate them.
 
 * **Generate button did nothing / screen flashed** (Steam bug reports, Nov–Dec 2025): the world generation thread
   swallowed every exception without logging it. Errors are now logged and shown like tModLoader does.
-* **Custom sizes that aren't multiples of 200 x 150 failed to generate** ("changing width by one tile breaks it"):
-  Terraria's section grid floors `maxTilesX / 200`, leaving tiles outside any section. Sizes are rounded up.
 * **Size option dropdowns (ores, dungeon brick, terrain type) did nothing unless Frame Skip was on**: clicks were
   polled during drawing, so one click opened and closed the list. Focus now uses the UI's click events.
 * **Tiny dungeon sizes (e.g. 0.01) softlocked generation**: minimum room count, and biome chest placement gives up
   after a bounded number of tries instead of looping forever.
 * **Drunk dungeon too deep on big worlds** (GitHub issue #11): its depth no longer scales linearly with world height.
+* **"minValue must be less than maxValue"** (the most reported crash, ~20 reports: Marble, Mushroom Patches, Jungle,
+  Reset...): during world generation a backwards random range is swapped instead of failing the world, and the first
+  one is logged with its stack trace. Ranges from the worldgen settings menus may now have Min > Max.
+* **Crashes near the world edge on "round" custom sizes** (Calamity Brimstone Crag / Sulphurous Sea, Galactic Mod,
+  Storm Diver's...: the "make the width end in 2" workaround): big custom worlds now allocate a margin of tiles past
+  the edge like vanilla does, instead of exactly the section-rounded size.
+* **Same seed generated a mirrored world with the overhaul** (dungeon, snow, evil on the other side): the vanilla
+  Reset pass now always runs first and its dungeon/evil sides are kept.
+* **Enemies stopped spawning with the Spooky option** (multiplayer especially): ghosts never despawned and piled up
+  into the spawn cap, and ghosts were spawned on multiplayer clients instead of the server.
+* **Boulders broken / boulder traps not working in No Traps worlds**: the overhauled trap placement could leave
+  boulders non-solid for the rest of generation.
+* **Seed flags leaking into the next world** (Drunk / For the Worthy effects staying on, "two FTW worlds in a row"):
+  flags are reset at the start of each world creation.
+* **Hang at "Jungle Chests"** ("Jungle grass not found") on huge or tall worlds: gives up after 1000 failed searches.
+* **Pass timing is opt-in** ("Accurate worldgen time prediction", off): it hooked every mod's pass. Also fixed its
+  math (it summed only the millisecond component of each duration).
+* Spooky graveyard IL edit fails soft.
 * Abort button: no more stray error popup after aborting; no null stopwatch on dedicated servers.
 * Version guard: on game versions other than 1.4.4 the overhaul turns itself off instead of running 1.4.4 code.

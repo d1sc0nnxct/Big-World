@@ -14,10 +14,6 @@
     "ZenithEnabler": {
       "Label": "启用天顶世界时启用其他选项",
       "Tooltip": "启用天顶世界时，启用醉酒世界,永恒领域(饥荒联动),FTW世界,没有陷阱和Remix选项。"
-    },
-    "VanillaWeight": {
-      "Label": "较不准确的世界时间预测",
-      "Tooltip": "启用它可以更快地调试你的MOD，除此之外启用它没有多大意义。"
     }
   },
   "WorldGenMessage": {

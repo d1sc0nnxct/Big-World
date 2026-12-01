@@ -212,7 +212,6 @@ public class CustomSizeUI : UIState
 	private void GoBack(UIMouseEvent evt, UIElement listeningElement)
 	{
 		SoundEngine.PlaySound(SoundID.MenuClose);
-		WorldSettings.RoundParamsToSections();
 		WorldSettings.ApplySize();
 
 #if !SPECIALDEBUG
