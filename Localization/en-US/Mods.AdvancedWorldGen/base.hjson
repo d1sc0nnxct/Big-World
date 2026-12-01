@@ -17,7 +17,7 @@
     },
     "AccurateTimePrediction": {
       "Label": "Accurate worldgen time prediction",
-      "Tooltip": "Times every generation pass (including other mods' passes) to improve the remaining time estimate of future worlds.\nThis hooks every pass, so it is off by default."
+      "Tooltip": "Times every generation pass (including other mods' passes) to improve the remaining time estimate of future worlds, and writes the slowest passes (with the mod that owns each) to the log.\nThis hooks every pass, so it is off by default."
     },
     "YieldToOtherMods": {
       "Label": "Let other world generation mods win",

@@ -3,6 +3,7 @@ namespace AdvancedWorldGen.Base;
 public class ModifiedWorld : ModSystem
 {
 	public Dictionary<string, TimeSpan>? Times;
+	public Dictionary<string, string>? PassOwners;
 
 
 	public List<Dictionary<string, double>> Weights = null!;
@@ -148,6 +149,8 @@ public class ModifiedWorld : ModSystem
 				return;
 			}
 
+			LogTimingReport();
+
 			if (Weights.Count >= 20) Weights.RemoveAt(0);
 
 			Dictionary<string, double> weights = new();
@@ -167,6 +170,27 @@ public class ModifiedWorld : ModSystem
 
 			Times = null; // Don't let a later world without timing reuse these measurements
 		}
+	}
+
+	/// <summary>
+	/// With "Accurate worldgen time prediction" on, writes the slowest passes (and which mod owns them) to the log, so
+	/// slow world generation can be traced to specific passes instead of guessed at.
+	/// </summary>
+	private void LogTimingReport()
+	{
+		if (Times == null)
+			return;
+		double total = Times.Values.Sum(time => time.TotalSeconds);
+		StringBuilder report = new();
+		report.AppendLine($"World generation timing ({Main.maxTilesX}x{Main.maxTilesY}, {total:0.0}s in timed passes), slowest first:");
+		foreach ((string name, TimeSpan time) in Times.OrderByDescending(pair => pair.Value).Take(30))
+		{
+			string owner = PassOwners != null && PassOwners.TryGetValue(name, out string? mod) ? mod : "?";
+			report.AppendLine($"  {time.TotalSeconds,8:0.00}s  {time.TotalSeconds / total,6:P1}  {name}  [{owner}]");
+		}
+
+		Mod.Logger.Info(report.ToString());
+		PassOwners = null;
 	}
 
 	public override void NetReceive(BinaryReader reader)

@@ -61,5 +61,11 @@ run `python setup.py` from `Tool/` to regenerate them.
 * **Pass timing is opt-in** ("Accurate worldgen time prediction", off): it hooked every mod's pass. Also fixed its
   math (it summed only the millisecond component of each duration).
 * Spooky graveyard IL edit fails soft.
+
+## Speed
+
+* Garbage collection runs in batch (throughput) mode during world generation and is restored afterwards.
+* With "Accurate worldgen time prediction" on, a timing report of the 30 slowest passes (seconds, share, owning mod)
+  is written to client.log after each world, with or without the overhaul, to target the real hotspots.
 * Abort button: no more stray error popup after aborting; no null stopwatch on dedicated servers.
 * Version guard: on game versions other than 1.4.4 the overhaul turns itself off instead of running 1.4.4 code.

@@ -7,6 +7,7 @@ public static partial class Replacer
 	public static void ReplaceGenPasses(List<GenPass> genPasses)
 	{
 		VanillaInterface = new VanillaInterface();
+		GenPasses = genPasses; // Also needed for pass timing without the overhaul
 		if (!GameVersion.OverhaulActive)
 			return;
 
@@ -30,8 +31,6 @@ public static partial class Replacer
 		TryOverhaulPass(genPasses, "Floating Island Houses", _ => new FloatingHouses());
 		TryOverhaulPass(genPasses, "Surface Ore and Stone", _ => new SurfaceOreAndStone());
 		TryOverhaulPass(genPasses, "Micro Biomes", _ => new MicroBiomes());
-
-		GenPasses = genPasses;
 	}
 
 	/// <summary>

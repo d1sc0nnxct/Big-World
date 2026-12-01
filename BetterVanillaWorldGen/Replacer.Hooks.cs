@@ -1,3 +1,4 @@
+using System.Runtime;
 using AdvancedWorldGen.SpecialOptions._100kSpecial;
 
 namespace AdvancedWorldGen.BetterVanillaWorldGen;
@@ -11,6 +12,8 @@ public static partial class Replacer
 	// (ours is added last, so it runs first and never called orig). In that case we call orig instead.
 	private static bool OverhaulHooksApplied;
 	private static bool TimingApplied;
+	private static bool GcModeChanged;
+	private static GCLatencyMode PreviousGcMode;
 	private static bool YieldDesertHive;
 	private static bool YieldBuriedChest;
 	private static bool YieldTraps;
@@ -63,6 +66,14 @@ public static partial class Replacer
 
 		SafeRandom.Enable();
 
+		// World generation allocates a lot and nobody is playing yet: favour throughput over short GC pauses
+		if (!GcModeChanged)
+		{
+			PreviousGcMode = GCSettings.LatencyMode;
+			GCSettings.LatencyMode = GCLatencyMode.Batch;
+			GcModeChanged = true;
+		}
+
 		_100kWorld.WorldgenReplace();
 
 		IL_WorldGen.AddGenPasses += ILReplace;
@@ -93,6 +104,12 @@ public static partial class Replacer
 		}
 
 		SafeRandom.Disable();
+
+		if (GcModeChanged)
+		{
+			GCSettings.LatencyMode = PreviousGcMode;
+			GcModeChanged = false;
+		}
 
 		_100kWorld.WorldgenUnreplace();
 
@@ -197,6 +214,7 @@ public static partial class Replacer
 			}
 
 			ModifiedWorld.Instance.Times = new Dictionary<string, TimeSpan>();
+			ModifiedWorld.Instance.PassOwners = new Dictionary<string, string>();
 		}
 
 		orig(self, progress);
@@ -214,6 +232,7 @@ public static partial class Replacer
 			orig(self, progress, configuration);
 			stopwatch.Stop();
 			ModifiedWorld.Instance.Times.TryAdd(self.Name, stopwatch.Elapsed);
+			ModifiedWorld.Instance.PassOwners?.TryAdd(self.Name, self.GetType().Assembly.GetName().Name ?? "?");
 		}
 		else
 		{
