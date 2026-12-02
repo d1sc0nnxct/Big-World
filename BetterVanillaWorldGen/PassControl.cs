@@ -168,7 +168,7 @@ public class PassControl : ModSystem
 	private static void Run(Entry entry, GenerationProgress progress)
 	{
 		entry.State = State.Running;
-		Stopwatch stopwatch = Stopwatch.StartNew();
+		TimeSpan start = UIChanger.Stopwatch.Elapsed; // Does not run during pauses
 		State result = State.Done;
 		InPass = true;
 		try
@@ -186,7 +186,7 @@ public class PassControl : ModSystem
 			InPass = false;
 		}
 
-		entry.Seconds = stopwatch.Elapsed.TotalSeconds;
+		entry.Seconds = (UIChanger.Stopwatch.Elapsed - start).TotalSeconds;
 		entry.State = result;
 		SkipRequested = false;
 		LastRun = Array.IndexOf(Passes, entry);

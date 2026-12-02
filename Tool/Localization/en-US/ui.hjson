@@ -62,8 +62,15 @@
     "PauseEachOff": "Pause after each: off",
     "PauseLastOn": "Pause after last: on",
     "PauseLastOff": "Pause after last: off",
-    "Speed": "Update speed: {0}/4",
-    "Skipped": "skipped"
+    "Speed": "Map speed: {0} {1}/{2}",
+    "Speed1": "Slow",
+    "Speed2": "Normal",
+    "Speed3": "Fast",
+    "Speed4": "Faster",
+    "Speed5": "Extreme",
+    "Speed6": "Max",
+    "Skipped": "skipped",
+    "Completed": "World Generation Completed in:\n{0}!"
   },
   "HideWarning": "Don't show again"
 }

@@ -1,167 +1,234 @@
-{
-    "Celebrationmk10": {
-        "$parentVal": "庆典十周年",
-        "BeachSpawn": {
-            "$parentVal": "海滩出生",
-            "Conflicts": {},
-            "Description": "在海滩滩上出生"
-        },
-        "Conflicts": {},
-        "Description": "十周年纪念彩蛋种子",
-        "Painted": {
-            "$parentVal": "彩漆着色",
-            "Conflicts": {},
-            "Description": "用庆祝的颜色描绘世界"
-        }
-    },
-    "Drunk": {
-        "$parentVal": "醉酒世界",
-        "BothOres": {
-            "$parentVal": "醉酒世界（两套矿石体系）",
-            "Conflicts": {},
-            "Description": "使两种类型的矿石（每种邪恶地形都有一套特殊的矿石体系）都生成。"
-        },
-        "Conflicts": {},
-        "Crimruption": {
-            "$parentVal": "两种邪恶环境",
-            "Conflicts": {},
-            "Description": "猩红和腐化都存在这个世界上"
-        },
-        "Description": "九周年纪念菜单种子",
-        "MiddleLavaOcean": {
-            "$parentVal": "熔洋地狱",
-            "Conflicts": {},
-            "Description": "让地狱在世界中心有一个熔岩海洋。"
-        },
-        "UndergroundDungeon": {
-            "$parentVal": "Underground Dungeon",
-            "Conflicts": {},
-            "Description": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
-        }
-    },
-    "Entropy": {
-        "$parentVal": "混乱",
-        "Conflicts": {},
-        "Description": "在这个世界中，每次昼夜变换后，世界的一部分会随机方块和墙壁。"
-    },
-    "Evil": {
-        "$parentVal": "邪恶",
-        "Conflicts": {
-            "NotTheBees": {
-                "JungleWorld": {
-                    "$parentVal": "“不要”蜜蜂大部分世界被替换为丛林，蜂巢块和蜂蜜块大量出现。几乎没有留下邪恶方块。"
-                }
-            },
-            "Random": {
-                "$parentVal": "只留下几个随机的邪恶方块。"
-            }
-        },
-        "Description": "把每个图块都变成邪恶的。"
-    },
-    "ForTheWorthy": {
-        "$parentVal": "FTW传奇世界",
-        "Conflicts": {},
-        "Description": "\"for the worthy\"彩蛋种子。"
-    },
-    "NoTraps": {
-        "$parentVal": "“没有”陷阱",
-        "Conflicts": {},
-        "Description": "“没有”陷阱彩蛋种子。",
-        "ExtraStatues": {
-            "$parentVal": "Extra Statues",
-            "Conflicts": {},
-            "Description": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps."
-        }
-    },
-    "NotTheBees": {
-        "$parentVal": "“不要”蜜蜂",
-        "Conflicts": {},
-        "Description": "“不要”蜜蜂彩蛋种子",
-        "JungleWorld": {
-            "$parentVal": "丛林世界",
-            "Conflicts": {
-                "Evil": {
-                    "$parentVal": "“不要”蜜蜂大部分世界被替换为丛林，蜂巢块和蜂蜜块大量出现。几乎没有留下邪恶方块。"
-                },
-                "Random": {
-                    "$parentVal": "“不要”蜜蜂只留下少量的随机邪恶方块。"
-                },
-                "Santa": {
-                    "$parentVal": "圣诞老人对“不要”蜜蜂的世界不会有太大影响。"
-                }
-            },
-            "Description": "把整个世界变成了丛林。"
-        }
-    },
-    "Opposite": {
-        "$parentVal": "Opposite",
-        "Conflicts": {},
-        "Description": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
-    },
-    "Random": {
-        "$parentVal": "随机",
-        "Conflicts": {
-            "Evil": {
-                "$parentVal": "只留下几个随机的邪恶方块。"
-            },
-            "NotTheBees": {
-                "JungleWorld": {
-                    "$parentVal": "“不要”蜜蜂只留下少量的随机邪恶方块。"
-                }
-            },
-            "Santa": {
-                "$parentVal": "圣诞老人对“不要”蜜蜂的世界不会有太大影响。"
-            }
-        },
-        "Description": "在这个世界中，每个方块和墙壁类型都是随机的。",
-        "Painted": {
-            "$parentVal": "彩漆着色",
-            "Conflicts": {},
-            "Description": "在这个世界里，每个方块和墙壁都会刷上一种油漆。"
-        }
-    },
-    "Remix": {
-        "$parentVal": "混合",
-        "Conflicts": {},
-        "Description": "混合彩蛋种子"
-    },
-    "Santa": {
-        "$parentVal": "圣诞",
-        "Conflicts": {
-            "NotTheBees": {
-                "JungleWorld": {
-                    "$parentVal": "圣诞老人对“不要”蜜蜂的世界不会有太大影响。"
-                }
-            },
-            "Random": {
-                "$parentVal": "圣诞老人只留下几个方块来随机分配。"
-            }
-        },
-        "Description": "一个圣诞主题的世界。"
-    },
-    "SortedWorld": {
-        "$parentVal": "有序世界",
-        "Conflicts": {},
-        "Description": "世界按高度排序"
-    },
-    "Spooky": {
-        "$parentVal": "万圣节",
-        "Conflicts": {},
-        "Description": "一个万圣节主题的世界。"
-    },
-    "TheConstant": {
-        "$parentVal": "永恒领域",
-        "Conflicts": {},
-        "Description": "“饥荒”彩蛋种子。"
-    },
-    "Zenith": {
-        "$parentVal": "天顶世界",
-        "Conflicts": {},
-        "Description": "天顶世界彩蛋种子。",
-        "StarGame": {
-            "$parentVal": "Star小游戏",
-            "Conflicts": {},
-            "Description": "启用Star小游戏"
-        }
-    }
+Celebrationmk10: {
+	$parentVal: 庆典十周年
+
+	BeachSpawn: {
+		$parentVal: 海滩出生
+
+		Conflicts: {
+		}
+
+		Description: 在海滩滩上出生
+	}
+
+	Conflicts: {
+	}
+
+	Description: 十周年纪念彩蛋种子
+
+	Painted: {
+		$parentVal: 彩漆着色
+
+		Conflicts: {
+		}
+
+		Description: 用庆祝的颜色描绘世界
+	}
+}
+
+Drunk: {
+	$parentVal: 醉酒世界
+
+	BothOres: {
+		$parentVal: 醉酒世界（两套矿石体系）
+
+		Conflicts: {
+		}
+
+		Description: 使两种类型的矿石（每种邪恶地形都有一套特殊的矿石体系）都生成。
+	}
+
+	Conflicts: {
+	}
+
+	Crimruption: {
+		$parentVal: 两种邪恶环境
+
+		Conflicts: {
+		}
+
+		Description: 猩红和腐化都存在这个世界上
+	}
+
+	Description: 九周年纪念菜单种子
+
+	MiddleLavaOcean: {
+		$parentVal: 熔洋地狱
+
+		Conflicts: {
+		}
+
+		Description: 让地狱在世界中心有一个熔岩海洋。
+	}
+
+	UndergroundDungeon: {
+		$parentVal: Underground Dungeon
+
+		Conflicts: {
+		}
+
+		Description: The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world.
+	}
+}
+
+Entropy: {
+	$parentVal: 混乱
+
+	Conflicts: {
+	}
+
+	Description: 在这个世界中，每次昼夜变换后，世界的一部分会随机方块和墙壁。
+}
+
+Evil: {
+	$parentVal: 邪恶
+
+	Conflicts: {
+		NotTheBees.JungleWorld: “不要”蜜蜂大部分世界被替换为丛林，蜂巢块和蜂蜜块大量出现。几乎没有留下邪恶方块。
+		Random: 只留下几个随机的邪恶方块。
+	}
+
+	Description: 把每个图块都变成邪恶的。
+}
+
+ForTheWorthy: {
+	$parentVal: FTW传奇世界
+
+	Conflicts: {
+	}
+
+	Description: '''"for the worthy"彩蛋种子。'''
+}
+
+NoTraps: {
+	$parentVal: “没有”陷阱
+
+	Conflicts: {
+	}
+
+	Description: “没有”陷阱彩蛋种子。
+
+	ExtraStatues: {
+		$parentVal: Extra Statues
+
+		Conflicts: {
+		}
+
+		Description: 15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps.
+	}
+}
+
+NotTheBees: {
+	$parentVal: “不要”蜜蜂
+
+	Conflicts: {
+	}
+
+	Description: “不要”蜜蜂彩蛋种子
+
+	JungleWorld: {
+		$parentVal: 丛林世界
+
+		Conflicts: {
+			Evil: “不要”蜜蜂大部分世界被替换为丛林，蜂巢块和蜂蜜块大量出现。几乎没有留下邪恶方块。
+			Random: “不要”蜜蜂只留下少量的随机邪恶方块。
+			Santa: 圣诞老人对“不要”蜜蜂的世界不会有太大影响。
+		}
+
+		Description: 把整个世界变成了丛林。
+	}
+}
+
+Opposite: {
+	$parentVal: Opposite
+
+	Conflicts: {
+	}
+
+	Description: Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot.
+}
+
+Random: {
+	$parentVal: 随机
+
+	Conflicts: {
+		Evil: 只留下几个随机的邪恶方块。
+		NotTheBees.JungleWorld: “不要”蜜蜂只留下少量的随机邪恶方块。
+		Santa: 圣诞老人对“不要”蜜蜂的世界不会有太大影响。
+	}
+
+	Description: 在这个世界中，每个方块和墙壁类型都是随机的。
+
+	Painted: {
+		$parentVal: 彩漆着色
+
+		Conflicts: {
+		}
+
+		Description: 在这个世界里，每个方块和墙壁都会刷上一种油漆。
+	}
+}
+
+Remix: {
+	$parentVal: 混合
+
+	Conflicts: {
+	}
+
+	Description: 混合彩蛋种子
+}
+
+Santa: {
+	$parentVal: 圣诞
+
+	Conflicts: {
+		NotTheBees.JungleWorld: 圣诞老人对“不要”蜜蜂的世界不会有太大影响。
+		Random: 圣诞老人只留下几个方块来随机分配。
+	}
+
+	Description: 一个圣诞主题的世界。
+}
+
+SortedWorld: {
+	$parentVal: 有序世界
+
+	Conflicts: {
+	}
+
+	Description: 世界按高度排序
+}
+
+Spooky: {
+	$parentVal: 万圣节
+
+	Conflicts: {
+	}
+
+	Description: 一个万圣节主题的世界。
+}
+
+TheConstant: {
+	$parentVal: 永恒领域
+
+	Conflicts: {
+	}
+
+	Description: “饥荒”彩蛋种子。
+}
+
+Zenith: {
+	$parentVal: 天顶世界
+
+	Conflicts: {
+	}
+
+	Description: 天顶世界彩蛋种子。
+
+	StarGame: {
+		$parentVal: Star小游戏
+
+		Conflicts: {
+		}
+
+		Description: 启用Star小游戏
+	}
 }

@@ -41,7 +41,7 @@ public class WorldgenSettings : ModConfig
 	public bool LiveViewer;
 
 	[DefaultValue(2)]
-	[Range(1, 4)]
+	[Range(1, 6)]
 	[Slider]
 	[LabelKey("$Mods.BigWorld.Config.ViewerSpeed.Label")]
 	[TooltipKey("$Mods.BigWorld.Config.ViewerSpeed.Tooltip")]

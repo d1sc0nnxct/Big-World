@@ -73,18 +73,21 @@ public class GenerationScreen : ModSystem
 		self.Append(Controls = new UIElement { Height = new StyleDimension(40f, 0f) });
 
 		UIChanger uiChanger = BigWorldMod.Instance.UIChanger;
-		AddControl(0, () => Language.GetTextValue("Mods.BigWorld.Abort"), () => uiChanger.Abort(null!, null!));
+		AddControl(0, () => Language.GetTextValue("Mods.BigWorld.Abort"), () => uiChanger.Abort(null!, null!),
+			() => new Color(190, 45, 45));
 		AddControl(1, () => Text(PassControl.PauseAfterEach ? "PauseEachOn" : "PauseEachOff"),
 			() => PassControl.PauseAfterEach = !PassControl.PauseAfterEach);
 		AddControl(2, () => Text(PassControl.PauseAfterLast ? "PauseLastOn" : "PauseLastOff"),
 			() => PassControl.PauseAfterLast = !PassControl.PauseAfterLast);
 		AddControl(3, () => Text(PassControl.Paused ? PassControl.Holding ? "Resume" : "Pausing" : "Pause"),
-			() => PassControl.Paused = !PassControl.Paused);
+			() => PassControl.Paused = !PassControl.Paused, () => !PassControl.Paused ? new Color(73, 94, 171) :
+				PassControl.Holding ? new Color(190, 45, 45) : new Color(190, 130, 30));
 		AddControl(4, () => Text("Skip"), PassControl.Skip);
 		AddControl(5, () => Text("Repeat"), PassControl.RepeatLast);
-		AddControl(6, () => Text("Speed", WorldgenSettings.Instance.ViewerSpeed), () =>
+		AddControl(6, () => Text("Speed", Text("Speed" + Math.Clamp(WorldgenSettings.Instance.ViewerSpeed, 1, MapReader.Speeds)),
+			Math.Clamp(WorldgenSettings.Instance.ViewerSpeed, 1, MapReader.Speeds), MapReader.Speeds), () =>
 		{
-			WorldgenSettings.Instance.ViewerSpeed = WorldgenSettings.Instance.ViewerSpeed % 4 + 1;
+			WorldgenSettings.Instance.ViewerSpeed = WorldgenSettings.Instance.ViewerSpeed % MapReader.Speeds + 1;
 			WorldgenSettings.Instance.SaveChanges();
 		});
 	}
@@ -94,7 +97,7 @@ public class GenerationScreen : ModSystem
 		return Language.GetTextValue("Mods.BigWorld.Viewer." + key, args);
 	}
 
-	private static void AddControl(int index, Func<string> text, Action action)
+	private static void AddControl(int index, Func<string> text, Action action, Func<Color>? color = null)
 	{
 		const int count = 7;
 		UITextPanel<string> button = new(text(), 0.8f)
@@ -107,6 +110,8 @@ public class GenerationScreen : ModSystem
 		{
 			if (text() is { } current && current != button.Text)
 				button.SetText(current);
+			if (color != null)
+				button.BackgroundColor = color() * (button.IsMouseHovering ? 1f : 0.7f);
 		};
 		button.OnLeftClick += (_, _) =>
 		{
@@ -230,15 +235,15 @@ public class GenerationScreen : ModSystem
 	{
 		private const float LineHeight = 22f;
 
-		private readonly UIText Remaining = new("...") { HAlign = 0.5f };
+		private readonly UIText Remaining = new("...", 0.8f) { Width = StyleDimension.Fill, IsWrapped = true };
 		private readonly UIScrollbar Scrollbar = new()
-			{ Top = new StyleDimension(36f, 0f), Height = new StyleDimension(-42f, 1f), HAlign = 1f };
+			{ Top = new StyleDimension(56f, 0f), Height = new StyleDimension(-62f, 1f), HAlign = 1f };
 
 		private readonly UIList List = new()
 		{
-			Top = new StyleDimension(30f, 0f),
+			Top = new StyleDimension(50f, 0f),
 			Width = new StyleDimension(-25f, 1f),
-			Height = new StyleDimension(-30f, 1f),
+			Height = new StyleDimension(-50f, 1f),
 			ListPadding = 0f,
 			ManualSortMethod = _ => { }
 		};
@@ -258,10 +263,13 @@ public class GenerationScreen : ModSystem
 		public override void Update(GameTime gameTime)
 		{
 			base.Update(gameTime);
-			if (BigWorldMod.Instance.UIChanger.TimeRemaining() is { } remaining)
+			PassControl.Entry[] passes = PassControl.Passes;
+			if (passes.Length > 0 && passes.All(entry => entry.State is PassControl.State.Done or PassControl.State.Skipped))
+				Remaining.SetText(GenerationScreen.Text("Completed", TimeSpan.FromSeconds(passes.Sum(entry => entry.Seconds))
+					.Humanize(2, minUnit: TimeUnit.Second)));
+			else if (BigWorldMod.Instance.UIChanger.TimeRemaining() is { } remaining)
 				Remaining.SetText(remaining);
 
-			PassControl.Entry[] passes = PassControl.Passes;
 			if (passes != Shown)
 			{
 				Shown = passes;

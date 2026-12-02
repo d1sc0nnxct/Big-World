@@ -192,7 +192,7 @@ run `python setup.py` from `Tool/` to regenerate them.
 
 * The eye button of the world creation menu turns it on (off by default, saved in the config). Not used when World Gen
   Previewer is enabled. Every tile in view is read (no
-  reduced detail) by background threads, as many as the update speed allows.
+  reduced detail), and the rest of the world in turn, by background threads, as many as the update speed (6 levels) allows.
 * Behaves like the in-game map: drag to move, wheel to zoom, name of the tile under the mouse.
 * At its right: every generation pass (time, running, skipped) with the remaining time above. Below: pause/resume, skip,
   repeat last, pause after each, pause after last, update speed, abort (BetterVanillaWorldGen/PassControl.cs).

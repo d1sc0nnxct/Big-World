@@ -124,8 +124,8 @@ public class LiveWorldViewer : UIElement
 }
 
 /// <summary>
-/// Reads the world in view, every tile of it, in the colors of the in-game map. Background threads only read tiles and
-/// fill squares of pixels, the main thread turns those into textures (one pixel per tile).
+/// Reads the whole world, every tile of it, in the colors of the in-game map, the tiles in view more often. Background
+/// threads only read tiles and fill squares of pixels, the main thread turns those into textures (one pixel per tile).
 /// </summary>
 public static class MapReader
 {
@@ -134,10 +134,17 @@ public static class MapReader
 	private const int MaxWaiting = 32;
 
 	/// <summary>Reading threads for each update speed. At the lowest, it also rests between squares</summary>
-	private static readonly int[] Threads = { 1, 1, 2, 4 };
+	private static readonly int[] Threads = { 1, 1, 2, 4, 8, 16 };
+
+	/// <summary>Time given to the textures each frame, for each update speed</summary>
+	private static readonly int[] UploadMilliseconds = { 5, 5, 5, 8, 12, 25 };
+
+	public static int Speeds => Threads.Length;
+
+	private static int Speed => Math.Clamp(WorldgenSettings.Instance.ViewerSpeed, 1, Speeds);
 
 	private static readonly ConcurrentBag<Color[]> FreePixels = new();
-	private static readonly ConcurrentQueue<(int square, Color[] pixels, int generation)> Finished = new();
+	private static readonly ConcurrentQueue<(int square, Rectangle part, Color[] pixels, int generation)> Finished = new();
 
 	// Only touched by the main thread. Disposed when the next generation starts: the generation thread can be the one
 	// closing the screen
@@ -145,9 +152,9 @@ public static class MapReader
 
 	private static int Columns, Rows;
 	private static volatile int Generation;
-	private static int Next;
+	private static int NextInView, NextInWorld;
 
-	/// <summary>Squares in view: first column and row, width, height</summary>
+	/// <summary>Tiles in view: left, top, right and bottom (both excluded)</summary>
 	private static volatile int[] View = { 0, 0, 0, 0 };
 
 	public static void Start()
@@ -158,7 +165,7 @@ public static class MapReader
 		Textures = new Texture2D?[Columns * Rows];
 		View = new[] { 0, 0, 0, 0 };
 		int generation = Generation;
-		for (int i = 0; i < Threads[^1]; i++)
+		for (int i = 0; i < Math.Min(Threads[^1], Environment.ProcessorCount); i++)
 		{
 			int index = i;
 			new Thread(() => Work(index, generation))
@@ -178,19 +185,24 @@ public static class MapReader
 
 	public static void Look(double left, double top, double right, double bottom)
 	{
-		int x = Math.Clamp((int)(left / Size), 0, Columns - 1), y = Math.Clamp((int)(top / Size), 0, Rows - 1);
-		int lastX = Math.Clamp((int)(right / Size), 0, Columns - 1), lastY = Math.Clamp((int)(bottom / Size), 0, Rows - 1);
-		View = new[] { x, y, lastX - x + 1, lastY - y + 1 };
+		int x = Math.Clamp((int)left, 0, Main.maxTilesX - 1), y = Math.Clamp((int)top, 0, Main.maxTilesY - 1);
+		View = new[]
+		{
+			x, y, Math.Clamp((int)right + 1, x + 1, Main.maxTilesX), Math.Clamp((int)bottom + 1, y + 1, Main.maxTilesY)
+		};
 	}
 
 	private static void Work(int index, int generation)
 	{
 		Stopwatch stopwatch = new();
+		bool inView = false;
 		while (generation == Generation && GenerationScreen.Generating)
 		{
-			int speed = Math.Clamp(WorldgenSettings.Instance.ViewerSpeed, 1, 4);
+			int speed = Speed;
 			int[] view = View;
-			int count = view[2] * view[3];
+			int firstColumn = view[0] / Size, firstRow = view[1] / Size;
+			int columns = (view[2] + Size - 1) / Size - firstColumn;
+			int count = columns * ((view[3] + Size - 1) / Size - firstRow);
 			if (index >= Threads[speed - 1] || count == 0 || Finished.Count >= MaxWaiting)
 			{
 				Thread.Sleep(10);
@@ -198,23 +210,45 @@ public static class MapReader
 			}
 
 			stopwatch.Restart();
-			int place = (int)((uint)Interlocked.Increment(ref Next) % (uint)count);
-			int column = view[0] + place % view[2], row = view[1] + place / view[2];
+			inView = !inView; // In turn with the rest of the world
+			int column, row;
+			if (inView)
+			{
+				int place = (int)((uint)Interlocked.Increment(ref NextInView) % (uint)count);
+				column = firstColumn + place % columns;
+				row = firstRow + place / columns;
+			}
+			else
+			{
+				int place = (int)((uint)Interlocked.Increment(ref NextInWorld) % (uint)(Columns * Rows));
+				column = place % Columns;
+				row = place / Columns;
+			}
+
+			int square = row * Columns + column;
+			Texture2D?[] textures = Textures;
+			if (square >= textures.Length)
+				return;
+			// Zoomed in, the few tiles in view are read without the rest of their squares
+			Rectangle part = new(0, 0, Size, Size);
+			if (inView && textures[square] != null)
+				part = Rectangle.Intersect(part,
+					new Rectangle(view[0] - column * Size, view[1] - row * Size, view[2] - view[0], view[3] - view[1]));
 			if (!FreePixels.TryTake(out Color[]? pixels))
 				pixels = new Color[Size * Size];
-			for (int y = 0; y < Size; y++)
+			for (int x = 0; x < part.Width; x++) // Tiles are stored by columns
 			{
 				if (generation != Generation || !GenerationScreen.Generating)
 					return;
-				for (int x = 0; x < Size; x++)
+				for (int y = 0; y < part.Height; y++)
 				{
-					MapTile? tile = Read(column * Size + x, row * Size + y);
+					MapTile? tile = Read(column * Size + part.X + x, row * Size + part.Y + y);
 					MapTile value = tile.GetValueOrDefault();
-					pixels[y * Size + x] = tile == null ? Color.Transparent : MapHelper.GetMapTileXnaColor(ref value);
+					pixels[y * part.Width + x] = tile == null ? Color.Transparent : MapHelper.GetMapTileXnaColor(ref value);
 				}
 			}
 
-			Finished.Enqueue((row * Columns + column, pixels, generation));
+			Finished.Enqueue((square, part, pixels, generation));
 			if (speed == 1)
 				Thread.Sleep((int)(stopwatch.ElapsedMilliseconds * 3 + 1));
 		}
@@ -223,13 +257,13 @@ public static class MapReader
 	public static void Upload()
 	{
 		Stopwatch stopwatch = Stopwatch.StartNew();
-		while (stopwatch.Elapsed.TotalMilliseconds < 5 &&
-		       Finished.TryDequeue(out (int square, Color[] pixels, int generation) done))
+		while (stopwatch.Elapsed.TotalMilliseconds < UploadMilliseconds[Speed - 1] &&
+		       Finished.TryDequeue(out (int square, Rectangle part, Color[] pixels, int generation) done))
 		{
 			if (done.generation == Generation && done.square < Textures.Length)
 			{
 				Texture2D texture = Textures[done.square] ??= new Texture2D(Main.graphics.GraphicsDevice, Size, Size);
-				texture.SetData(done.pixels);
+				texture.SetData(0, done.part, done.pixels, 0, done.part.Width * done.part.Height);
 			}
 
 			FreePixels.Add(done.pixels);
@@ -266,8 +300,17 @@ public static class MapReader
 		}
 		catch (Exception)
 		{
-			// The generation thread was halfway through changing this tile: the next refresh gets it
-			return null;
+			try
+			{
+				// A frame the map does not expect, or the generation thread was halfway through changing this tile
+				Tile tile = Main.tile[x, y];
+				return MapTile.Create(tile.HasTile ? MapHelper.tileLookup[tile.TileType] : MapHelper.wallLookup[tile.WallType],
+					byte.MaxValue, 0);
+			}
+			catch (Exception)
+			{
+				return null; // Abort takes the tiles away. Uncaught on a background thread, it would close the game
+			}
 		}
 	}
 
