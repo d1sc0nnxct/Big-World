@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public static partial class Replacer
 {
@@ -47,7 +47,7 @@ public static partial class Replacer
 			return;
 
 		GenPass vanilla = genPasses[index];
-		var logger = AdvancedWorldGenMod.Instance.Logger;
+		var logger = BigWorldMod.Instance.Logger;
 
 		if (!ModCompatibility.IsVanillaPass(vanilla))
 		{
@@ -79,6 +79,10 @@ public static partial class Replacer
 					logger.Info($"Pass \"{passName}\" is modified by {ownerList}, running their version inside the overhauled one");
 					genPasses[index] = factory(vanilla);
 				}
+				else if (TryMergePass(vanilla, factory))
+				{
+					// Logged by HookMerge
+				}
 				else
 				{
 					logger.Info($"Pass \"{passName}\" is modified by {ownerList}, keeping the vanilla pass so their changes apply");
@@ -92,5 +96,56 @@ public static partial class Replacer
 		}
 
 		genPasses[index] = factory(null);
+	}
+
+	private static readonly List<GenPass> MergedPasses = new();
+
+	/// <summary>Name of the mod a pass is from</summary>
+	public static string PassOwner(GenPass pass)
+	{
+		Assembly assembly = pass is PassLegacy
+			? ModCompatibility.PassMethod(pass)?.DeclaringType?.Assembly ?? pass.GetType().Assembly
+			: pass.GetType().Assembly;
+		if (MergedPasses.Any(merged => merged.Name == pass.Name))
+			assembly = typeof(Replacer).Assembly;
+		return ModLoader.Mods.FirstOrDefault(mod => mod.Name != "ModLoader" && mod.Code == assembly)?.DisplayName ?? "Terraria";
+	}
+	private static readonly List<ILHook> MergedPassHooks = new();
+
+	/// <summary>
+	/// Other mods only detoured the pass itself (WorldGen.DetourPass, On_XPass.ApplyPass): the vanilla pass stays in the
+	/// list with its body replaced by the overhauled pass, so their detours run around it. Not possible when they
+	/// IL-edited the pass or hooked a vanilla method the overhauled pass re-implements.
+	/// </summary>
+	private static bool TryMergePass(GenPass vanilla, Func<GenPass?, GenPass> factory)
+	{
+		MethodInfo? passMethod = ModCompatibility.PassMethod(vanilla);
+		if (passMethod == null || passMethod.IsStatic || ModCompatibility.RelatedHookOwners(vanilla.Name).Count > 0)
+			return false;
+		int id = MergedPasses.Count;
+		MergedPasses.Add(factory(null));
+		ILHook? hook = HookMerge.ReplaceBody(passMethod, typeof(Replacer).GetMethod(nameof(RunMergedPass))!,
+			$"Pass \"{vanilla.Name}\"", id);
+		if (hook == null)
+		{
+			MergedPasses.RemoveAt(id);
+			return false;
+		}
+
+		MergedPassHooks.Add(hook);
+		return true;
+	}
+
+	public static void RunMergedPass(int id, object self, GenerationProgress progress, GameConfiguration configuration)
+	{
+		MergedPasses[id].Apply(progress, configuration);
+	}
+
+	private static void UnmergePasses()
+	{
+		foreach (ILHook hook in MergedPassHooks)
+			hook.Dispose();
+		MergedPassHooks.Clear();
+		MergedPasses.Clear();
 	}
 }

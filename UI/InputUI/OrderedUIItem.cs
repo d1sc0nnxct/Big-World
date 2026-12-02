@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI.InputUI;
+namespace BigWorld.UI.InputUI;
 
 public class OrderedUIItem : UIElement
 {

@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.Helper;
+namespace BigWorld.Helper;
 
 /// <summary>
 /// Finds out whether other mods changed a piece of vanilla world generation, so that the overhauled generator
@@ -65,28 +65,35 @@ public static class ModCompatibility
 	public static HashSet<string> ForeignHookOwners(GenPass vanillaPass)
 	{
 		HashSet<string> owners = new();
-		if (vanillaPass is PassLegacy)
-		{
-			if (LegacyMethodField?.GetValue(vanillaPass) is Delegate legacyMethod)
-				AddForeignOwners(legacyMethod.Method, owners);
-		}
-		else
-		{
-			// Class based vanilla passes (TerrainPass, JunglePass...) are hooked through their ApplyPass override
-			MethodInfo? applyPass = vanillaPass.GetType().GetMethod("ApplyPass",
-				BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
-			if (applyPass != null)
-				AddForeignOwners(applyPass, owners);
-		}
+		if (PassMethod(vanillaPass) is { } passMethod)
+			AddForeignOwners(passMethod, owners);
+		owners.UnionWith(RelatedHookOwners(vanillaPass.Name));
+		return owners;
+	}
 
-		if (RelatedMethods.TryGetValue(vanillaPass.Name, out (Type type, string method)[]? related))
+	/// <summary>
+	/// The method holding a pass's code: the delegate of a <see cref="PassLegacy" />, or the ApplyPass override of a
+	/// class based pass (TerrainPass, JunglePass...). Hooks on it are what <c>WorldGen.ModifyPass</c> / <c>DetourPass</c> add.
+	/// </summary>
+	public static MethodInfo? PassMethod(GenPass pass)
+	{
+		if (pass is PassLegacy)
+			return (LegacyMethodField?.GetValue(pass) as Delegate)?.Method;
+		return pass.GetType().GetMethod("ApplyPass",
+			BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
+	}
+
+	/// <summary>Mods with any hook on the vanilla methods the overhauled version of the pass re-implements.</summary>
+	public static HashSet<string> RelatedHookOwners(string passName)
+	{
+		HashSet<string> owners = new();
+		if (RelatedMethods.TryGetValue(passName, out (Type type, string method)[]? related))
 			foreach ((Type type, string methodName) in related)
 				foreach (MethodInfo method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
 				                                               BindingFlags.Static | BindingFlags.Instance |
 				                                               BindingFlags.DeclaredOnly))
 					if (method.Name == methodName)
 						AddForeignOwners(method, owners);
-
 		return owners;
 	}
 
@@ -114,7 +121,7 @@ public static class ModCompatibility
 				hooked = owners.Count > 0;
 				HookedCache[method] = hooked;
 				if (hooked)
-					AdvancedWorldGenMod.Instance.Logger.Info(
+					BigWorldMod.Instance.Logger.Info(
 						$"{type.Name}.{methodName} is modified by {string.Join(", ", owners)}, using the vanilla version so their changes apply");
 			}
 
@@ -130,14 +137,23 @@ public static class ModCompatibility
 		return owners;
 	}
 
-	private static void AddForeignOwners(MethodBase method, HashSet<string> owners)
+	/// <summary>Names of the mods other than this one with an IL hook on the method (detours not included).</summary>
+	public static HashSet<string> ForeignILHookOwners(MethodBase method)
+	{
+		HashSet<string> owners = new();
+		AddForeignOwners(method, owners, false);
+		return owners;
+	}
+
+	private static void AddForeignOwners(MethodBase method, HashSet<string> owners, bool detours = true)
 	{
 		try
 		{
 			MethodDetourInfo info = DetourManager.GetDetourInfo(method);
-			foreach (DetourInfo detour in info.Detours)
-				if (detour.IsApplied)
-					AddOwner(detour.Entry.DeclaringType?.Assembly, owners);
+			if (detours)
+				foreach (DetourInfo detour in info.Detours)
+					if (detour.IsApplied)
+						AddOwner(detour.Entry.DeclaringType?.Assembly, owners);
 
 			foreach (ILHookInfo ilHook in info.ILHooks)
 				if (ilHook.IsApplied)
@@ -146,7 +162,7 @@ public static class ModCompatibility
 		catch (Exception exception)
 		{
 			// Never let compatibility probing break world generation
-			AdvancedWorldGenMod.Instance.Logger.Debug($"Could not inspect hooks on {method.Name}: {exception.Message}");
+			BigWorldMod.Instance.Logger.Debug($"Could not inspect hooks on {method.Name}: {exception.Message}");
 		}
 	}
 

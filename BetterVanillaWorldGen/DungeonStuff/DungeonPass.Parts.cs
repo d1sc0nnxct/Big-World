@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.DungeonStuff;
+namespace BigWorld.BetterVanillaWorldGen.DungeonStuff;
 
 public partial class DungeonPass
 {
@@ -558,7 +558,7 @@ public partial class DungeonPass
 			if (!Main.wallDungeon[Main.tile[num4, j].WallType] || Main.tile[num4, j].HasTile)
 				continue;
 
-			for (; !WorldGen.SolidTile(num4, j) && j < Main.UnderworldLayer; j++)
+			for (; !WorldGen.SolidTile(num4, j) && j < Underworld.Layer; j++)
 			{
 			}
 

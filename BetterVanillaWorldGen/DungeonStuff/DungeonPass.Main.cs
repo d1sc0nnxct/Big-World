@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.DungeonStuff;
+namespace BigWorld.BetterVanillaWorldGen.DungeonStuff;
 
 public partial class DungeonPass
 {
@@ -102,7 +102,7 @@ public partial class DungeonPass
 		DungeonXStrength2 = WorldGen.genRand.Next(35, 50);
 		DungeonYStrength2 = WorldGen.genRand.Next(10, 15);
 
-		int maxRooms = (int)(Main.maxTilesX * Main.maxTilesY * Params.DungeonMultiplier / (1200 * 60));
+		int maxRooms = (int)((double)Main.maxTilesX * Main.maxTilesY * Params.DungeonMultiplier / (1200 * 60));
 		// A dungeon needs some rooms to host the biome chests, statues... A tiny multiplier (e.g. 0.01) used to
 		// leave no room for them and generation looped forever
 		maxRooms = Math.Max(maxRooms, MinRooms);
@@ -797,7 +797,7 @@ public partial class DungeonPass
 			}
 
 			if (!chestPlaced)
-				AdvancedWorldGenMod.Instance.Logger.Warn($"The dungeon is too small to place the biome chest containing item {contain}");
+				BigWorldMod.Instance.Logger.Warn($"The dungeon is too small to place the biome chest containing item {contain}");
 		}
 
 		int[] frameMult =

@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI;
+namespace BigWorld.UI;
 
 public static class DedServUi
 {
@@ -13,17 +13,20 @@ public static class DedServUi
 		string errorMessage = "";
 
 		OptionHelper.ClearAll();
+		OverhauledWorldGenConfigurator.LoadDefaults(); // otherwise only created by the client's world creation menu
 
 		while (!finished)
 		{
 			DedServPrint(showHidden, ref errorMessage);
 
-			string s = Console.ReadLine()!;
+			// null: no console input (headless host, redirected stdin), so keep the current selection instead of crashing
+			string? s = Console.ReadLine();
 			switch (s)
 			{
 				case "h":
 					showHidden = !showHidden;
 					break;
+				case null:
 				case "y":
 				case "":
 					finished = true;
@@ -33,7 +36,8 @@ public static class DedServUi
 					break;
 			}
 
-			Console.Clear();
+			if (!Console.IsOutputRedirected)
+				Console.Clear();
 		}
 
 		return orig(name, cloudSave, gamemode);
@@ -41,20 +45,20 @@ public static class DedServUi
 
 	public static void DedServPrint(bool showHidden, ref string errorMessage)
 	{
-		Console.WriteLine(Language.GetTextValue("Mods.AdvancedWorldGen.NoneSelected.Description"));
+		Console.WriteLine(Language.GetTextValue("Mods.BigWorld.NoneSelected.Description"));
 		int id = 1;
 		foreach ((_, Option? option) in OptionHelper.OptionDict)
 			if (option.Children.Count == 0 && (!option.Hidden || showHidden))
 				Console.WriteLine(id++ + " : " +
 				                  Language.GetTextValue("Mods." + option.ModName + "." + option.SimplifiedName) +
 				                  (option.Enabled is true
-					                  ? Language.GetTextValue("Mods.AdvancedWorldGen.DedServ.Selected")
+					                  ? Language.GetTextValue("Mods.BigWorld.DedServ.Selected")
 					                  : ""));
 
-		if (!showHidden) Console.WriteLine(Language.GetTextValue("Mods.AdvancedWorldGen.DedServ.ShowHidden"));
+		if (!showHidden) Console.WriteLine(Language.GetTextValue("Mods.BigWorld.DedServ.ShowHidden"));
 
-		Console.WriteLine(Language.GetTextValue("Mods.AdvancedWorldGen.DedServ.Import"));
-		Console.WriteLine(Language.GetTextValue("Mods.AdvancedWorldGen.DedServ.Validate"));
+		Console.WriteLine(Language.GetTextValue("Mods.BigWorld.DedServ.Import"));
+		Console.WriteLine(Language.GetTextValue("Mods.BigWorld.DedServ.Validate"));
 
 		if (errorMessage != "")
 		{
@@ -78,8 +82,8 @@ public static class DedServUi
 					    OptionHelper.OptionsContains(conflictName))
 					{
 						Console.WriteLine(
-							Language.GetTextValue("Mods.AdvancedWorldGen." + option.SimplifiedName + ".Conflicts." +
-							                      option.SimplifiedName));
+							Language.GetTextValue("Mods.BigWorld." + option.SimplifiedName + ".Conflicts." +
+							                      conflictName));
 						conflict = true;
 					}
 
@@ -88,9 +92,11 @@ public static class DedServUi
 
 	private static void HandleDedServId(string s, ref string errorMessage, bool showHidden)
 	{
-		if (int.TryParse(s, out int id) && (id <= 0 || !ConvertIdToOption(showHidden, id)))
+		if (int.TryParse(s, out int id))
 		{
-			errorMessage = Language.GetTextValue("Mods.AdvancedWorldGen.Conflict.InvalidId");
+			// A valid number toggles its option; it used to fall through to the "invalid input" message as well
+			if (id <= 0 || !ConvertIdToOption(showHidden, id))
+				errorMessage = Language.GetTextValue("Mods.BigWorld.DedServ.InvalidId");
 		}
 		else
 		{
@@ -99,13 +105,13 @@ public static class DedServUi
 			{
 				HashSet<string> options = new(strings[1].Split("|"));
 				if (options.Count == 0)
-					errorMessage = Language.GetTextValue("Mods.AdvancedWorldGen.Conflict.InvalidImport");
+					errorMessage = Language.GetTextValue("Mods.BigWorld.DedServ.InvalidImport");
 				else
 					OptionHelper.Import(options);
 			}
 			else
 			{
-				errorMessage = Language.GetTextValue("Mods.AdvancedWorldGen.Conflict.InvalidInput");
+				errorMessage = Language.GetTextValue("Mods.BigWorld.DedServ.InvalidInput");
 			}
 		}
 	}

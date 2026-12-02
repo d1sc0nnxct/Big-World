@@ -1,9 +1,8 @@
-namespace AdvancedWorldGen.Helper;
+namespace BigWorld.Helper;
 
 /// <summary>
 /// The overhauled world generation re-implements Terraria 1.4.4 passes. Terraria 1.4.5 rewrote large parts of world
 /// generation, so on any other game version the overhaul steps aside and vanilla passes run instead.
-/// See PORTING-1.4.5.md for what has to be revisited when porting.
 /// </summary>
 public static class GameVersion
 {
@@ -24,7 +23,7 @@ public static class GameVersion
 				return true;
 			if (!Warned)
 			{
-				AdvancedWorldGenMod.Instance.Logger.Warn(
+				BigWorldMod.Instance.Logger.Warn(
 					$"Overhauled worldgen targets Terraria {OverhaulTarget} but this is {Main.versionNumber}: using vanilla passes");
 				Warned = true;
 			}

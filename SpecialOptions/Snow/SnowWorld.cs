@@ -1,7 +1,7 @@
 using static Terraria.ID.ProjectileID;
 using static Terraria.ID.TileID;
 
-namespace AdvancedWorldGen.SpecialOptions.Snow;
+namespace BigWorld.SpecialOptions.Snow;
 
 public class SnowWorld
 {
@@ -23,7 +23,7 @@ public class SnowWorld
 
 			if (Main.netMode == NetmodeID.Server)
 			{
-				ModPacket modPacket = AdvancedWorldGenMod.Instance.GetPacket();
+				ModPacket modPacket = BigWorldMod.Instance.GetPacket();
 				modPacket.Write((byte)PacketId.SantaWaterFreezing);
 				modPacket.Write(x);
 				modPacket.Write(y);
@@ -99,13 +99,13 @@ public class SnowWorld
 		for (int i = 0; i < 3; i++)
 			if (!cursor.TryGotoNext(instruction => instruction.MatchLdcI4(109)))
 			{
-				AdvancedWorldGenMod.Instance.Logger.Warn("Projectile.Kill was changed by another mod, the Santa snow drop edit is skipped");
+				BigWorldMod.Instance.Logger.Warn("Projectile.Kill was changed by another mod, the Santa snow drop edit is skipped");
 				return;
 			}
 
 		if (!cursor.TryGotoNext(MoveType.After, instruction => instruction.OpCode == OpCodes.Bne_Un_S))
 		{
-			AdvancedWorldGenMod.Instance.Logger.Warn("Projectile.Kill was changed by another mod, the Santa snow drop edit is skipped");
+			BigWorldMod.Instance.Logger.Warn("Projectile.Kill was changed by another mod, the Santa snow drop edit is skipped");
 			return;
 		}
 		object label = cursor.Prev.Operand;

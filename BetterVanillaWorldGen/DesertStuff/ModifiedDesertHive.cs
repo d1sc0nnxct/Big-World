@@ -1,6 +1,6 @@
-using AdvancedWorldGen.Helper.WorldGenHelpers;
+using BigWorld.Helper.WorldGenHelpers;
 
-namespace AdvancedWorldGen.BetterVanillaWorldGen.DesertStuff;
+namespace BigWorld.BetterVanillaWorldGen.DesertStuff;
 
 public static class ModifiedDesertHive
 {
@@ -13,60 +13,30 @@ public static class ModifiedDesertHive
 
 	public static void PlaceClusters(ClusterGroup clusters)
 	{
-		Dictionary<(int, int), List<int>> hive = RegisterInterestingTiles(clusters);
+		HiveTiles hive = new(clusters);
 		PlaceClustersArea(clusters, hive);
-		foreach (((int x, int y), List<int> _) in hive)
+		foreach ((int x, int y) in hive.Tiles)
 		{
 			Tile.SmoothSlope(x, y, false);
-			WorldGenerator.CurrentGenerationProgress.Add(1, hive.Count, 1 / 6f);
-		}
-	}
-
-	public static Dictionary<(int, int), List<int>> RegisterInterestingTiles(ClusterGroup clusters) // Weight : 1/3
-	{
-		Dictionary<(int, int), List<int>> registerInterestingTiles = new();
-		int spreadX = (int)(10 * clusters.SpreadX);
-		int spreadY = (int)(10 * clusters.SpreadY);
-		int listSize = (int)(clusters.SpreadX * clusters.SpreadY * 3);
-		for (int index = 0; index < clusters.Count; index++)
-		{
-			Cluster cluster = clusters[index];
-			int minX = Math.Max(cluster[0].x - spreadX, 5);
-			int maxX = Math.Min(cluster[0].x + spreadX, Main.maxTilesX - 6);
-			int minY = Math.Max(cluster[0].y - spreadY, 5);
-			int maxY = Math.Min(cluster[0].y + spreadY, Main.UnderworldLayer);
-			for (int x = minX; x <= maxX; x++)
-			for (int y = minY; y <= maxY; y++)
-			{
-				if (!registerInterestingTiles.TryGetValue((x, y), out List<int>? clusterList))
-				{
-					clusterList = new List<int>(listSize);
-					registerInterestingTiles[(x, y)] = clusterList;
-					WorldGen.UpdateDesertHiveBounds(x, y);
-				}
-
-				clusterList.Add(index);
-			}
-
-			WorldGenerator.CurrentGenerationProgress.Set(index, clusters.Count, 1 / 3f);
 		}
 
-		return registerInterestingTiles;
+		WorldGenerator.CurrentGenerationProgress.Add(hive.Tiles.Count, hive.Tiles.Count, 1 / 6f);
 	}
 
 	private static void
-		PlaceClustersArea(ClusterGroup clusterGroup, Dictionary<(int, int), List<int>> hive) // Weight : 1/3
+		PlaceClustersArea(ClusterGroup clusterGroup, HiveTiles hive) // Weight : 1/3
 	{
 		float spreadX = clusterGroup.SpreadX;
 		float spreadY = clusterGroup.SpreadY;
-		foreach (((int x, int y), List<int> interestingClusters) in hive)
+		int done = 0;
+		foreach ((int x, int y) in hive.Tiles)
 		{
 			float distanceToClosestCenter = 0f;
 			int closestCluster = -1;
 			float distanceToSecondClosestCenter = 0f;
 			ushort type = WorldGen.genRand.NextBool(3) ? (ushort)397 : (ushort)53;
 
-			foreach (int k in interestingClusters)
+			foreach (int k in hive.ClustersAt(x, y))
 			{
 				Cluster cluster = clusterGroup[k];
 
@@ -147,16 +117,17 @@ public static class ModifiedDesertHive
 					break;
 			}
 
-			WorldGenerator.CurrentGenerationProgress.Add(1, hive.Count, 1 / 3f);
+			if (++done % 1024 == 0)
+				WorldGenerator.CurrentGenerationProgress.Add(1024, hive.Tiles.Count, 1 / 3f);
 		}
 	}
 
 	private static void AddTileVariance(DesertDescription description) //Weight : 1/6
 	{
 		int xMin = Math.Max(description.Hive.X - 20, 5);
-		int xMax = Math.Max(description.Hive.X + description.Hive.Width + 20, Main.maxTilesX - 5);
+		int xMax = Math.Min(description.Hive.X + description.Hive.Width + 20, Main.maxTilesX - 5);
 		int yMin = Math.Max(description.Hive.Y - 20, 5);
-		int yMax = Math.Max(description.Hive.Y + description.Hive.Height + 20, Main.maxTilesY - 5);
+		int yMax = Math.Min(description.Hive.Y + description.Hive.Height + 20, Main.maxTilesY - 5);
 
 		int size = (xMax - xMin) * (yMax - yMin);
 		for (int x = xMin; x < xMax; x++)
@@ -377,5 +348,95 @@ public class ClusterGroup : List<Cluster>
 
 			Add(cluster);
 		}
+	}
+}
+
+/// <summary>
+/// Every tile within reach of at least one cluster centre, in first-visit order, with the clusters reaching it.
+/// Flat arrays over the hive's bounding box: the previous dictionary of lists allocated one list per tile (~700k on a
+/// Large world) and took most of the hive's time. Visit order is unchanged, so a seed still gives the same world.
+/// </summary>
+public sealed class HiveTiles
+{
+	public readonly List<(int x, int y)> Tiles = new();
+	private readonly int MinX;
+	private readonly int MinY;
+	private readonly int Height;
+	private readonly int[] Start = Array.Empty<int>();
+	private readonly int[] Count = Array.Empty<int>();
+	private readonly int[] Members = Array.Empty<int>();
+
+	public HiveTiles(ClusterGroup clusters) // Weight : 1/3
+	{
+		int spreadX = (int)(10 * clusters.SpreadX);
+		int spreadY = (int)(10 * clusters.SpreadY);
+		(int minX, int maxX, int minY, int maxY)[] ranges = new (int, int, int, int)[clusters.Count];
+		MinX = MinY = int.MaxValue;
+		int boxMaxX = int.MinValue, boxMaxY = int.MinValue;
+		for (int index = 0; index < clusters.Count; index++)
+		{
+			Cluster cluster = clusters[index];
+			ranges[index] = (Math.Max(cluster[0].x - spreadX, 5), Math.Min(cluster[0].x + spreadX, Main.maxTilesX - 6),
+				Math.Max(cluster[0].y - spreadY, 5), Math.Min(cluster[0].y + spreadY, Underworld.Layer));
+			(int minX, int maxX, int minY, int maxY) = ranges[index];
+			if (minX > maxX || minY > maxY)
+				continue;
+			MinX = Math.Min(MinX, minX);
+			MinY = Math.Min(MinY, minY);
+			boxMaxX = Math.Max(boxMaxX, maxX);
+			boxMaxY = Math.Max(boxMaxY, maxY);
+		}
+
+		if (MinX > boxMaxX)
+			return;
+		Height = boxMaxY - MinY + 1;
+		int cells = (boxMaxX - MinX + 1) * Height;
+
+		// First pass: how many clusters reach each tile, and the order tiles are first reached in
+		Count = new int[cells];
+		int total = 0;
+		for (int index = 0; index < clusters.Count; index++)
+		{
+			(int minX, int maxX, int minY, int maxY) = ranges[index];
+			for (int x = minX; x <= maxX; x++)
+			for (int y = minY; y <= maxY; y++)
+			{
+				if (Count[Index(x, y)]++ == 0)
+				{
+					Tiles.Add((x, y));
+					WorldGen.UpdateDesertHiveBounds(x, y);
+				}
+
+				total++;
+			}
+
+			WorldGenerator.CurrentGenerationProgress.Set(index, clusters.Count, 1 / 3f);
+		}
+
+		// Second pass: fill each tile's slice backwards so it ends up in ascending cluster order, like the old lists
+		Start = new int[cells];
+		int offset = 0;
+		foreach ((int x, int y) in Tiles)
+		{
+			offset += Count[Index(x, y)];
+			Start[Index(x, y)] = offset;
+		}
+
+		Members = new int[total];
+		for (int index = clusters.Count - 1; index >= 0; index--)
+		{
+			(int minX, int maxX, int minY, int maxY) = ranges[index];
+			for (int x = minX; x <= maxX; x++)
+			for (int y = minY; y <= maxY; y++)
+				Members[--Start[Index(x, y)]] = index;
+		}
+	}
+
+	private int Index(int x, int y) => (x - MinX) * Height + (y - MinY);
+
+	public ReadOnlySpan<int> ClustersAt(int x, int y)
+	{
+		int i = Index(x, y);
+		return Members.AsSpan(Start[i], Count[i]);
 	}
 }

@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.ModHooks;
+namespace BigWorld.ModHooks;
 
 public class Spooky : ModSystem
 {
@@ -37,11 +37,10 @@ public class Spooky : ModSystem
 		if (!cursor.TryGotoNext(MoveType.Before,
 			    instruction => instruction.OpCode == OpCodes.Ble_S && instruction.Next.MatchLdloc(0)))
 		{
-			AdvancedWorldGenMod.Instance.Logger.Info("Spooky's SpookyHell.ClearArea changed, its compatibility edit is skipped");
+			BigWorldMod.Instance.Logger.Info("Spooky's SpookyHell.ClearArea changed, its compatibility edit is skipped");
 			return;
 		}
 
-		cursor.Remove();
-		cursor.Emit(OpCodes.Blt);
+		cursor.Next!.OpCode = OpCodes.Blt; // Same target
 	}
 }

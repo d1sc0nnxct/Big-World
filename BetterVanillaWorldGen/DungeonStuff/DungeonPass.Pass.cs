@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.DungeonStuff;
+namespace BigWorld.BetterVanillaWorldGen.DungeonStuff;
 
 public partial class DungeonPass : ControlledWorldGenPass
 {

@@ -32,6 +32,11 @@
             "$parentVal": "Océan de lave",
             "Conflicts": {},
             "Description": "Crée un océan de lave au milieu de l'Enfer"
+        },
+        "UndergroundDungeon": {
+            "$parentVal": "Underground Dungeon",
+            "Conflicts": {},
+            "Description": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
         }
     },
     "Entropy": {
@@ -77,6 +82,11 @@
             },
             "Description": "Le monde entier est une jungle."
         }
+    },
+    "Opposite": {
+        "$parentVal": "Opposite",
+        "Conflicts": {},
+        "Description": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
     },
     "Random": {
         "$parentVal": "Aléatoire",

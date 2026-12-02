@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.UI.Preset;
+﻿namespace BigWorld.UI.Preset;
 
 public class Preset : UITextPanel<string>
 {

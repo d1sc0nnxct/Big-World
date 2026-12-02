@@ -1,7 +1,7 @@
 #if false
 #if SPECIALDEBUG
 
-namespace AdvancedWorldGen.Debug;
+namespace BigWorld.Debug;
 
 public class MethodTimer : ModSystem
 {
@@ -16,7 +16,7 @@ public class MethodTimer : ModSystem
 			if (methodInfo.DeclaringType == type && !methodInfo.IsSpecialName && !methodInfo.ContainsGenericParameters && (methodInfo.GetParameters().Length == 0 || !typeof(Delegate).IsAssignableFrom(methodInfo.GetParameters()[0].ParameterType)))
 			{
 				CurrentMethod = methodInfo;
-				AdvancedWorldGenMod.Instance.Logger.Info("Method " + methodInfo.Name);
+				BigWorldMod.Instance.Logger.Info("Method " + methodInfo.Name);
 				try
 				{
 					HookEndpointManager.Modify(methodInfo, IlStopWatch);
@@ -40,7 +40,7 @@ public class MethodTimer : ModSystem
 		foreach (MethodInfo? methodInfo in MethodMethods)
 		{
 			string methodName = methodInfo.DeclaringType.FullName + "." + methodInfo.Name;
-			AdvancedWorldGenMod.Instance.Logger.Info("Method " + methodInfo + " has taken " + MethodTimers[methodName].Elapsed.Humanize(2));
+			BigWorldMod.Instance.Logger.Info("Method " + methodInfo + " has taken " + MethodTimers[methodName].Elapsed.Humanize(2));
 			HookEndpointManager.Unmodify(methodInfo, IlStopWatch);
 		}
 	}

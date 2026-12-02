@@ -1,6 +1,6 @@
 ﻿using Terraria.ID;
 
-namespace AdvancedWorldGen.SpecialOptions._100kSpecial.ColdAndHot;
+namespace BigWorld.SpecialOptions._100kSpecial.ColdAndHot;
 
 public static class Cactus
 {

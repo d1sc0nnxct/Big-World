@@ -1,6 +1,6 @@
-using AdvancedWorldGen.SpecialOptions._100kSpecial;
+using BigWorld.SpecialOptions._100kSpecial;
 
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public class TerrainPass : ControlledWorldGenPass
 {
@@ -46,7 +46,7 @@ public class TerrainPass : ControlledWorldGenPass
 		int worldSurfaceMax = (int)(Main.maxTilesY * (Params.TerrainType is TerrainType.SkyPillars ? 0.40 : 0.23));
 		int totalBeachSize = GenVars.leftBeachEnd + lowDepthBeachSize;
 		Stopwatch?.Stop();
-		AdvancedWorldGenMod.Instance.UIChanger.Stopwatch.Stop();
+		BigWorldMod.Instance.UIChanger.Stopwatch?.Stop(); // null on dedicated servers
 		Dictionary<string, object> currentState = new()
 		{
 			{ nameof(GenVars.leftBeachEnd), GenVars.leftBeachEnd },
@@ -67,7 +67,7 @@ public class TerrainPass : ControlledWorldGenPass
 		worldSurfaceMax = (int)currentState[nameof(worldSurfaceMax)];
 		totalBeachSize = (int)currentState[nameof(totalBeachSize)];
 		Stopwatch?.Start();
-		AdvancedWorldGenMod.Instance.UIChanger.Stopwatch.Start();
+		BigWorldMod.Instance.UIChanger.Stopwatch?.Start();
 
 		double worldSurfaceLow = worldSurface;
 		double worldSurfaceHigh = worldSurface;
@@ -155,8 +155,8 @@ public class TerrainPass : ControlledWorldGenPass
 			}
 		}
 
-		if (rockLayer > Main.UnderworldLayer)
-			throw new Exception(Language.GetTextValue("Mods.AdvancedWorldGen.Exceptions.RockUnderHell"));
+		if (rockLayer > Underworld.Layer)
+			throw new Exception(Language.GetTextValue("Mods.BigWorld.Exceptions.RockUnderHell"));
 
 		if (Params.TerrainType == TerrainType.BogoTerrain)
 			for (int i = 0; i < Main.maxTilesX; i++)
@@ -178,7 +178,7 @@ public class TerrainPass : ControlledWorldGenPass
 		int lavaLine = waterLine + WorldGen.genRand.Next(50, 80);
 		if (WorldGen.remixWorldGen)
 			lavaLine = (int)(Main.worldSurface * 4.0 + rockLayer) / 5;
-		while (lavaLine > Main.UnderworldLayer)
+		while (lavaLine > Underworld.Layer)
 		{
 			waterLine -= (waterLine - rockLayer) / 8;
 			lavaLine -= (lavaLine - rockLayer) / 8;
@@ -250,7 +250,7 @@ public class TerrainPass : ControlledWorldGenPass
 		uiPanel.Append(uiList);
 		int index = 0;
 
-		const string localizationPath = "Mods.AdvancedWorldGen.UI.TerrainPass";
+		const string localizationPath = "Mods.BigWorld.UI.TerrainPass";
 
 		foreach ((string? key, object _) in currentState)
 		{
@@ -282,7 +282,7 @@ public class TerrainPass : ControlledWorldGenPass
 		}
 
 		foreach ((string? key, object? value) in currentState)
-			AdvancedWorldGenMod.Instance.Logger.Info($"{key} : {value}");
+			BigWorldMod.Instance.Logger.Info($"{key} : {value}");
 
 		Main.MenuUI.SetState(uiState);
 	}

@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions.Halloween.Worldgen;
+namespace BigWorld.SpecialOptions.Halloween.Worldgen;
 
 public class Graveyards : GenPass
 {

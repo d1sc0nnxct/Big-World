@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI.InputUI.Number;
+namespace BigWorld.UI.InputUI.Number;
 
 public abstract class NumberTextBox<T> : InputBox<T> where T : IConvertible, IComparable
 {

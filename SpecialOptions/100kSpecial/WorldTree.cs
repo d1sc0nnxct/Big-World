@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.SpecialOptions._100kSpecial;
+﻿namespace BigWorld.SpecialOptions._100kSpecial;
 
 public class WorldTree : ControlledWorldGenPass
 {
@@ -576,7 +576,7 @@ public class WorldTree : ControlledWorldGenPass
 				}
 			}
 
-			if (y > Main.UnderworldLayer)
+			if (y > Underworld.Layer)
 			{
 				bool flag1 = true;
 				for (int k = 0; k < 5; k++)

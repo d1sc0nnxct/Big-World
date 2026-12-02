@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.Helper;
+﻿namespace BigWorld.Helper;
 
 public class RandomPointInLine
 {
@@ -47,7 +47,9 @@ public class RandomPointInLine
 		while (current < max && currentId < Blocks.Count)
 		{
 			(bool weak, int left, int right) block = Blocks[currentId];
-			int left = block.left + (block.weak ? WeakMalus : 0) - BiomeSize;
+			// Clamped: a block starting past the range (e.g. the jungle on the other half) used to stretch the allowed
+			// span up to it, placing biomes past Max (Crimruption biomes in the middle of the world)
+			int left = Math.Min(max, block.left + (block.weak ? WeakMalus : 0) - BiomeSize);
 			int right = block.right - (block.weak ? WeakMalus : 0);
 
 			if (current < left)
@@ -107,10 +109,16 @@ public class RandomPointInLine
 		return index;
 	}
 	
+	/// <summary>A point in range ignoring every block, for when <see cref="GetRandomPoint" /> has none left</summary>
+	public int GetAnyPoint()
+	{
+		return Min + WorldGen.genRand.Next(Math.Max(1, Max - BiomeSize - Min));
+	}
+
 	public void AddBlock(bool weak, int left, int right)
 	{
-		if (weak && right - left > WeakMalus)
-			return;
+		// Weak blocks used to be dropped here whenever wider than WeakMalus (0 at first), i.e. always: evil biomes
+		// ignored the world center (spawn) and the desert. They are relaxed by WeakMalus in UpdateCache instead
 		Blocks.Add((weak, left, right));
 		AllowedSize = -1; // Reset the cache so it will be updated on the next call to GetRandomPoint()
 	}

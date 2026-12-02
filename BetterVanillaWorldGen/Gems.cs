@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public class Gems : ControlledWorldGenPass
 {
@@ -25,7 +25,7 @@ public class Gems : ControlledWorldGenPass
 				_ => 0.0
 			};
 
-			gemClusters *= 0.2;
+			gemClusters *= 0.2 * AmountRates.Rate("Gems");
 			for (int num720 = 0; num720 < gemClusters; num720++)
 			{
 				int num721 = WorldGen.genRand.Next(0, Main.maxTilesX);

@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.Helper.Accessors;
+namespace BigWorld.Helper.Accessors;
 
 public class PropertyAccessor<T> : ReflectionAccessor<T>
 {

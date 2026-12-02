@@ -1,14 +1,16 @@
-namespace AdvancedWorldGen.CustomSized;
+namespace BigWorld.CustomSized;
 
 public static class HardmodeConversion
 {
-	public static void ReplaceHardmodeConversion(On_WorldGen.orig_GERunner orig, int baseX, int baseY, double baseSpeedX,
-		double baseSpeedY, bool good)
+	/// <summary>Vanilla WorldGen.GERunner, for when ours is not used</summary>
+	public static Action<int, int, double, double, bool>? Vanilla;
+
+	/// <summary>Body of WorldGen.GERunner (other mods' detours on it, e.g. Calamity's, run around this)</summary>
+	public static void ReplaceHardmodeConversion(int baseX, int baseY, double baseSpeedX, double baseSpeedY, bool good)
 	{
-		if (!WorldgenSettings.Instance.FasterWorldgen ||
-		    ModCompatibility.ShouldYield(typeof(WorldGen), nameof(WorldGen.GERunner)))
+		if (!WorldgenSettings.Instance.FasterWorldgen)
 		{
-			orig(baseX, baseY, baseSpeedX, baseSpeedY, good);
+			Vanilla!(baseX, baseY, baseSpeedX, baseSpeedY, good);
 			return;
 		}
 

@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.Base;
+﻿namespace BigWorld.Base;
 
 public partial class OptionHelper
 {
@@ -46,19 +46,12 @@ public partial class OptionHelper
 				Parent = zenith.Parent
 			};
 			OptionDict.Add("Zenith.Base", newZenith);
-			zenith.Parent!.Children.Remove(zenith);
-			zenith.Parent!.Children.Add(newZenith);
+			// Same position: OptionsContains reads Children[0] as the base option. Adding it at the end made "Zenith"
+			// mean "Star Game is on" (Zenith alone gave no zenith world, Star Game alone gave one)
+			List<Option> siblings = zenith.Parent!.Children;
+			siblings[siblings.IndexOf(zenith)] = newZenith;
 		}
 
 		#endregion
-
-		foreach ((_, Option? option) in OptionDict)
-			for (int index = 0; index < option.Conflicts.Count; index++)
-			{
-				string optionConflict = option.Conflicts[index];
-				Option conflict = OptionDict[optionConflict];
-				if (conflict.Children.Count != 0)
-					option.Conflicts[index] = conflict.Children[0].Name;
-			}
 	}
 }

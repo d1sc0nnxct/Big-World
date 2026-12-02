@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions.Halloween;
+namespace BigWorld.SpecialOptions.Halloween;
 
 public readonly struct DifficultyValue<T>
 {

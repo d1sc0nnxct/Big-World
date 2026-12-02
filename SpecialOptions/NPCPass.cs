@@ -1,6 +1,6 @@
-using AdvancedWorldGen.SpecialOptions._100kSpecial;
+using BigWorld.SpecialOptions._100kSpecial;
 
-namespace AdvancedWorldGen.SpecialOptions;
+namespace BigWorld.SpecialOptions;
 
 public class NPCPass : ControlledWorldGenPass
 {

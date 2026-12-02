@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.SpecialOptions._100kSpecial.ColdAndHot;
+﻿namespace BigWorld.SpecialOptions._100kSpecial.ColdAndHot;
 
 public class BiomeExchanger : ControlledWorldGenPass
 {

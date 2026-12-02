@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.Jungle;
+namespace BigWorld.BetterVanillaWorldGen.Jungle;
 
 public class JungleChests : ControlledWorldGenPass
 {
@@ -44,7 +44,7 @@ public class JungleChests : ControlledWorldGenPass
 			else if ((Main.worldSurface + Main.rockLayer) / 2 - Main.worldSurface > 100)
 				y = WorldGen.genRand.Next((int)(Main.worldSurface + Main.rockLayer) / 2 - 100, Main.maxTilesY - 400);
 			else
-				y = WorldGen.genRand.Next((int)Main.worldSurface, Main.UnderworldLayer);
+				y = WorldGen.genRand.Next((int)Main.worldSurface, Underworld.Layer);
 
 
 			(x, y) = TileFinder.SpiralSearch(x, y, IsValid);
@@ -53,7 +53,7 @@ public class JungleChests : ControlledWorldGenPass
 				// Used to retry forever: worlds whose jungle has no reachable grass hung on this step
 				if (++failures > MaxFailures)
 				{
-					AdvancedWorldGenMod.Instance.Logger.Warn(
+					BigWorldMod.Instance.Logger.Warn(
 						$"Jungle grass not found for jungle chests, placed {step} of {GenVars.numJChests}");
 					GenVars.numJChests = step;
 					break;

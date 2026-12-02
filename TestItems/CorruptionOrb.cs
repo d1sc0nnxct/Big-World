@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.TestItems;
+namespace BigWorld.TestItems;
 
 public class CorruptionOrb : ModItem
 {

@@ -1,6 +1,6 @@
-using AdvancedWorldGen.SpecialOptions._100kSpecial;
+using BigWorld.SpecialOptions._100kSpecial;
 
-namespace AdvancedWorldGen.BetterVanillaWorldGen.FloatingSky;
+namespace BigWorld.BetterVanillaWorldGen.FloatingSky;
 
 public class FloatingIslands : ControlledWorldGenPass
 {
@@ -37,7 +37,7 @@ public class FloatingIslands : ControlledWorldGenPass
 				int x = randomPointInLine.GetRandomPoint();
 				if (x == -1)
 				{
-					AdvancedWorldGenMod.Instance.Logger.Warn(
+					BigWorldMod.Instance.Logger.Warn(
 						"Too many sky islands requested, resetting the placed island list to place more, islands may collide.");
 					randomPointInLine.WeakMalus = 301;
 					x = randomPointInLine.GetRandomPoint();

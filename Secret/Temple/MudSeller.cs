@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.Secret.Temple;
+namespace BigWorld.Secret.Temple;
 
 public class MudSeller : GlobalNPC
 {

@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public class ShellPiles : ControlledWorldGenPass
 {
@@ -49,7 +49,7 @@ public class ShellPiles : ControlledWorldGenPass
 			int xMin = Math.Max(5, baseShellStartXLeft - 20);
 			int xMax = Math.Min(Main.maxTilesX - 6, baseShellStartXLeft + 20);
 			int yMin = Math.Max(5, baseShellStartYLeft - 10);
-			int yMax = Math.Min(Main.UnderworldLayer, baseShellStartYLeft + 10);
+			int yMax = Math.Min(Underworld.Layer, baseShellStartYLeft + 10);
 
 			for (int x = xMin; x <= xMax; x++)
 			for (int y = yMin; y <= yMax; y++)
@@ -104,7 +104,7 @@ public class ShellPiles : ControlledWorldGenPass
 			int xMin = Math.Max(5, baseShellStartXRight - 20);
 			int xMax = Math.Min(Main.maxTilesX - 6, baseShellStartXRight + 20);
 			int yMin = Math.Max(5, baseShellStartYRight - 10);
-			int yMax = Math.Min(Main.UnderworldLayer, baseShellStartYRight + 10);
+			int yMax = Math.Min(Underworld.Layer, baseShellStartYRight + 10);
 
 			for (int x = xMin; x <= xMax; x++)
 			for (int y = yMin; y <= yMax; y++)

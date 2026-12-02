@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.BetterVanillaWorldGen.GraniteStuff;
+﻿namespace BigWorld.BetterVanillaWorldGen.GraniteStuff;
 
 public class GraniteBiome : MicroBiome
 {
@@ -17,8 +17,9 @@ public class GraniteBiome : MicroBiome
 		Vector2.Normalize(new Vector2(1f, 1f))
 	};
 
-	private Magma[,] _sourceMagmaMap = new Magma[200, 200];
-	private Magma[,] _targetMagmaMap = new Magma[200, 200];
+	private const int MapSize = 200;
+	private Magma[] _sourceMagmaMap = new Magma[MapSize * MapSize]; // x * MapSize + y
+	private Magma[] _targetMagmaMap = new Magma[MapSize * MapSize];
 
 	public static bool CanPlace(Point origin, StructureMap structures)
 	{
@@ -33,8 +34,8 @@ public class GraniteBiome : MicroBiome
 		if (Main.tile[origin.X, origin.Y].HasTile)
 			return false;
 
-		origin.X -= _sourceMagmaMap.GetLength(0) / 2;
-		origin.Y -= _sourceMagmaMap.GetLength(1) / 2;
+		origin.X -= MapSize / 2;
+		origin.Y -= MapSize / 2;
 		BuildMagmaMap(origin);
 		SimulatePressure(out Rectangle effectedMapArea);
 		PlaceGranite(origin, effectedMapArea);
@@ -46,22 +47,20 @@ public class GraniteBiome : MicroBiome
 
 	private void BuildMagmaMap(Point tileOrigin)
 	{
-		_sourceMagmaMap = new Magma[200, 200];
-		_targetMagmaMap = new Magma[200, 200];
-		for (int i = 0; i < _sourceMagmaMap.GetLength(0); i++)
-		for (int j = 0; j < _sourceMagmaMap.GetLength(1); j++)
+		for (int i = 0; i < MapSize; i++)
+		for (int j = 0; j < MapSize; j++)
 		{
 			int i2 = i + tileOrigin.X;
 			int j2 = j + tileOrigin.Y;
-			_sourceMagmaMap[i, j] = Magma.CreateEmpty(WorldGen.SolidTile(i2, j2) ? 4f : 1f);
-			_targetMagmaMap[i, j] = _sourceMagmaMap[i, j];
+			_sourceMagmaMap[i * MapSize + j] = Magma.CreateEmpty(WorldGen.SolidTile(i2, j2) ? 4f : 1f);
+			_targetMagmaMap[i * MapSize + j] = _sourceMagmaMap[i * MapSize + j];
 		}
 	}
 
 	private void SimulatePressure(out Rectangle effectedMapArea)
 	{
-		int length = _sourceMagmaMap.GetLength(0);
-		int length2 = _sourceMagmaMap.GetLength(1);
+		int length = MapSize;
+		int length2 = MapSize;
 		int num = length / 2;
 		int num2 = length2 / 2;
 		int num3 = num;
@@ -70,10 +69,12 @@ public class GraniteBiome : MicroBiome
 		int num6 = num5;
 		for (int i = 0; i < MAX_MAGMA_ITERATIONS; i++)
 		{
+			Magma[] source = _sourceMagmaMap, target = _targetMagmaMap;
 			for (int j = num3; j <= num4; j++)
 			for (int k = num5; k <= num6; k++)
 			{
-				Magma magma = _sourceMagmaMap[j, k];
+				int center = j * MapSize + k;
+				Magma magma = source[center];
 				if (!magma.IsActive)
 					continue;
 
@@ -86,7 +87,7 @@ public class GraniteBiome : MicroBiome
 						continue;
 
 					Vector2 value = _normalisedVectors[(l + 1) * 3 + m + 1];
-					Magma magma2 = _sourceMagmaMap[j + l, k + m];
+					Magma magma2 = source[center + l * MapSize + m];
 					if (magma.Pressure > 0.01f && !magma2.IsActive)
 					{
 						if (l == -1)
@@ -99,7 +100,7 @@ public class GraniteBiome : MicroBiome
 						else
 							num6 = Utils.Clamp(k + m, num6, length2 - 2);
 
-						_targetMagmaMap[j + l, k + m] = magma2.ToFlow();
+						target[center + l * MapSize + m] = magma2.ToFlow();
 					}
 
 					float pressure = magma2.Pressure;
@@ -114,12 +115,12 @@ public class GraniteBiome : MicroBiome
 					float val = Math.Max(num7 - num8 - magma.Pressure, 0f) + num8 + magma.Pressure * 0.875f -
 					            magma.Resistance;
 					val = Math.Max(0f, val);
-					_targetMagmaMap[j, k] = Magma.CreateFlow(val, Math.Max(0f, magma.Resistance - val * 0.02f));
+					target[center] = Magma.CreateFlow(val, Math.Max(0f, magma.Resistance - val * 0.02f));
 				}
 			}
 
 			if (i < 2)
-				_targetMagmaMap[num, num2] = Magma.CreateFlow(25f);
+				target[num * MapSize + num2] = Magma.CreateFlow(25f);
 
 			Utils.Swap(ref _sourceMagmaMap, ref _targetMagmaMap);
 		}
@@ -129,8 +130,8 @@ public class GraniteBiome : MicroBiome
 
 	private bool ShouldUseLava(Point tileOrigin)
 	{
-		int length = _sourceMagmaMap.GetLength(0);
-		int length2 = _sourceMagmaMap.GetLength(1);
+		int length = MapSize;
+		int length2 = MapSize;
 		int num = length / 2;
 		int num2 = length2 / 2;
 		if (tileOrigin.Y + num2 <= GenVars.lavaLine - 30)
@@ -162,7 +163,7 @@ public class GraniteBiome : MicroBiome
 		for (int i = magmaMapArea.Left; i < magmaMapArea.Right; i++)
 		for (int j = magmaMapArea.Top; j < magmaMapArea.Bottom; j++)
 		{
-			Magma magma = _sourceMagmaMap[i, j];
+			Magma magma = _sourceMagmaMap[i * MapSize + j];
 			if (!magma.IsActive)
 				continue;
 
@@ -200,7 +201,7 @@ public class GraniteBiome : MicroBiome
 		for (int i = magmaMapArea.Left; i < magmaMapArea.Right; i++)
 		for (int j = magmaMapArea.Top; j < magmaMapArea.Bottom; j++)
 		{
-			if (!_sourceMagmaMap[i, j].IsActive)
+			if (!_sourceMagmaMap[i * MapSize + j].IsActive)
 				continue;
 
 			int num = 0;
@@ -235,7 +236,7 @@ public class GraniteBiome : MicroBiome
 		for (int i = magmaMapArea.Left; i < magmaMapArea.Right; i++)
 		for (int j = magmaMapArea.Top; j < magmaMapArea.Bottom; j++)
 		{
-			Magma magma = _sourceMagmaMap[i, j];
+			Magma magma = _sourceMagmaMap[i * MapSize + j];
 			int num = i + tileOrigin.X;
 			int num2 = j + tileOrigin.Y;
 			if (!magma.IsActive)

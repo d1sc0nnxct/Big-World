@@ -1,6 +1,6 @@
-using AdvancedWorldGen.SpecialOptions._100kSpecial;
+using BigWorld.SpecialOptions._100kSpecial;
 
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public static class GenerationChests
 {
@@ -33,7 +33,7 @@ public static class GenerationChests
 		int chestLeftX = chestRightX - 1;
 
 		if (WorldGen.remixWorldGen && chestLeftX > Main.maxTilesX * 0.37 && chestRightX < Main.maxTilesX * 0.63 &&
-		    y > Main.maxTilesY - 250)
+		    y > Underworld.Layer - 50)
 			return false;
 
 		int groundY;
@@ -115,7 +115,7 @@ public static class GenerationChests
 		if (style >= 0)
 			outStyle = style;
 
-		if (contain == ItemID.None && y <= Main.maxTilesY - 205 && Desert.IsUndergroundDesert(x, y))
+		if (contain == ItemID.None && y <= Underworld.Layer - 5 && Desert.IsUndergroundDesert(x, y))
 		{
 			outStyle = 10;
 			chestTileType = TileID.Containers2;
@@ -139,7 +139,7 @@ public static class GenerationChests
 			}
 			case TileID.Containers when outStyle == 11 || (contain == ItemID.None &&
 			                                               underground &&
-			                                               y <= Main.maxTilesY - 205 &&
+			                                               y <= Underworld.Layer - 5 &&
 			                                               Main.tile[x, y].TileType is TileID.SnowBlock
 				                                               or TileID.IceBlock
 				                                               or TileID.BreakableIce):
@@ -174,7 +174,7 @@ public static class GenerationChests
 					contain = ItemID.AngelStatue;
 				return;
 			}
-			case TileID.Containers when y > Main.maxTilesY - 205 && contain == ItemID.None:
+			case TileID.Containers when y > Underworld.Layer - 5 && contain == ItemID.None:
 			{
 				underworld = true;
 				contain = HellChestItem[HellChest];
@@ -513,7 +513,7 @@ public static class GenerationChests
 			}
 
 			else if ((!WorldGen.remixWorldGen && y < Main.rockLayer)
-			         || (WorldGen.remixWorldGen && y > Main.rockLayer && y < Main.maxTilesY - 250))
+			         || (WorldGen.remixWorldGen && y > Main.rockLayer && y < Underworld.Layer - 50))
 			{
 				if (contain > ItemID.None)
 				{
@@ -753,7 +753,7 @@ public static class GenerationChests
 					index++;
 				}
 			}
-			else if (y < Main.maxTilesY - 250
+			else if (y < Underworld.Layer - 50
 			         || (WorldGen.remixWorldGen && style is 7 or 14))
 			{
 				if (contain > 0)

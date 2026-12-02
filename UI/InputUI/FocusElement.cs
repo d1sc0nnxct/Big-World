@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI.InputUI;
+namespace BigWorld.UI.InputUI;
 
 /// <summary>
 /// An element that gets focus when its parent is clicked and loses it when anything else is clicked.

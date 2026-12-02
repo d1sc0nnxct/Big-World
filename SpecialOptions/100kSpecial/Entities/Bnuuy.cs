@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.SpecialOptions._100kSpecial.Entities;
+﻿namespace BigWorld.SpecialOptions._100kSpecial.Entities;
 
 public class Bnuuy : GlobalNPC
 {
@@ -52,9 +52,11 @@ public class Bnuuy : GlobalNPC
 			npc.netSkip = -1;
 			npc.life = 0;
 			NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, npc.whoAmI);
-			ModPacket? modPacket = AdvancedWorldGenMod.Instance.GetPacket();
+			ModPacket? modPacket = BigWorldMod.Instance.GetPacket();
+			modPacket.Write((byte)PacketId.Puff);
 			modPacket.Write(npc.Center.X);
 			modPacket.Write(npc.Center.Y);
+			modPacket.Send();
 		}
 		else
 		{

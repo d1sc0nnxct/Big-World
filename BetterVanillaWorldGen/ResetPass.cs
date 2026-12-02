@@ -1,7 +1,10 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public class ResetPass : ControlledWorldGenPass
 {
+	/// <summary>How many times wider than vanilla the oceans of the world being generated are</summary>
+	public static float OceanScale = 1f;
+
     private static readonly MethodInfo ResetGenerator =
         typeof(WorldGen).GetMethod("ResetGenerator", BindingFlags.Static | BindingFlags.NonPublic)!;
 
@@ -131,7 +134,7 @@ public class ResetPass : ControlledWorldGenPass
                 break;
             default:
                 WorldGen.crimson = Main.rand.NextBool(2);
-                AdvancedWorldGenMod.Instance.Logger.Info($"Crimson : {WorldGen.crimson}");
+                BigWorldMod.Instance.Logger.Info($"Crimson : {WorldGen.crimson}");
                 break;
         }
 
@@ -189,6 +192,7 @@ public class ResetPass : ControlledWorldGenPass
         float beachMultiplier = Params.BeachMultiplier;
         if (Params.ScaledBeaches)
             beachMultiplier *= worldSize;
+        OceanScale = beachMultiplier;
 
         int beachSandDungeonExtraWidth = (int)(40 * beachMultiplier);
         int beachSandJungleExtraWidth = (int)(20 * beachMultiplier);
@@ -246,7 +250,7 @@ public class ResetPass : ControlledWorldGenPass
             int upperBound = Math.Max((int)(Main.maxTilesX * 0.2), leftBeachEnd + dungeonShift * 2);
             if (upperBound != (int)(Main.maxTilesX * 0.2))
             {
-                AdvancedWorldGenMod.Instance.Logger.Info(
+                BigWorldMod.Instance.Logger.Info(
                     "Pushed the dungeon right to leave some space for the huge beach");
             }
             GenVars.dungeonLocation = WorldGen.genRand.Next(leftBeachEnd + dungeonShift, upperBound);
@@ -256,7 +260,7 @@ public class ResetPass : ControlledWorldGenPass
             int lowerBound = Math.Min((int)(Main.maxTilesX * 0.8), rightBeachStart - dungeonShift * 2);
             if (lowerBound != (int)(Main.maxTilesX * 0.8))
             {
-                AdvancedWorldGenMod.Instance.Logger.Info(
+                BigWorldMod.Instance.Logger.Info(
                     "Pushed the dungeon left to leave some space for the huge beach");
             }
             GenVars.dungeonLocation =

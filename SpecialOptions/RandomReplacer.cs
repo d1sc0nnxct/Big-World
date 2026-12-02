@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions;
+namespace BigWorld.SpecialOptions;
 
 public class RandomReplacer : GenPass
 {
@@ -13,7 +13,7 @@ public class RandomReplacer : GenPass
 		Dictionary<ushort, byte> paintRandom = new();
 		Dictionary<ushort, byte> paintWallRandom = new();
 
-		progress.Message = Language.GetTextValue("Mods.AdvancedWorldGen.WorldGenMessage.Random");
+		progress.Message = Language.GetTextValue("Mods.BigWorld.WorldGenMessage.Random");
 		for (int x = 0; x < Main.maxTilesX; x++)
 		{
 			progress.Set(x, Main.maxTilesX, 0.5f);

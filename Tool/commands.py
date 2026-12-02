@@ -149,7 +149,7 @@ def setup():
     os.mkdir(os.path.join("..", "Localization"))
     for folder_name in os.listdir("Localization"):
         folder_path = os.path.join("Localization", folder_name)
-        new_folder_path = os.path.join("..", "Localization", folder_name, "Mods.AdvancedWorldGen")
+        new_folder_path = os.path.join("..", "Localization", folder_name, "Mods.BigWorld")
         os.mkdir(os.path.join("..", "Localization", folder_name))
         shutil.copytree(folder_path, new_folder_path)
         shutil.copy(folder_name + ".json", os.path.join(new_folder_path, "Options.hjson"))

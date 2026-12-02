@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI.InputUI;
+namespace BigWorld.UI.InputUI;
 
 public class EditableText<T> : FocusElement where T : IConvertible, IComparable
 {

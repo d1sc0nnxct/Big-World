@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.Interface;
+namespace BigWorld.BetterVanillaWorldGen.Interface;
 
 public partial class VanillaInterface // Yes, I know, bad name...
 {

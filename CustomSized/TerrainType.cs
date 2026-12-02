@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.CustomSized;
+namespace BigWorld.CustomSized;
 
 public enum TerrainType
 {

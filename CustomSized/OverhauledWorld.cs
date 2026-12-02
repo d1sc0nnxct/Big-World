@@ -1,7 +1,7 @@
 /*
 Removed as beaches are nox constant
 
-namespace AdvancedWorldGen.CustomSized;
+namespace BigWorld.CustomSized;
 
 public class OverhauledWorld : ModSystem
 {

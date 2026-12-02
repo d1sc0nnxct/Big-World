@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.SpecialOptions._100kSpecial.Entities.BoC;
+﻿namespace BigWorld.SpecialOptions._100kSpecial.Entities.BoC;
 
 public class BoCCreeper : GlobalNPC
 {

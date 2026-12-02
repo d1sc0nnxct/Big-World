@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI.InputUI.List;
+namespace BigWorld.UI.InputUI.List;
 
 public class ValuesList : FocusElement
 {
@@ -85,6 +85,9 @@ public class ValuesList : FocusElement
 		CalculatedStyle windowDimension = parentPanel.GetDimensions();
 		float top = ParentBox.Top.Pixels + ParentBox.Height.Pixels - (parentList?.ViewPosition ?? 0f) +
 		            (parentList?.Top.Pixels ?? 0f) + windowDimension.Y + 15;
+
+		// Moved up when it would go off the bottom of the screen
+		top = Math.Max(0, Math.Min(top, parentPanel.Parent.GetDimensions().Height - 44 * EnumValues.Length));
 
 		foreach (object enumValue in EnumValues)
 		{

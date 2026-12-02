@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.Helper;
+namespace BigWorld.Helper;
 
 public static class Extensions
 {
@@ -84,7 +84,7 @@ public static class Extensions
 	{
 		Assembly assembly = mod.Code;
 		Type? type = assembly.GetType(typeName);
-		if (type == null) AdvancedWorldGenMod.Instance.Logger.Info($"{typeName} not found");
+		if (type == null) BigWorldMod.Instance.Logger.Info($"{typeName} not found");
 
 		return type;
 	}
@@ -93,7 +93,7 @@ public static class Extensions
 	{
 		FieldInfo? fieldInfo = type.GetField(fieldName,
 			BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-		if (fieldInfo == null) AdvancedWorldGenMod.Instance.Logger.Info($"{fieldName} not found");
+		if (fieldInfo == null) BigWorldMod.Instance.Logger.Info($"{fieldName} not found");
 
 		return fieldInfo?.GetValue(arg);
 	}
@@ -102,7 +102,7 @@ public static class Extensions
 	{
 		PropertyInfo? propertyInfo = type.GetProperty(fieldName,
 			BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-		if (propertyInfo == null) AdvancedWorldGenMod.Instance.Logger.Info($"{fieldName} not found");
+		if (propertyInfo == null) BigWorldMod.Instance.Logger.Info($"{fieldName} not found");
 
 		return propertyInfo?.GetValue(arg);
 	}
@@ -120,7 +120,7 @@ public static class Extensions
 		methodInfo = type.GetMethod(methodName, bindingFlags);
 		if (methodInfo == null)
 		{
-			AdvancedWorldGenMod.Instance.Logger.Info($"{typeName}.{methodName} not found");
+			BigWorldMod.Instance.Logger.Info($"{typeName}.{methodName} not found");
 			return false;
 		}
 

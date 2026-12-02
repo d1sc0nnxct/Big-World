@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.BetterVanillaWorldGen.GraniteStuff;
+﻿namespace BigWorld.BetterVanillaWorldGen.GraniteStuff;
 
 public class Granite : ControlledWorldGenPass
 {

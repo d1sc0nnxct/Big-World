@@ -1,9 +1,11 @@
-namespace AdvancedWorldGen.Helper;
+namespace BigWorld.Helper;
 
 public static class OptionsParser
 {
-	public static void Parse(string jsonText)
+	public static void Parse(string? jsonText)
 	{
+		if (string.IsNullOrWhiteSpace(jsonText)) // Empty clipboard
+			return;
 		JObject jsonObject;
 		try
 		{
@@ -11,7 +13,7 @@ public static class OptionsParser
 		}
 		catch (JsonReaderException)
 		{
-			AdvancedWorldGenMod.Instance.Logger.Info($"Error parsing JSON: {jsonText} is not valid JSON");
+			BigWorldMod.Instance.Logger.Info($"Error parsing JSON: {jsonText} is not valid JSON");
 			Special.SecretString = jsonText;
 			return;
 		}
@@ -29,11 +31,11 @@ public static class OptionsParser
 			}
 
 			JToken? evil = vanillaParams.GetValue("evil");
-			if (evil is { Type: JTokenType.String })
+			if (evil is { Type: JTokenType.String } && int.TryParse(evil.Value<string>(), out int evilOption))
 			{
 				ReflectionAccessor<int> evilAccessor = new FieldAccessor<int>(typeof(UIWorldCreation), "_optionEvil",
 					OptionHelper.WorldSettings.UIWorldCreation);
-				evilAccessor.Value = int.Parse(evil.Value<string>());
+				evilAccessor.Value = evilOption;
 				new ReflectionCaller(typeof(UIWorldCreation), "UpdateSliders",
 					OptionHelper.WorldSettings.UIWorldCreation).Call();
 				new ReflectionCaller(typeof(UIWorldCreation), "UpdatePreviewPlate",
@@ -58,19 +60,31 @@ public static class OptionsParser
 				    dataValue != null)
 				{
 					object value;
-					if (dataValue is Enum)
-						value = Enum.Parse(dataValue.GetType(), (string)jValue.Value);
-					else if (jValue.Value is "Infinity")
-						value = float.PositiveInfinity;
-					else
-						value = Convert.ChangeType(jValue.Value, dataValue.GetType());
+					try
+					{
+						if (dataValue is Enum)
+							value = Enum.Parse(dataValue.GetType(), (string)jValue.Value);
+						else if (jValue.Value is "Infinity")
+							value = float.PositiveInfinity;
+						else
+							value = Convert.ChangeType(jValue.Value, dataValue.GetType());
+					}
+					catch (Exception exception) when (exception is ArgumentException or FormatException or OverflowException
+						                                  or InvalidCastException)
+					{
+						BigWorldMod.Instance.Logger.Info($"Imported settings: {key} is ignored, {exception.Message}");
+						continue;
+					}
+
 					Params.Set(key, value);
 				}
+
+		Params.ClampSize();
 
 		if (jsonObject.TryGetValue("legacyParams", out jsonNode) && jsonNode is JObject legacyParams)
 		{
 			WorldGenConfiguration worldGenConfiguration =
-				AdvancedWorldGenMod.Instance.UIChanger.VanillaWorldGenConfigurator!.Configuration;
+				BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator!.Configuration;
 			foreach (JObject? jObject in typeof(WorldGenConfiguration)
 				         .GetFields(BindingFlags.NonPublic | BindingFlags.Instance)
 				         .Select(fieldInfo => (JObject)fieldInfo.GetValue(worldGenConfiguration)!))
@@ -135,7 +149,7 @@ public static class OptionsParser
 
 		JObject legacyParams = new();
 		WorldGenConfiguration worldGenConfiguration =
-			AdvancedWorldGenMod.Instance.UIChanger.VanillaWorldGenConfigurator!.Configuration;
+			BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator!.Configuration;
 		foreach (JObject jObject in typeof(WorldGenConfiguration)
 			         .GetFields(BindingFlags.NonPublic | BindingFlags.Instance)
 			         .Select(fieldInfo => (JObject)fieldInfo.GetValue(worldGenConfiguration)!))

@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.Jungle;
+namespace BigWorld.BetterVanillaWorldGen.Jungle;
 
 public class ModifiedJunglePass : ControlledWorldGenPass
 {
@@ -66,9 +66,9 @@ public class ModifiedJunglePass : ControlledWorldGenPass
 		Progress.Set(8, 11);
 
 		GenVars.mudWall = false;
-		DelimitJungle((int)((GenVars.rockLayer + Main.UnderworldLayer) / 2));
-		DelimitJungle((int)((GenVars.rockLayer + Main.UnderworldLayer) / 3), true);
-		DelimitJungle((int)((GenVars.rockLayer + Main.UnderworldLayer) * 2 / 3), true);
+		DelimitJungle((int)((GenVars.rockLayer + Underworld.Layer) / 2));
+		DelimitJungle((int)((GenVars.rockLayer + Underworld.Layer) / 3), true);
+		DelimitJungle((int)((GenVars.rockLayer + Underworld.Layer) * 2 / 3), true);
 		Progress.Set(9, 11);
 
 		GenerateHolesInMudWalls();
@@ -110,13 +110,13 @@ public class ModifiedJunglePass : ControlledWorldGenPass
 	{
 		x += WorldGen.genRand.Next((int)(-xRange * WorldScaleX), 1 + (int)(xRange * WorldScaleX));
 		y += WorldGen.genRand.Next((int)(-yRange * WorldScaleY), 1 + (int)(yRange * WorldScaleY));
-		y = Utils.Clamp(y, (int)Main.rockLayer, Main.UnderworldLayer);
+		y = Utils.Clamp(y, (int)Main.rockLayer, Underworld.Layer);
 	}
 
 	private (int x, int y) RandomPoint(int xDeviation)
 	{
 		return (JungleOriginX + WorldGen.genRand.Next(-xDeviation, xDeviation),
-			WorldGen.genRand.Next((int)GenVars.rockLayer, Main.UnderworldLayer));
+			WorldGen.genRand.Next((int)GenVars.rockLayer, Underworld.Layer));
 	}
 
 	private static void GenerateTunnelToSurface(int x, int y)
@@ -195,7 +195,7 @@ public class ModifiedJunglePass : ControlledWorldGenPass
 		for (int i = 0; i < Main.maxTilesX / 4; i++)
 		{
 			int x = WorldGen.genRand.Next(minX, maxX);
-			int y = WorldGen.genRand.Next((int)Main.worldSurface + 10, Main.UnderworldLayer);
+			int y = WorldGen.genRand.Next((int)Main.worldSurface + 10, Underworld.Layer);
 			if (Main.tile[x, y].WallType is WallID.JungleUnsafe or WallID.MudUnsafe)
 				WorldGen.MudWallRunner(x, y);
 		}

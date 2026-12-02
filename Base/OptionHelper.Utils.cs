@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.Base;
+namespace BigWorld.Base;
 
 public partial class OptionHelper
 {

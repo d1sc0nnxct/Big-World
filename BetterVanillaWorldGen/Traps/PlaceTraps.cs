@@ -1,12 +1,10 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.Traps;
+namespace BigWorld.BetterVanillaWorldGen.Traps;
 
 public static class PlaceTraps
 {
-	public static bool ReplaceTraps(On_WorldGen.orig_placeTrap orig, int x, int y, int type)
+	/// <summary>Body of WorldGen.placeTrap during overhauled generation (other mods' detours run around it)</summary>
+	public static bool ReplaceTraps(int x, int y, int type)
 	{
-		if (Replacer.YieldTrapsToOtherMods)
-			return orig(x, y, type);
-
 		try
 		{
 			return PlaceTrap(x, y, type);

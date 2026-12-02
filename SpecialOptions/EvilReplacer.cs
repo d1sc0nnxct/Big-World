@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions;
+namespace BigWorld.SpecialOptions;
 
 public class EvilReplacer : GenPass
 {
@@ -8,7 +8,7 @@ public class EvilReplacer : GenPass
 
 	protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
 	{
-		progress.Message = Language.GetTextValue("Mods.AdvancedWorldGen.WorldGenMessage.Evil");
+		progress.Message = Language.GetTextValue("Mods.BigWorld.WorldGenMessage.Evil");
 		bool isDrunk = OptionHelper.OptionsContains("Drunk.Crimruption");
 		bool corruptOnLeft = isDrunk;
 		if (isDrunk)

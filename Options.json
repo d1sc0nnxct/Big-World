@@ -40,6 +40,12 @@
         "Conflicts": [],
         "Name": "MiddleLavaOcean",
         "Children": []
+      },
+      {
+        "Hidden": false,
+        "Conflicts": [],
+        "Name": "UndergroundDungeon",
+        "Children": []
       }
     ]
   },
@@ -68,7 +74,14 @@
     "Hidden": false,
     "Conflicts": [],
     "Name": "NoTraps",
-    "Children": []
+    "Children": [
+      {
+        "Hidden": false,
+        "Conflicts": [],
+        "Name": "ExtraStatues",
+        "Children": []
+      }
+    ]
   },
   "NotTheBees": {
     "Hidden": false,
@@ -86,6 +99,12 @@
         "Children": []
       }
     ]
+  },
+  "Opposite": {
+    "Hidden": false,
+    "Conflicts": [],
+    "Name": "Opposite",
+    "Children": []
   },
   "Random": {
     "Hidden": false,

@@ -34,7 +34,7 @@
         },
         "conflicts": {},
         "description": {
-            "en-US": "The tenth anniversary secret seed.",
+            "en-US": "Tenth anniversary seed: a party starts with the world, the Princess and Steampunker move in, mushroom biomes and cabins are painted in rainbow colors, pyramids get better loot and Golden Slimes can spawn.",
             "fr-FR": "La graine secrète du dixième anniversaire.",
             "ru-RU": "Секретный сид на 10-летие игры.",
             "zh-Hans": "十周年纪念彩蛋种子"
@@ -99,11 +99,28 @@
                     "zh-Hans": "熔洋地狱"
                 },
                 "hidden": false
+            },
+            "UndergroundDungeon": {
+                "children": {},
+                "conflicts": {},
+                "description": {
+                    "en-US": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world.",
+                    "fr-FR": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world.",
+                    "ru-RU": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world.",
+                    "zh-Hans": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
+                },
+                "displayed_name": {
+                    "en-US": "Underground Dungeon",
+                    "fr-FR": "Underground Dungeon",
+                    "ru-RU": "Underground Dungeon",
+                    "zh-Hans": "Underground Dungeon"
+                },
+                "hidden": false
             }
         },
         "conflicts": {},
         "description": {
-            "en-US": "The ninth anniversary secret seed.",
+            "en-US": "Drunk world seed: both evils on opposite sides, both ores of each tier, the Dungeon hidden under a dead Living Tree with no surface entrance, the Party Girl as first NPC, more Living Trees and a mirrored Underworld.",
             "fr-FR": "La graine secrète du neuvième anniversaire.",
             "ru-RU": "Сид на 9-летие игры.",
             "zh-Hans": "九周年纪念菜单种子"
@@ -167,7 +184,7 @@
         "children": {},
         "conflicts": {},
         "description": {
-            "en-US": "The \"for the worthy\" secret seed.",
+            "en-US": "For the Worthy seed: difficulty one tier higher (Master becomes Legendary), bosses get new attacks, more lava and ores, a bigger Jungle Temple, and pots and trees can drop lit bombs. Very hard.",
             "fr-FR": "La graine secrète \"for the worthy\".",
             "ru-RU": "Секретный сид \"for the worthy\".",
             "zh-Hans": "\"for the worthy\"彩蛋种子。"
@@ -181,10 +198,28 @@
         "hidden": false
     },
     "NoTraps": {
-        "children": {},
+        "children": {
+            "ExtraStatues": {
+                "children": {},
+                "conflicts": {},
+                "description": {
+                    "en-US": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps.",
+                    "fr-FR": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps.",
+                    "ru-RU": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps.",
+                    "zh-Hans": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps."
+                },
+                "displayed_name": {
+                    "en-US": "Extra Statues",
+                    "fr-FR": "Extra Statues",
+                    "ru-RU": "Extra Statues",
+                    "zh-Hans": "Extra Statues"
+                },
+                "hidden": false
+            }
+        },
         "conflicts": {},
         "description": {
-            "en-US": "The no traps secret seed.",
+            "en-US": "No Traps seed, which despite its name adds traps: many more traps and statues, Dead Man's Chests, TNT barrels and boulder variants, with wires hidden until Skeletron is defeated.",
             "zh-Hans": "“没有”陷阱彩蛋种子。"
         },
         "displayed_name": {
@@ -234,7 +269,7 @@
         },
         "conflicts": {},
         "description": {
-            "en-US": "The Not The Bees secret seed.",
+            "en-US": "Not the Bees seed: the underground turns into hive and honey blocks, water becomes honey, the surface becomes jungle mud and grass, and larvae spawn everywhere.",
             "fr-FR": "La graine secrète \"Not The Bees\".",
             "ru-RU": "Секретный сид \"not the bees\".",
             "zh-Hans": "“不要”蜜蜂彩蛋种子"
@@ -244,6 +279,23 @@
             "fr-FR": "Not The Bees",
             "ru-RU": "Только Не Пчёлы!",
             "zh-Hans": "“不要”蜜蜂"
+        },
+        "hidden": false
+    },
+    "Opposite": {
+        "children": {},
+        "conflicts": {},
+        "description": {
+            "en-US": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot.",
+            "fr-FR": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot.",
+            "ru-RU": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot.",
+            "zh-Hans": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
+        },
+        "displayed_name": {
+            "en-US": "Opposite",
+            "fr-FR": "Opposite",
+            "ru-RU": "Opposite",
+            "zh-Hans": "Opposite"
         },
         "hidden": false
     },
@@ -305,7 +357,7 @@
         "children": {},
         "conflicts": {},
         "description": {
-            "en-US": "The remix secret seed.",
+            "en-US": "Don't Dig Up seed: the world is turned upside down. You start in the Underworld and dig up toward a low gravity surface, NPC happiness is off and night bosses can come at any time.",
             "zh-Hans": "混合彩蛋种子"
         },
         "displayed_name": {
@@ -341,7 +393,7 @@
             "en-US": "Santa",
             "fr-FR": "Noël",
             "ru-RU": "Санта",
-            "zh-Hans":"圣诞"
+            "zh-Hans": "圣诞"
         },
         "hidden": false
     },
@@ -349,7 +401,7 @@
         "children": {},
         "conflicts": {},
         "description": {
-            "en-US":"Sorts world by height",
+            "en-US": "Sorts world by height",
             "zh-Hans": "世界按高度排序"
         },
         "displayed_name": {
@@ -379,7 +431,7 @@
         "children": {},
         "conflicts": {},
         "description": {
-            "en-US": "The Don't Starve secret seed.",
+            "en-US": "The Constant seed (Don't Starve): hunger, darkness that hurts, harmful cacti, and Don't Starve themed caves and items.",
             "fr-FR": "La graine secrète de Don't Starve.",
             "ru-RU": "Секретный сид Don't Starve.",
             "zh-Hans": "“饥荒”彩蛋种子。"
@@ -410,7 +462,7 @@
         },
         "conflicts": {},
         "description": {
-            "en-US": "The zenith secret seed.",
+            "en-US": "Get Fixed Boi seed: all the other special seeds at once (Drunk, For the Worthy, Not the Bees, Don't Dig Up, The Constant, No Traps, Celebration), with Mechdusa replacing the mechanical bosses. Meant for players who already beat the game.",
             "zh-Hans": "天顶世界彩蛋种子。"
         },
         "displayed_name": {

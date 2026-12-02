@@ -32,6 +32,11 @@
             "$parentVal": "熔洋地狱",
             "Conflicts": {},
             "Description": "让地狱在世界中心有一个熔岩海洋。"
+        },
+        "UndergroundDungeon": {
+            "$parentVal": "Underground Dungeon",
+            "Conflicts": {},
+            "Description": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
         }
     },
     "Entropy": {
@@ -61,7 +66,12 @@
     "NoTraps": {
         "$parentVal": "“没有”陷阱",
         "Conflicts": {},
-        "Description": "“没有”陷阱彩蛋种子。"
+        "Description": "“没有”陷阱彩蛋种子。",
+        "ExtraStatues": {
+            "$parentVal": "Extra Statues",
+            "Conflicts": {},
+            "Description": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps."
+        }
     },
     "NotTheBees": {
         "$parentVal": "“不要”蜜蜂",
@@ -82,6 +92,11 @@
             },
             "Description": "把整个世界变成了丛林。"
         }
+    },
+    "Opposite": {
+        "$parentVal": "Opposite",
+        "Conflicts": {},
+        "Description": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
     },
     "Random": {
         "$parentVal": "随机",

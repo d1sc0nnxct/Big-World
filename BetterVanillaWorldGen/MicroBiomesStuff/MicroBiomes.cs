@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.MicroBiomesStuff;
+namespace BigWorld.BetterVanillaWorldGen.MicroBiomesStuff;
 
 /// <summary>
 /// Overhauled "Micro Biomes" pass. It used to be split into 8 passes plus an empty "Micro Biomes" placeholder, which
@@ -260,7 +260,7 @@ public class MicroBiomes : ControlledWorldGenPass
 		while (generatedLavaTraps < lavaTraps && attempts < maxAttempts)
 		{
 			int x = WorldGen.genRand.Next(200, Main.maxTilesX - 200);
-			int y = WorldGen.genRand.Next(GenVars.lavaLine - 100, Main.maxTilesY - 210);
+			int y = WorldGen.genRand.Next(GenVars.lavaLine - 100, Underworld.Layer - 10);
 			if (WorldGen.placeLavaTrap(x, y))
 				generatedLavaTraps++;
 			else
@@ -279,7 +279,7 @@ public class MicroBiomes : ControlledWorldGenPass
 		while (top + bottom > Main.maxTilesY)
 		{
 			top -= (int)(top - Main.worldSurface) / 2;
-			bottom -= (Main.UnderworldLayer - Main.maxTilesY + bottom) / 2;
+			bottom -= (Underworld.Layer - Main.maxTilesY + bottom) / 2;
 		}
 
 		left = Utils.Clamp(left, 0, Main.maxTilesX - 1);

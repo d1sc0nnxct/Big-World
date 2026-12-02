@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 /// <summary>
 /// Safety net for "minValue must be less than maxValue" (UnifiedRandom.Next(min, max) with min &gt; max).
@@ -7,42 +7,67 @@ namespace AdvancedWorldGen.BetterVanillaWorldGen;
 /// custom sizes, extreme layer positions or after an aborted generation, where some computed range ends up
 /// backwards. During world generation only, such a range is swapped instead of failing the whole world, and the first
 /// occurrence is logged with its stack trace so the real cause can still be found.
+/// <para/>
+/// It is the generator itself that swaps them: the world generator's random generators are created as
+/// <see cref="Generator" />. A detour on UnifiedRandom.Next, called tens of millions of times, was measurable.
 /// </summary>
 public static class SafeRandom
 {
-	private delegate int OrigNext(UnifiedRandom self, int minValue, int maxValue);
-
-	private static Hook? NextHook;
+	private static bool Applied;
 	private static int Swaps;
 
 	public static void Enable()
 	{
-		if (NextHook != null)
+		if (Applied)
 			return;
 		Swaps = 0;
-		MethodInfo? next = typeof(UnifiedRandom).GetMethod(nameof(UnifiedRandom.Next), new[] { typeof(int), typeof(int) });
-		if (next != null)
-			NextHook = new Hook(next, SafeNext);
+		Applied = true;
+		IL_WorldGenerator.GenerateWorld += UseGenerator;
 	}
 
 	public static void Disable()
 	{
-		NextHook?.Dispose();
-		NextHook = null;
+		if (!Applied)
+			return;
+		Applied = false;
+		IL_WorldGenerator.GenerateWorld -= UseGenerator;
 		if (Swaps > 0)
-			AdvancedWorldGenMod.Instance.Logger.Warn($"{Swaps} backwards random range(s) were corrected during world generation");
+			BigWorldMod.Instance.Logger.Warn($"{Swaps} backwards random range(s) were corrected during world generation");
 	}
 
-	private static int SafeNext(OrigNext orig, UnifiedRandom self, int minValue, int maxValue)
+	/// <summary>Vanilla creates WorldGen.genRand and Main.rand again before every pass</summary>
+	private static void UseGenerator(ILContext il)
 	{
-		if (minValue > maxValue && WorldGen.generatingWorld)
+		ILCursor cursor = new(il);
+		int count = 0;
+		while (cursor.TryGotoNext(MoveType.Before, i => i.MatchNewobj<UnifiedRandom>()))
 		{
-			if (Interlocked.Increment(ref Swaps) == 1)
-				AdvancedWorldGenMod.Instance.Logger.Warn(
-					$"Backwards random range ({minValue}, {maxValue}) during world generation, swapped instead of crashing:\n{Environment.StackTrace}");
-			(minValue, maxValue) = (maxValue, minValue);
+			cursor.Next!.Operand = il.Import(typeof(Generator).GetConstructor(new[] { typeof(int) })!);
+			cursor.Index++;
+			count++;
 		}
 
-		return orig(self, minValue, maxValue);
+		if (count == 0)
+			BigWorldMod.Instance.Logger.Warn("WorldGenerator.GenerateWorld changed, backwards random ranges are not corrected");
+	}
+
+	public sealed class Generator : UnifiedRandom
+	{
+		public Generator(int seed) : base(seed)
+		{
+		}
+
+		public override int Next(int minValue, int maxValue)
+		{
+			return minValue <= maxValue ? base.Next(minValue, maxValue) : Swapped(minValue, maxValue);
+		}
+
+		private int Swapped(int minValue, int maxValue)
+		{
+			if (Interlocked.Increment(ref Swaps) == 1)
+				BigWorldMod.Instance.Logger.Warn(
+					$"Backwards random range ({minValue}, {maxValue}) during world generation, swapped instead of crashing:\n{Environment.StackTrace}");
+			return base.Next(maxValue, minValue);
+		}
 	}
 }

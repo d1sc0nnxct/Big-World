@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions.Snow;
+namespace BigWorld.SpecialOptions.Snow;
 
 public class SnowReplacer : TileReplacer
 {

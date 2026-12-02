@@ -1,13 +1,16 @@
-namespace AdvancedWorldGen.CustomSized;
+namespace BigWorld.CustomSized;
 
 public static class AltarSmash
 {
-	public static void SmashAltar(On_WorldGen.orig_SmashAltar orig, int x, int y)
+	/// <summary>Vanilla WorldGen.SmashAltar, for when ours is not used</summary>
+	public static Action<int, int>? Vanilla;
+
+	/// <summary>Body of WorldGen.SmashAltar (other mods' detours on it run around this)</summary>
+	public static void SmashAltar(int x, int y)
 	{
-		if (!WorldgenSettings.Instance.FasterWorldgen || ModLoader.TryGetMod("CalamityMod", out Mod _) ||
-		    ModCompatibility.ShouldYield(typeof(WorldGen), nameof(WorldGen.SmashAltar)))
+		if (!WorldgenSettings.Instance.FasterWorldgen || ModLoader.TryGetMod("CalamityMod", out Mod _))
 		{
-			orig(x, y);
+			Vanilla!(x, y);
 			return;
 		}
 
@@ -22,6 +25,7 @@ public static class AltarSmash
 		num3 = num3 * 310f - 85 * num;
 		num3 *= 0.85f;
 		num3 /= num2;
+		num3 *= (float)AmountRates.Rate("AltarOres");
 		bool flag = false;
 		if (Main.drunkWorld)
 			WorldGen.SavedOreTiers.Adamantite = WorldGen.SavedOreTiers.Adamantite switch

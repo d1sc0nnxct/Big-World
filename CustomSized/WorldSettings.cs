@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.CustomSized;
+namespace BigWorld.CustomSized;
 
 public class WorldSettings
 {
@@ -15,9 +15,8 @@ public class WorldSettings
 		On_WorldGen.setWorldSize += SetWorldSize;
 		On_WorldGen.clearWorld += SetWorldSize;
 
-		On_WorldGen.SmashAltar += AltarSmash.SmashAltar;
-		On_WorldGen.GERunner += HardmodeConversion.ReplaceHardmodeConversion;
-		On_WorldGen.UpdateMapTile += MapRelated.UpdateMapTileInBounds;
+		MapRelated.CheckBounds(true);
+		Terraria.Map.IL_MapHelper.InternalSaveMap += MapRelated.CapMapRunLengths;
 	}
 
 	private void ResetSize(On_UIWorldCreation.orig_SetDefaultOptions orig, UIWorldCreation self)
@@ -38,9 +37,9 @@ public class WorldSettings
 		if (BaseX > 0 || BaseY > 0)
 			ApplySize();
 
-		AdvancedWorldGenMod.Instance.UIChanger.VanillaWorldGenConfigurator?.Dispose();
-		AdvancedWorldGenMod.Instance.UIChanger.VanillaWorldGenConfigurator = new VanillaWorldGenConfigurator();
-		AdvancedWorldGenMod.Instance.UIChanger.OverhauledWorldGenConfigurator = new OverhauledWorldGenConfigurator();
+		BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator?.Dispose();
+		BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator = new VanillaWorldGenConfigurator();
+		BigWorldMod.Instance.UIChanger.OverhauledWorldGenConfigurator = new OverhauledWorldGenConfigurator();
 	}
 
 	private static void SetSize(On_UIWorldCreation.orig_ClickSizeOption orig, UIWorldCreation self, UIMouseEvent evt,
@@ -95,26 +94,39 @@ public class WorldSettings
 		}
 	}
 
+	/// <summary>In clearWorld, for a world that is loaded: its own size stays</summary>
+	private static bool Loading;
+
 	private static void SetWorldSize(On_WorldGen.orig_setWorldSize orig)
 	{
-		SetWorldSize();
+		SetWorldSize(!Loading);
 
 		orig();
 	}
 
 	private static void SetWorldSize(On_WorldGen.orig_clearWorld orig)
 	{
-		SetWorldSize();
+		// Loading a world also calls clearWorld, right after reading the size from the file: forcing the chosen size
+		// there loaded every other world with the wrong dimensions (crash or corruption) once a size had been picked
+		SetWorldSize(WorldGen.generatingWorld);
 
-		orig();
+		Loading = !WorldGen.generatingWorld && !Main.dedServ; // clearWorld calls setWorldSize
+		try
+		{
+			orig();
+		}
+		finally
+		{
+			Loading = false;
+		}
 	}
 
 	private const int EdgeMarginX = 200;
 	private const int EdgeMarginY = 150;
 
-	private static void SetWorldSize()
+	private static void SetWorldSize(bool applyChosenSize)
 	{
-		if (Params.SizeX != -1)
+		if (applyChosenSize && Params.SizeX != -1)
 		{
 			Main.maxTilesX = Params.SizeX;
 			Main.maxTilesY = Params.SizeY;
@@ -135,12 +147,14 @@ public class WorldSettings
 			if (KnownLimits.WillCrashMissingEwe(newSizeX, newSizeY))
 			{
 				string message =
-					Language.GetTextValue("Mods.AdvancedWorldGen.InvalidSizes.TooBigFromRAM", newSizeX, newSizeY);
+					Language.GetTextValue("Mods.BigWorld.InvalidSizes.TooBigFromRAM", newSizeX, newSizeY);
 				Utils.ShowFancyErrorMessage(message, 0);
 				throw new Exception(message);
 			}
 
-			Main.Map = new WorldMap(newSizeX, newSizeY);
+			// Servers never use the map, which is 4 of the ~18 bytes per tile. Clients need it even while generating: the
+			// live viewer and World Gen Previewer read it then
+			Main.Map = Main.dedServ ? new WorldMap(8401, 2401) : new WorldMap(newSizeX, newSizeY);
 
 			ConstructorInfo constructorInfo = typeof(Tilemap).GetConstructor(
 				BindingFlags.NonPublic | BindingFlags.Instance, new[] { typeof(ushort), typeof(ushort) })!;

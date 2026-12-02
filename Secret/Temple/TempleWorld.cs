@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.CustomSized.Secret;
+namespace BigWorld.CustomSized.Secret;
 
 public class TempleWorld : ControlledWorldGenPass
 {
@@ -105,7 +105,7 @@ public class TempleWorld : ControlledWorldGenPass
 		Rectangle room = default;
 		while (y < Main.maxTilesY - 75)
 		{
-			Progress.Set(y * Main.maxTilesX + Main.maxTilesX / 2 - direction * x, Main.maxTilesX * Main.maxTilesY,
+			Progress.Set((float)y * Main.maxTilesX + Main.maxTilesX / 2 - direction * x, (float)Main.maxTilesX * Main.maxTilesY,
 				3 / 12f);
 			int width = WorldGen.genRand.Next(35, 60);
 			int height = WorldGen.genRand.Next(30, 45);

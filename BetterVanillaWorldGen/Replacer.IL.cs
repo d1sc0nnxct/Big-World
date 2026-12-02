@@ -1,7 +1,7 @@
 using Mono.Cecil;
 using MonoMod.Utils;
 
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public static partial class Replacer
 {
@@ -27,7 +27,7 @@ public static partial class Replacer
 		}
 		catch (Exception exception)
 		{
-			AdvancedWorldGenMod.Instance.Logger.Warn("Could not apply the Celebrationmk10.Painted edit, another mod probably changed Final Cleanup", exception);
+			BigWorldMod.Instance.Logger.Warn("Could not apply the Celebrationmk10.Painted edit, another mod probably changed Final Cleanup", exception);
 		}
 
 		try
@@ -38,7 +38,7 @@ public static partial class Replacer
 		}
 		catch (Exception exception)
 		{
-			AdvancedWorldGenMod.Instance.Logger.Warn("Could not apply the Celebrationmk10 paint edit", exception);
+			BigWorldMod.Instance.Logger.Warn("Could not apply the Celebrationmk10 paint edit", exception);
 		}
 	}
 

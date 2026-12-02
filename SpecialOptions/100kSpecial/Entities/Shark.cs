@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.SpecialOptions._100kSpecial.Entities;
+﻿namespace BigWorld.SpecialOptions._100kSpecial.Entities;
 
 public class Shark : GlobalNPC
 {

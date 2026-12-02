@@ -1,6 +1,6 @@
-﻿using AdvancedWorldGen.SpecialOptions._100kSpecial.Entities;
+﻿using BigWorld.SpecialOptions._100kSpecial.Entities;
 
-namespace AdvancedWorldGen.Base;
+namespace BigWorld.Base;
 
 public partial class OptionHelper
 {
@@ -57,12 +57,14 @@ public partial class OptionHelper
 
 	public static void HandlePacket(BinaryReader reader)
 	{
+		if (Main.netMode == NetmodeID.Server) // Only servers send these
+			return;
 		PacketId packetId = (PacketId)reader.ReadByte();
 		switch (packetId)
 		{
 			case PacketId.SantaWaterFreezing:
-				int x = reader.Read();
-				int y = reader.Read();
+				int x = reader.ReadInt32();
+				int y = reader.ReadInt32();
 				Tile tile = Main.tile[x, y];
 				tile.LiquidAmount = 0;
 				tile.HasTile = true;

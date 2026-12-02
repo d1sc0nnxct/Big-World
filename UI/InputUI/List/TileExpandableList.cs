@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI.InputUI.List;
+namespace BigWorld.UI.InputUI.List;
 
 public class TileExpandableList : ExpandableList
 {

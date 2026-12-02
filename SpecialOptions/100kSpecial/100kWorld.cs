@@ -1,7 +1,7 @@
-﻿using AdvancedWorldGen.SpecialOptions._100kSpecial.ColdAndHot;
-using AdvancedWorldGen.SpecialOptions._100kSpecial.InvertedPyramid;
+﻿using BigWorld.SpecialOptions._100kSpecial.ColdAndHot;
+using BigWorld.SpecialOptions._100kSpecial.InvertedPyramid;
 
-namespace AdvancedWorldGen.SpecialOptions._100kSpecial;
+namespace BigWorld.SpecialOptions._100kSpecial;
 
 public class _100kWorld : ModSystem
 {

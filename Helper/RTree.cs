@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.Helper;
+namespace BigWorld.Helper;
 
 public class RTree
 {

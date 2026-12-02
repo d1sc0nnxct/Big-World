@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions.Halloween.NPCs;
+namespace BigWorld.SpecialOptions.Halloween.NPCs;
 
 public static class EyeOfCthulhu
 {

@@ -1,10 +1,11 @@
-namespace AdvancedWorldGen.Base;
+namespace BigWorld.Base;
 
-public class AdvancedWorldGenMod : Mod
+public class BigWorldMod : Mod
 {
 	public UIChanger UIChanger = null!;
-	public static AdvancedWorldGenMod Instance => ModContent.GetInstance<AdvancedWorldGenMod>();
-	public static string FolderPath => Path.Combine(Main.SavePath, "AdvancedWorldGen");
+	public static BigWorldMod Instance => ModContent.GetInstance<BigWorldMod>();
+	// The folder of the mod before it was renamed: keeps the presets
+	public static string FolderPath => Path.Combine(Main.SavePath, Legacy.OldName);
 
 #if SPECIALDEBUG
 	private delegate void PublishMod(object o1, object o2);
@@ -23,6 +24,10 @@ public class AdvancedWorldGenMod : Mod
 		new Hook(method, Crash); // Prevents me from sending the dev version again
 #endif
 
+		if (ModLoader.HasMod(Legacy.OldName))
+			throw new Exception("Big World replaces Advanced World Gen: disable or delete \"Advanced World Gen\" " +
+			                    "(or the older Big World build named AdvancedWorldGen), then enable Big World again.");
+
 		//Remove ThreadInterruptedException from logging (interrupting thread.sleep)
 		Logging.IgnoreExceptionContents("System.Threading.ThreadInterruptedException");
 
@@ -35,6 +40,8 @@ public class AdvancedWorldGenMod : Mod
 		UIChanger = new UIChanger(this);
 
 		On_UIWorldCreation.AddDescriptionPanel += UIChanger.TweakWorldGenUi;
+		IL_UIWorldCreation.MakeInfoMenu += UIChanger.MakeSizeRow;
+		IL_UIWorldCreation.BuildPage += UIChanger.MakePanelTaller;
 		On_UIWorldCreation.FinishCreatingWorld += ModifiedWorld.Instance.LastMinuteChecks;
 		On_WorldFileData.SetWorldSize += UIChanger.SetSpecialName;
 		// On_UIWorldListItem.ctor += UiChanger.CopySettingsButton; // Removed until twld can be loaded in a reasonable time
@@ -47,6 +54,7 @@ public class AdvancedWorldGenMod : Mod
 
 		On_UIWorldLoad.ctor += UIChanger.AddCancel;
 		On_WorldGen.do_worldGenCallBack += UIChanger.ThreadifyWorldGen;
+		On_Utils.ShowFancyErrorMessage += UIChanger.HideAbortError;
 
 		On_UserInterface.SetState += ModifiedWorld.ResetSettings;
 

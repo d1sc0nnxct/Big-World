@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions._100kSpecial;
+namespace BigWorld.SpecialOptions._100kSpecial;
 
 public class ReplaceCorruption100k : ControlledWorldGenPass
 {
@@ -9,7 +9,7 @@ public class ReplaceCorruption100k : ControlledWorldGenPass
 	protected override void ApplyPass()
 	{
 		for (int x = 5; x < Main.maxTilesX - 5; x++)
-		for (int y = 5; y < Main.UnderworldLayer; y++)
+		for (int y = 5; y < Underworld.Layer; y++)
 		{
 			Tile tile = Main.tile[x, y];
 			if (tile.HasTile && tile.TileFrameY == 0)

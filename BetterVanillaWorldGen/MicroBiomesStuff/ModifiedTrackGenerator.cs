@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.MicroBiomesStuff;
+namespace BigWorld.BetterVanillaWorldGen.MicroBiomesStuff;
 
 public class ModifiedTrackGenerator
 {
@@ -444,7 +444,7 @@ public class ModifiedTrackGenerator
 
 	private static bool IsLocationInvalid(int x, int y)
 	{
-		if (y > Main.UnderworldLayer || x < 5 || y < (int)Main.worldSurface || x > Main.maxTilesX - 5)
+		if (y > Underworld.Layer || x < 5 || y < (int)Main.worldSurface || x > Main.maxTilesX - 5)
 			return true;
 
 		if (WorldGen.oceanDepths(x, y))

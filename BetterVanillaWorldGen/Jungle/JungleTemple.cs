@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.Jungle;
+namespace BigWorld.BetterVanillaWorldGen.Jungle;
 
 public class JungleTemple : ControlledWorldGenPass
 {
@@ -28,24 +28,24 @@ public class JungleTemple : ControlledWorldGenPass
 		List<Rectangle> rooms = new();
 		float worldSize = Main.maxTilesX / 4200f;
 
-		float templeSize = Params.TempleMultiplier;
-		if (WorldGen.drunkWorldGen) templeSize *= 3;
-		else if (WorldGen.getGoodWorldGen) templeSize *= 3;
-		else if (WorldGen.remixWorldGen) templeSize *= 2;
+		float templeSize = Params.TempleMultiplier * SeedFactor;
 
 		int templeRoomCount = WorldGen.genRand.Next((int)(10 * worldSize * templeSize),
 			(int)(16f * templeSize * worldSize));
 
 		int direction = WorldGen.genRand.NextBool(2) ? 1 : -1;
 
+		templeRoomCount = Math.Min(templeRoomCount, MaxRooms());
+
 		AllocateRooms(generationProgress, templeX, templeRoomCount, rooms, out int num4, ref direction, out int height);
 
 		int templeY;
-		if (height > Main.UnderworldLayer - GenVars.rockLayer)
-			templeY = Main.UnderworldLayer - height - WorldGen.genRand.Next(Main.UnderworldLayer - GenVars.lavaLine);
+		if (height > Underworld.Layer - GenVars.rockLayer)
+			templeY = Underworld.Layer - height - WorldGen.genRand.Next(Underworld.Layer - GenVars.lavaLine);
 		else
-			templeY = WorldGen.genRand.Next((int)GenVars.rockLayer, Main.UnderworldLayer - height);
+			templeY = WorldGen.genRand.Next((int)GenVars.rockLayer, Underworld.Layer - height);
 
+		templeX = KeepInWorld(rooms, templeX, ref templeY);
 		MoveRooms(generationProgress, rooms, templeY);
 
 		CreateRoomBorders(generationProgress, templeRoomCount, rooms);
@@ -68,6 +68,39 @@ public class JungleTemple : ControlledWorldGenPass
 		GenVars.tTop = templeTop;
 		GenVars.tBottom = templeBottom;
 		GenVars.tRooms = templeRoomCount;
+	}
+
+	/// <summary>How much bigger vanilla makes the temple on special seeds</summary>
+	public static int SeedFactor => WorldGen.drunkWorldGen || WorldGen.getGoodWorldGen ? 3 : WorldGen.remixWorldGen ? 2 : 1;
+
+	/// <summary>
+	/// The most rooms that fit between the surface and the underworld: rooms are laid out in a triangle about 50 tiles
+	/// high per square root of the room count.
+	/// </summary>
+	public static int MaxRooms()
+	{
+		double side = (Underworld.Layer - Main.worldSurface) / 55;
+		return Math.Max(1, (int)(side * side));
+	}
+
+	/// <summary>Moves a temple that would not fit (big temple, jungle near the edge) back inside the world</summary>
+	private static int KeepInWorld(List<Rectangle> rooms, int templeX, ref int templeY)
+	{
+		if (rooms.Count == 0)
+			return templeX;
+		int left = rooms.Min(room => room.Left);
+		int right = rooms.Max(room => room.Right);
+		int shift = Math.Max(0, 100 - left) - Math.Max(0, right - (Main.maxTilesX - 100));
+		for (int i = 0; i < rooms.Count; i++)
+		{
+			Rectangle room = rooms[i];
+			room.X += shift;
+			rooms[i] = room;
+		}
+
+		templeY = Math.Min(templeY, Main.maxTilesY - 100 - rooms.Max(room => room.Bottom));
+		templeY = Math.Max(templeY, 100 - rooms.Min(room => room.Top));
+		return templeX + shift;
 	}
 
 	public static void MakeTraps(int templeRoomCount, List<Rectangle> rooms)
@@ -725,6 +758,15 @@ public class JungleTemple : ControlledWorldGenPass
 	public static void CreateRoomBorders(GenerationProgress generationProgress, int templeRoomCount,
 		List<Rectangle> rooms)
 	{
+		if (templeRoomCount == 0)
+			return;
+		int left = rooms.Min(room => room.Left);
+		int top = rooms.Min(room => room.Top);
+		int width = rooms.Max(room => room.Right) - left;
+		int height = rooms.Max(room => room.Bottom) - top;
+		// Column starts (+1) and ends (-1): the columns overlap hundreds of times, so they are only filled once at the end
+		int[,] columns = new int[width, height + 1];
+
 		int counter = 0;
 		for (int k = 0; k < templeRoomCount; k++)
 		for (int l = 0; l < 2; l++)
@@ -764,16 +806,25 @@ public class JungleTemple : ControlledWorldGenPass
 				if (num19 > num21)
 					num19--;
 
-				int num22 = num17;
-				for (int num23 = num18; num23 < num19; num23++)
-				{
-					Tile tile = Main.tile[num22, num23];
-					tile.HasTile = true;
-					tile.TileType = TileID.LihzahrdBrick;
-					tile.LiquidAmount = 0;
-					tile.Slope = SlopeType.Solid;
-					tile.IsHalfBlock = false;
-				}
+				columns[num17 - left, num18 - top]++;
+				columns[num17 - left, num19 - top]--;
+			}
+		}
+
+		for (int x = 0; x < width; x++)
+		{
+			int depth = 0;
+			for (int y = 0; y < height; y++)
+			{
+				depth += columns[x, y];
+				if (depth <= 0)
+					continue;
+				Tile tile = Main.tile[left + x, top + y];
+				tile.HasTile = true;
+				tile.TileType = TileID.LihzahrdBrick;
+				tile.LiquidAmount = 0;
+				tile.Slope = SlopeType.Solid;
+				tile.IsHalfBlock = false;
 			}
 		}
 	}

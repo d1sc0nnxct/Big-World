@@ -1,6 +1,6 @@
 using static Terraria.ID.TileID;
 
-namespace AdvancedWorldGen.SpecialOptions.Halloween.Worldgen;
+namespace BigWorld.SpecialOptions.Halloween.Worldgen;
 
 public class HaloweenTraps : GenPass
 {

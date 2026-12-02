@@ -1,5 +1,5 @@
 ﻿#if SPECIALDEBUG
-namespace AdvancedWorldGen.Debug;
+namespace BigWorld.Debug;
 
 public static class ILPrinter
 {

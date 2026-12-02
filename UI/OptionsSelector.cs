@@ -1,187 +1,97 @@
-namespace AdvancedWorldGen.UI;
+namespace BigWorld.UI;
 
-public class OptionsSelector : UIState
+/// <summary>The list of seeds, with the options that make up a seed one level down</summary>
+public class OptionsSelector : UIPanel
 {
 	private static bool ShowHidden;
-	private readonly LocalizedText Description;
-	private new readonly Option? Parent;
+	private readonly LocalizedText Description = Language.GetText("Mods.BigWorld.NoneSelected.Description");
+	private Option? Shown;
 
-	private readonly object? PreviousState;
-	private UIText UIDescription = null!;
+	private readonly UITextPanel<string> Up;
+	private readonly UIText UIDescription;
 	private UIList UIList = null!;
 
-	public OptionsSelector() : this(null, null)
+	public OptionsSelector()
 	{
-	}
+		BackgroundColor = UICommon.MainPanelBackground;
 
-	public OptionsSelector(object? previousState, Option? parent)
-	{
-		PreviousState = previousState;
-		Parent = parent;
-		Description = Language.GetText("Mods.AdvancedWorldGen.NoneSelected.Description");
-	}
-
-	private void GoBack(UIMouseEvent evt, UIElement listeningElement)
-	{
-		SoundEngine.PlaySound(SoundID.MenuClose);
-		if (PreviousState is null)
-			Main.MenuUI.SetState(AdvancedWorldGenMod.Instance.UIChanger.UIWorldCreation);
-		else
-		{
-			(object? previousState, Option? parent) = ((object? previousState, Option? parent))PreviousState;
-			Main.MenuUI.SetState(new OptionsSelector(previousState, parent));
-		}
-	}
-
-	public override void OnInitialize()
-	{
-		UIPanel uiPanel = new()
-		{
-			HAlign = 0.5f,
-			VAlign = 0.5f,
-			Width = new StyleDimension(0, 0.5f),
-			Height = new StyleDimension(0, 0.5f),
-			BackgroundColor = UICommon.MainPanelBackground
-		};
-		Append(uiPanel);
-
-		UIText uiTitle = new("Seed option", 0.75f, true) { HAlign = 0.5f };
+		UIText uiTitle = new(Language.GetTextValue("Mods.BigWorld.Settings.SeedsTitle"), 0.75f, true) { HAlign = 0.5f };
 		uiTitle.Height = uiTitle.MinHeight;
-		uiPanel.Append(uiTitle);
-		uiPanel.Append(new UIHorizontalSeparator
+		Append(uiTitle);
+		Append(new UIHorizontalSeparator
 		{
 			Width = new StyleDimension(0f, 1f),
 			Top = new StyleDimension(43f, 0f),
 			Color = Color.Lerp(Color.White, new Color(63, 65, 151, 255), 0.85f) * 0.9f
 		});
 
-		UIDescription = new UIText(Description, 0.75f) { HAlign = 0.5f, VAlign = 0.5f };
+		Up = new UITextPanel<string>(Language.GetTextValue("UI.Back"), 0.8f);
+		Up.OnLeftClick += delegate
+		{
+			SoundEngine.PlaySound(SoundID.MenuClose);
+			Show(Shown?.Parent);
+		};
+		Up.OnMouseOver += UIChanger.FadedMouseOver;
+		Up.OnMouseOut += UIChanger.FadedMouseOut;
 
-		CreateSelectableOptions(uiPanel);
+		UIDescription = new UIText(Description, 0.75f)
+			{ HAlign = 0.5f, VAlign = 0.5f, Width = new StyleDimension(0f, 1f), IsWrapped = true };
 
-		uiPanel.Append(new UIHorizontalSeparator
+		CreateSelectableOptions();
+
+		Append(new UIHorizontalSeparator
 		{
 			Width = new StyleDimension(0f, 1f),
-			Top = new StyleDimension(-50f, 1f),
+			Top = new StyleDimension(-80f, 1f),
 			Color = Color.Lerp(Color.White, new Color(63, 65, 151, 255), 0.85f) * 0.9f
 		});
 
-		UIDescription.Height = UIDescription.MinHeight;
 		UISlicedImage uIDescriptionBox =
 			new(Main.Assets.Request<Texture2D>("Images/UI/CharCreation/CategoryPanelHighlight"))
 			{
 				Width = new StyleDimension(0f, 1f),
-				Height = new StyleDimension(40f, 0),
-				Top = new StyleDimension(-40f, 1f),
+				Height = new StyleDimension(70f, 0),
+				Top = new StyleDimension(-70f, 1f),
 				HAlign = 0.5f,
 				Color = Color.LightGray * 0.7f
 			};
 		uIDescriptionBox.SetSliceDepths(10);
 		uIDescriptionBox.Append(UIDescription);
-		uiPanel.Append(uIDescriptionBox);
-
-		UIList.Recalculate();
-
-		UITextPanel<string> goBack = new(Language.GetTextValue("UI.Back"))
-		{
-			Width = new StyleDimension(0f, 0.1f),
-			Top = new StyleDimension(0f, 0.8f),
-			HAlign = 0.35f
-		};
-		goBack.OnLeftClick += GoBack;
-		goBack.OnMouseOver += UIChanger.FadedMouseOver;
-		goBack.OnMouseOut += UIChanger.FadedMouseOut;
-		Append(goBack);
-
-		UITextPanel<string> customSize = new(Language.GetTextValue("Mods.AdvancedWorldGen.CustomSize"))
-		{
-			Width = new StyleDimension(0f, 0.1f),
-			Top = new StyleDimension(0f, 0.8f),
-			HAlign = 0.65f
-		};
-		customSize.OnLeftClick += delegate
-		{
-			SoundEngine.PlaySound(SoundID.MenuOpen);
-			Main.MenuUI.SetState(new CustomSizeUI());
-		};
-		customSize.OnMouseOver += UIChanger.FadedMouseOver;
-		customSize.OnMouseOut += UIChanger.FadedMouseOut;
-		Append(customSize);
-
-		UITextPanel<string> importButton = new(Language.GetTextValue("Mods.AdvancedWorldGen.Import"))
-		{
-			Width = new StyleDimension(0f, 0.1f),
-			Top = new StyleDimension(0f, 0.75f),
-			HAlign = 0.35f
-		};
-		importButton.OnLeftClick += delegate
-		{
-			OptionsParser.Parse(Platform.Get<IClipboard>().Value);
-			CreateOptionList();
-		};
-		importButton.OnMouseOver += UIChanger.FadedMouseOver;
-		importButton.OnMouseOut += UIChanger.FadedMouseOut;
-		Append(importButton);
-
-		UITextPanel<string> exportButton = new(Language.GetTextValue("Mods.AdvancedWorldGen.Export"))
-		{
-			Width = new StyleDimension(0f, 0.1f),
-			Top = new StyleDimension(0f, 0.75f),
-			HAlign = 0.65f
-		};
-		exportButton.OnLeftClick += delegate { Platform.Get<IClipboard>().Value = OptionsParser.GetJsonText(); };
-		exportButton.OnMouseOver += UIChanger.FadedMouseOver;
-		exportButton.OnMouseOut += UIChanger.FadedMouseOut;
-		Append(exportButton);
-
-		UITextPanel<string> randomizeButton = new(Language.GetTextValue("Mods.AdvancedWorldGen.Randomize"))
-		{
-			Width = new StyleDimension(0f, 0.1f),
-			Top = new StyleDimension(0f, 0.8f),
-			HAlign = 0.5f
-		};
-		randomizeButton.OnLeftClick += RandomizeSettings;
-		randomizeButton.OnMouseOver += UIChanger.FadedMouseOver;
-		randomizeButton.OnMouseOut += UIChanger.FadedMouseOut;
-		Append(randomizeButton);
-
-		UITextPanel<string> presetButton = new(Language.GetTextValue("Mods.AdvancedWorldGen.Presets"))
-		{
-			Width = new StyleDimension(0f, 0.1f),
-			Top = new StyleDimension(0f, 0.75f),
-			HAlign = 0.5f
-		};
-		presetButton.OnLeftClick += delegate
-		{
-			SoundEngine.PlaySound(SoundID.MenuOpen);
-			Main.MenuUI.SetState(new PresetUI(this));
-		};
-		presetButton.OnMouseOver += UIChanger.FadedMouseOver;
-		presetButton.OnMouseOut += UIChanger.FadedMouseOut;
-		Append(presetButton);
+		Append(uIDescriptionBox);
 	}
 
-	private void CreateSelectableOptions(UIElement uiPanel)
+	private void Show(Option? parent)
+	{
+		Shown = parent;
+		if (parent == null)
+			Up.Remove();
+		else
+			Append(Up);
+		UIDescription.SetText(Description);
+		CreateOptionList();
+	}
+
+	private void CreateSelectableOptions()
 	{
 		UIScrollbar uiScrollbar = new()
 		{
-			Height = new StyleDimension(-110f, 1f),
+			Height = new StyleDimension(-140f, 1f),
 			Top = new StyleDimension(50, 0f),
 			HAlign = 1f
 		};
 		UIList = new UIList
 		{
-			Height = new StyleDimension(-110f, 1f),
+			Height = new StyleDimension(-140f, 1f),
 			Width = new StyleDimension(-20f, 1f),
 			Top = new StyleDimension(50, 0f)
 		};
 		UIList.SetScrollbar(uiScrollbar);
-		uiPanel.Append(uiScrollbar);
-		uiPanel.Append(UIList);
+		Append(uiScrollbar);
+		Append(UIList);
 		CreateOptionList();
 
-		LocalizedText showHiddenDescription = Language.GetText("Mods.AdvancedWorldGen.ShowHidden.Description");
-		LocalizedText hideHiddenDescription = Language.GetText("Mods.AdvancedWorldGen.HideHidden.Description");
+		LocalizedText showHiddenDescription = Language.GetText("Mods.BigWorld.ShowHidden.Description");
+		LocalizedText hideHiddenDescription = Language.GetText("Mods.BigWorld.HideHidden.Description");
 		UIImage uiImage = new(TextureAssets.InventoryTickOff)
 		{
 			HAlign = 1f
@@ -204,14 +114,15 @@ public class OptionsSelector : UIState
 			SoundEngine.PlaySound(SoundID.MenuTick);
 			UIDescription.SetText(Description);
 		};
-		uiPanel.Append(uiImage);
+		Append(uiImage);
 	}
 
-	public void CreateOptionList()
+	private void CreateOptionList()
 	{
 		float currentHeight = 50;
 		UIList.Clear();
 		bool isLookingAtSomething = false;
+		Option? shown = Shown;
 
 		void SetDefaultDescription(UIMouseEvent evt, UIElement listeningElement)
 		{
@@ -221,7 +132,7 @@ public class OptionsSelector : UIState
 		foreach ((_, Option? option) in OptionHelper.OptionDict)
 		{
 			if (option.Hidden && !ShowHidden) continue;
-			if (option.Parent != Parent) continue;
+			if (option.Parent != Shown) continue;
 			GroupOptionButton<bool> clickableText = new(true,
 				Language.GetText("Mods." + option.ModName + "." + option.SimplifiedName),
 				Language.GetText("Mods." + option.ModName + "." + option.SimplifiedName + ".Description"), Color.White,
@@ -240,7 +151,7 @@ public class OptionsSelector : UIState
 				clickableText.SetColor(Colors.InventoryDefaultColor, 0.35f);
 			clickableText.OnLeftClick += delegate
 			{
-				if (Main.MenuUI.CurrentState != this)
+				if (Shown != shown) // The click opened the options of this seed
 					return;
 				bool selected = clickableText.IsSelected;
 				if (selected)
@@ -260,7 +171,7 @@ public class OptionsSelector : UIState
 
 			if (option.Children.Count != 0)
 			{
-				LocalizedText downLevel = Language.GetText("Mods.AdvancedWorldGen.DownLevel");
+				LocalizedText downLevel = Language.GetText("Mods.BigWorld.DownLevel");
 				UIImage uiImage = new(UIChanger.CopyOptionsTexture)
 				{
 					Left = new StyleDimension(-15, 0f),
@@ -282,7 +193,7 @@ public class OptionsSelector : UIState
 				uiImage.OnLeftClick += delegate
 				{
 					SoundEngine.PlaySound(SoundID.MenuOpen);
-					Main.MenuUI.SetState(new OptionsSelector((PreviousState, Parent), option));
+					Show(option);
 				};
 				clickableText.Append(uiImage);
 			}
@@ -292,7 +203,7 @@ public class OptionsSelector : UIState
 					if (OptionHelper.OptionsContains(conflict))
 					{
 						LocalizedText conflictDescription =
-							Language.GetText("Mods.AdvancedWorldGen." + option.SimplifiedName + ".Conflicts." +
+							Language.GetText("Mods.BigWorld." + option.SimplifiedName + ".Conflicts." +
 							                 conflict);
 						UIImage uiImage = new(UICommon.ButtonErrorTexture)
 						{
@@ -319,7 +230,7 @@ public class OptionsSelector : UIState
 		}
 	}
 
-	private void RandomizeSettings(UIMouseEvent _, UIElement __)
+	public static void RandomizeSettings()
 	{
 		if (Main.rand.NextBool(1_000))
 		{
@@ -330,14 +241,13 @@ public class OptionsSelector : UIState
 		foreach ((string? _, Option? option) in OptionHelper.OptionDict)
 			RandomizeOption(option);
 
-		CreateOptionList();
-
 		double maxSize = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (double)KnownLimits.EweLoad;
 		double ratio = Main.rand.NextFloat(2, 5);
 		double lambda = 7 / maxSize;
 		double size = -Math.Log(Main.rand.NextDouble()) / lambda + 1_000_000;
 		Params.SizeX = (int)(Math.Sqrt(size / (ratio + 1)) * ratio);
 		Params.SizeY = (int)(size / Params.SizeX);
+		Params.ClampSize();
 
 		FieldAccessor<int> optionSize = VanillaInterface.OptionSize(OptionHelper.WorldSettings.UIWorldCreation);
 		optionSize.Value = -1;

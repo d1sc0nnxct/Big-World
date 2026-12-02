@@ -1,39 +1,75 @@
-namespace AdvancedWorldGen.Base;
+namespace BigWorld.Base;
 
 public class WorldgenSettings : ModConfig
 {
+	static WorldgenSettings()
+	{
+		Legacy.CopyConfig();
+	}
+
+	[Header("$Mods.BigWorld.Config.Headers.Generation")]
 	[DefaultValue(false)]
 	[ReloadRequired]
-	[LabelKey("$Mods.AdvancedWorldGen.Config.FasterWorldgen.Label")]
-	[TooltipKey("$Mods.AdvancedWorldGen.Config.FasterWorldgen.Tooltip")]
+	[LabelKey("$Mods.BigWorld.Config.FasterWorldgen.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.FasterWorldgen.Tooltip")]
 	public bool FasterWorldgen;
 
-	[DefaultValue(false)]
-	[LabelKey("$Mods.AdvancedWorldGen.Config.SaveOnFail.Label")]
-	[TooltipKey("$Mods.AdvancedWorldGen.Config.SaveOnFail.Tooltip")]
-	public bool SaveOnFail;
-
-	[DefaultValue(false)]
-	[DefaultValue(false)]
-	[LabelKey("$Mods.AdvancedWorldGen.Config.AccurateTimePrediction.Label")]
-	[TooltipKey("$Mods.AdvancedWorldGen.Config.AccurateTimePrediction.Tooltip")]
-	public bool AccurateTimePrediction;
+	[DefaultValue(true)]
+	[LabelKey("$Mods.BigWorld.Config.TallerUnderworld.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.TallerUnderworld.Tooltip")]
+	public bool TallerUnderworld = true;
 
 	[DefaultValue(true)]
-	[LabelKey("$Mods.AdvancedWorldGen.Config.ZenithEnabler.Label")]
-	[TooltipKey("$Mods.AdvancedWorldGen.Config.ZenithEnabler.Tooltip")]
+	[LabelKey("$Mods.BigWorld.Config.ZenithEnabler.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.ZenithEnabler.Tooltip")]
 	public bool ZenithEnabler;
 
+	[Header("$Mods.BigWorld.Config.Headers.Compatibility")]
 	[DefaultValue(true)]
-	[LabelKey("$Mods.AdvancedWorldGen.Config.YieldToOtherMods.Label")]
-	[TooltipKey("$Mods.AdvancedWorldGen.Config.YieldToOtherMods.Tooltip")]
+	[LabelKey("$Mods.BigWorld.Config.YieldToOtherMods.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.YieldToOtherMods.Tooltip")]
 	public bool YieldToOtherMods = true;
 
-	[LabelKey("$Mods.AdvancedWorldGen.Config.KeepVanillaPasses.Label")]
-	[TooltipKey("$Mods.AdvancedWorldGen.Config.KeepVanillaPasses.Tooltip")]
+	[LabelKey("$Mods.BigWorld.Config.KeepVanillaPasses.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.KeepVanillaPasses.Tooltip")]
 	public List<string> KeepVanillaPasses = new();
+
+	[Header("$Mods.BigWorld.Config.Headers.Progress")]
+	[DefaultValue(false)]
+	[LabelKey("$Mods.BigWorld.Config.LiveViewer.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.LiveViewer.Tooltip")]
+	public bool LiveViewer;
+
+	[DefaultValue(2)]
+	[Range(1, 4)]
+	[Slider]
+	[LabelKey("$Mods.BigWorld.Config.ViewerSpeed.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.ViewerSpeed.Tooltip")]
+	public int ViewerSpeed = 2;
+
+	[LabelKey("$Mods.BigWorld.Config.HiddenWarnings.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.HiddenWarnings.Tooltip")]
+	public List<string> HiddenWarnings = new();
+
+	[DefaultValue(false)]
+	[LabelKey("$Mods.BigWorld.Config.AccurateTimePrediction.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.AccurateTimePrediction.Tooltip")]
+	public bool AccurateTimePrediction;
+
+	[DefaultValue(false)]
+	[LabelKey("$Mods.BigWorld.Config.SaveOnFail.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.SaveOnFail.Tooltip")]
+	public bool SaveOnFail;
 
 	public static WorldgenSettings Instance => ModContent.GetInstance<WorldgenSettings>();
 
 	public override ConfigScope Mode => ConfigScope.ServerSide;
+
+	public override ModConfig Clone()
+	{
+		WorldgenSettings clone = (WorldgenSettings)base.Clone();
+		clone.KeepVanillaPasses = new List<string>(KeepVanillaPasses);
+		clone.HiddenWarnings = new List<string>(HiddenWarnings);
+		return clone;
+	}
 }

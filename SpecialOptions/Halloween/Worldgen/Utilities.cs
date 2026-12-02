@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions.Halloween.Worldgen;
+namespace BigWorld.SpecialOptions.Halloween.Worldgen;
 
 public static class Utilities
 {
@@ -6,6 +6,11 @@ public static class Utilities
 
 	public static (int x, int y) FindSuitableSpotForSurfacePressurePlate(int direction, int x)
 	{
+		if (x <= WorldGen.beachDistance)
+			direction = 1;
+		else if (x >= Main.maxTilesX - WorldGen.beachDistance)
+			direction = -1;
+		x = Math.Clamp(x, 50, Main.maxTilesX - 50);
 		int y = FindGround(x);
 		while (Main.tile[x, y].Slope != SlopeType.Solid || Main.tile[x, y].IsHalfBlock)
 		{

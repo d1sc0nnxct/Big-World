@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.SpecialOptions._100kSpecial.InvertedPyramid;
+﻿namespace BigWorld.SpecialOptions._100kSpecial.InvertedPyramid;
 
 public class FloatingIslandOutsideOfDesert : ControlledWorldGenPass
 {

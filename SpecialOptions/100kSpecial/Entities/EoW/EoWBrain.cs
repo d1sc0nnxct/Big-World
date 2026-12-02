@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.SpecialOptions._100kSpecial.Entities.EoW;
+﻿namespace BigWorld.SpecialOptions._100kSpecial.Entities.EoW;
 
 public class EoWBrain : GlobalNPC
 {

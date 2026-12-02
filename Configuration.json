@@ -21,7 +21,8 @@
       "Min": 1.68,
       "Max": 1.68,
       "ScaleWith": "WorldWidth"
-    }
+    },
+    "Size": 1.0
   },
   "Desert": {
     "Width": {
@@ -34,5 +35,20 @@
       "Max": 170,
       "ScaleWith": "WorldHeight"
     }
+  },
+  "Amounts": {
+    "Ores": 1.0,
+    "LifeCrystals": 1.0,
+    "Statues": 1.0,
+    "Traps": 1.0,
+    "Pots": 1.0,
+    "BuriedChests": 1.0,
+    "SurfaceChests": 1.0,
+    "WaterChests": 1.0,
+    "GemCaves": 1.0,
+    "Gems": 1.0,
+    "ExposedGems": 1.0,
+    "AltarOres": 1.0,
+    "Chlorophyte": 1.0
   }
 }

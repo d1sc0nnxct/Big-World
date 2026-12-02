@@ -1,4 +1,4 @@
-﻿namespace AdvancedWorldGen.Secret;
+﻿namespace BigWorld.Secret;
 
 public class Special : ModSystem
 {

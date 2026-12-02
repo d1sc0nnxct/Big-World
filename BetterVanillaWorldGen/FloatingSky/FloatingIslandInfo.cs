@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.FloatingSky;
+namespace BigWorld.BetterVanillaWorldGen.FloatingSky;
 
 public struct FloatingIslandInfo
 {

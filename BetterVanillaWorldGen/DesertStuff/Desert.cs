@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen.DesertStuff;
+namespace BigWorld.BetterVanillaWorldGen.DesertStuff;
 
 public static class Desert
 {
@@ -37,7 +37,7 @@ public static class Desert
 		int height = (int)Math.Min(
 			(WorldGen.genRand.NextFloat() + 1f) * OverhauledWorldGenConfigurator.Configuration.Next("Desert")
 				.Get<JsonRange>("Height").GetRandom(WorldGen.genRand),
-			Main.UnderworldLayer - origin.Y);
+			Underworld.Layer - origin.Y);
 		int scaledWidth = (int)(defaultBlockScale.X * width);
 		int scaledHeight = (int)(defaultBlockScale.Y * height);
 		origin.X -= scaledWidth / 2;

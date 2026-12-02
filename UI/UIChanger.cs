@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI;
+namespace BigWorld.UI;
 
 public class UIChanger
 {
@@ -9,7 +9,8 @@ public class UIChanger
 	private GenerationProgress? Progress;
 	public Stopwatch Stopwatch;
 	private Thread Thread = null!;
-	private volatile bool Aborting;
+	public Thread WorldgenThread => Thread;
+	public volatile bool Aborting;
 	public VanillaWorldGenConfigurator? VanillaWorldGenConfigurator;
 	public UIState UIWorldCreation;
 
@@ -44,8 +45,9 @@ public class UIChanger
 					if (Aborting)
 						return; // Abort() already saved (or not) and handles the menu
 
+					GenerationScreen.Generating = false;
 					// This used to be swallowed silently, leaving the player stuck on the loading screen with no log
-					AdvancedWorldGenMod.Instance.Logger.Error("World generation failed", exception);
+					BigWorldMod.Instance.Logger.Error("World generation failed", exception);
 					if (Main.tile.Width > 0)
 					{
 						try
@@ -54,7 +56,7 @@ public class UIChanger
 						}
 						catch (Exception saveException)
 						{
-							AdvancedWorldGenMod.Instance.Logger.Error("Emergency save failed", saveException);
+							BigWorldMod.Instance.Logger.Error("Emergency save failed", saveException);
 						}
 					}
 
@@ -94,15 +96,22 @@ public class UIChanger
 		if (!Main.dedServ)
 		{
 			Stopwatch = new Stopwatch();
+			PassControl.Install(GenerationScreen.ViewerEnabled);
+			if (GenerationScreen.ViewerEnabled)
+			{
+				GenerationScreen.Build(self);
+				Stopwatch.Start();
+				return;
+			}
+
 			UITextPanel<string> timer = new("");
 			self.Append(timer);
 			timer.VAlign = 0.7f;
 			timer.HAlign = 0.5f;
 			timer.OnUpdate += _ =>
 			{
-				if (Progress is { TotalProgress: > 0 } && Stopwatch.ElapsedMilliseconds > 500)
-					timer.SetText(Language.GetTextValue("Mods.AdvancedWorldGen.Timer",
-						(Stopwatch.Elapsed * (1 / Progress.TotalProgress - 1)).Humanize(2, minUnit: TimeUnit.Second)));
+				if (TimeRemaining() is { } text)
+					timer.SetText(text);
 				timer.Recalculate();
 			};
 			timer.Recalculate();
@@ -111,7 +120,7 @@ public class UIChanger
 			self.Append(uiTextPanel);
 			uiTextPanel.VAlign = 0.75f;
 			uiTextPanel.HAlign = 0.5f;
-			uiTextPanel.SetText(Language.GetTextValue("Mods.AdvancedWorldGen.Abort"));
+			uiTextPanel.SetText(Language.GetTextValue("Mods.BigWorld.Abort"));
 			uiTextPanel.Recalculate();
 			uiTextPanel.OnMouseOver += (_, _) => SoundEngine.PlaySound(SoundID.MenuTick);
 			uiTextPanel.OnMouseOut += (_, _) => SoundEngine.PlaySound(SoundID.MenuTick);
@@ -120,19 +129,43 @@ public class UIChanger
 		}
 	}
 
+	public string? TimeRemaining()
+	{
+		if (Progress is not { TotalProgress: > 0 } || Stopwatch.ElapsedMilliseconds <= 500)
+			return null;
+		return Language.GetTextValue("Mods.BigWorld.Timer",
+			(Stopwatch.Elapsed * Math.Max(0, 1 / Progress.TotalProgress - 1)).Humanize(2, minUnit: TimeUnit.Second));
+	}
+
 	public void Abort(UIMouseEvent evt, UIElement listeningElement)
 	{
-		AdvancedWorldGenMod.Instance.Logger.Info("Worldgen aborted, ignore any exception below");
+		BigWorldMod.Instance.Logger.Info("Worldgen aborted, ignore any exception below");
 		SoundEngine.PlaySound(SoundID.MenuClose);
 		Aborting = true;
+		GenerationScreen.Generating = false;
 		Tilemap tiles = Main.tile;
 		Main.tile = new Tilemap();
 		WorldGen._genRand = null;
-		Thread.Join();
+		Thread?.Join();
 		Main.tile = tiles;
-		AdvancedWorldGenMod.Instance.Logger.Info("End of abortion, exceptions are now relevant again");
+		BigWorldMod.Instance.Logger.Info("End of abortion, exceptions are now relevant again");
 
 		EmergencySaving("Aborted");
+
+		// What vanilla does at the end of a generation
+		LowMemory.TmlType("BackupIO").GetField("archiveLock", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)!
+			.SetValue(null, false);
+		WorldGenerator.CurrentGenerationProgress = null;
+		WorldGen.gen = false;
+		WorldGen.generatingWorld = false;
+		Main.menuMode = 6;
+	}
+
+	/// <summary>tModLoader shows the exception that stops the generation: not when the player asked for it</summary>
+	public void HideAbortError(On_Utils.orig_ShowFancyErrorMessage orig, string message, int returnToMenu, UIState returnToState)
+	{
+		if (!Aborting || Thread.CurrentThread != Thread)
+			orig(message, returnToMenu, returnToState);
 	}
 
 	public void TweakWorldGenUi(On_UIWorldCreation.orig_AddDescriptionPanel origAddDescriptionPanel,
@@ -141,18 +174,22 @@ public class UIChanger
 		origAddDescriptionPanel(self, container, accumulatedHeight, tagGroup);
 		UIWorldCreation = self;
 
-		UICharacterNameButton characterNameButton = VanillaInterface.SeedPlate(self).Value;
-		characterNameButton.Width.Pixels -= 48;
-
-		GroupOptionButton<bool> groupOptionButton = new(true, null, null, Color.White, null)
+		float top = accumulatedHeight - 144f; // Right under the world sizes, where MakeSizeRow made room
+		GroupOptionButton<bool> groupOptionButton = new(true, Language.GetText("Mods.BigWorld.Settings.Open"), null,
+			Color.White, null)
 		{
-			Width = new StyleDimension(40f, 0f),
+			Width = new StyleDimension(-44f, 1f),
 			Height = new StyleDimension(40f, 0f),
-			Top = characterNameButton.Top,
-			Left = new StyleDimension(-128f, 1f),
-			ShowHighlightWhenSelected = false,
-			PaddingTop = 4f,
-			PaddingLeft = 4f
+			Top = new StyleDimension(top, 0f)
+		};
+		(int, int) size = default;
+		groupOptionButton.OnUpdate += _ =>
+		{
+			groupOptionButton.SetCurrentOption(Params.SizeX > 0 && !KnownLimits.IsVanillaSize(Params.SizeX, Params.SizeY));
+			if (Params.SizeX <= 0 || size == (Params.SizeX, Params.SizeY))
+				return;
+			size = (Params.SizeX, Params.SizeY);
+			OptionHelper.WorldSettings.ApplySize();
 		};
 
 		VanillaInterface.IconTexture(groupOptionButton).Value = OptionsTexture;
@@ -164,19 +201,72 @@ public class UIChanger
 		groupOptionButton.OnMouseOut += self.ClearOptionDescription;
 
 		container.Append(groupOptionButton);
+		container.Append(ViewerButton(self, top));
 
 		OptionHelper.ClearAll();
+	}
+
+	private GroupOptionButton<bool> ViewerButton(UIWorldCreation self, float top)
+	{
+		GroupOptionButton<bool> button = new(true, null, null, Color.White, null)
+		{
+			Width = new StyleDimension(40f, 0f),
+			Height = new StyleDimension(40f, 0f),
+			Top = new StyleDimension(top, 0f),
+			Left = new StyleDimension(-40f, 1f)
+		};
+		UIImage eye = new(TextureAssets.InventoryTickOn)
+			{ HAlign = 0.5f, VAlign = 0.5f, ImageScale = 1.6f, IgnoresMouseInteraction = true, Color = EyeColor() };
+		button.Append(eye);
+		button.SetCurrentOption(WorldgenSettings.Instance.LiveViewer);
+		button.OnLeftClick += (_, _) =>
+		{
+			SoundEngine.PlaySound(SoundID.MenuTick);
+			WorldgenSettings.Instance.LiveViewer = !WorldgenSettings.Instance.LiveViewer;
+			WorldgenSettings.Instance.SaveChanges();
+			eye.Color = EyeColor();
+			button.SetCurrentOption(WorldgenSettings.Instance.LiveViewer);
+		};
+		button.OnMouseOver += (_, _) => Description.SetText(Language.GetTextValue("Mods.BigWorld.Viewer.Eye"));
+		button.OnMouseOut += self.ClearOptionDescription;
+		return button;
+	}
+
+	private static Color EyeColor()
+	{
+		return WorldgenSettings.Instance.LiveViewer ? Color.White : Color.White * 0.4f;
+	}
+
+	/// <summary>Makes room for the Big World bar under the world sizes, in the same row</summary>
+	public static void MakeSizeRow(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		if (cursor.TryGotoNext(MoveType.After, i => i.MatchCallOrCallvirt<UIWorldCreation>("AddWorldSizeOptions"),
+			    i => i.MatchLdloc(out _), i => i.MatchLdcR4(48f)))
+			cursor.Emit(OpCodes.Ldc_R4, 44f).Emit(OpCodes.Add);
+		else
+			BigWorldMod.Instance.Logger.Warn("UIWorldCreation.MakeInfoMenu changed, the Big World bar has no room");
+	}
+
+	/// <inheritdoc cref="MakeSizeRow" />
+	public static void MakePanelTaller(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		if (cursor.TryGotoNext(MoveType.After, i => i.MatchLdcR4(434f)))
+			cursor.Emit(OpCodes.Ldc_R4, 44f).Emit(OpCodes.Add);
+		if (cursor.TryGotoNext(MoveType.After, i => i.MatchLdcI4(280)))
+			cursor.Emit(OpCodes.Ldc_I4, 44).Emit(OpCodes.Add);
 	}
 
 	public void ToOptionsMenu(UIMouseEvent evt, UIElement listeningElement)
 	{
 		SoundEngine.PlaySound(SoundID.MenuOpen);
-		Main.MenuUI.SetState(new OptionsSelector());
+		Main.MenuUI.SetState(new CustomSizeUI());
 	}
 
 	public void ShowOptionDescription(UIMouseEvent evt, UIElement listeningElement)
 	{
-		Description.SetText(Language.GetTextValue("Mods.AdvancedWorldGen.OptionButton"));
+		Description.SetText(Language.GetTextValue("Mods.BigWorld.OptionButton"));
 	}
 
 	public static void FadedMouseOver(UIMouseEvent evt, UIElement listeningElement)
@@ -229,7 +319,7 @@ public class UIChanger
 		IList<TagCompound> modTags = tags.GetList<TagCompound>("modData");
 		HashSet<string> options =
 			(from tagCompound in modTags
-				where tagCompound.GetString("mod") == "AdvancedWorldGen"
+				where tagCompound.GetString("mod") is "BigWorld" or Legacy.OldName
 				select new HashSet<string>(tagCompound.GetCompound("data")?.GetList<string>("Options")))
 			.FirstOrDefault() ??
 			new HashSet<string>();
@@ -243,14 +333,14 @@ public class UIChanger
 		{
 			if (options.Count == 0)
 			{
-				uiText.SetText(Language.GetTextValue("Mods.AdvancedWorldGen.NoOptions"));
+				uiText.SetText(Language.GetTextValue("Mods.BigWorld.NoOptions"));
 				return;
 			}
 
-			string text = Language.GetTextValue("Mods.AdvancedWorldGen.CopySettings") + " \"";
+			string text = Language.GetTextValue("Mods.BigWorld.CopySettings") + " \"";
 			bool first = true;
 			foreach (string optionText in options.Select(option =>
-				         Language.GetTextValue("Mods.AdvancedWorldGen." + option)))
+				         Language.GetTextValue("Mods.BigWorld." + option)))
 			{
 				if (first)
 					first = false;
@@ -279,7 +369,7 @@ public class UIChanger
 			}
 
 			Platform.Get<IClipboard>().Value = text;
-			uiText.SetText(Language.GetTextValue("Mods.AdvancedWorldGen.CopiedSettings"));
+			uiText.SetText(Language.GetTextValue("Mods.BigWorld.CopiedSettings"));
 		};
 		copyOptionButton.OnMouseOut += delegate { uiText.SetText(""); };
 		return options;
@@ -294,7 +384,7 @@ public class UIChanger
 			(4200, 1200) => Language.GetText("UI.WorldSizeSmall"),
 			(6400, 1800) => Language.GetText("UI.WorldSizeMedium"),
 			(8400, 2400) => Language.GetText("UI.WorldSizeLarge"),
-			_ => Language.GetText(Language.GetTextValue("Mods.AdvancedWorldGen.CustomSizedWorld", x, y))
+			_ => Language.GetText(Language.GetTextValue("Mods.BigWorld.CustomSizedWorld", x, y))
 		};
 	}
 
@@ -303,7 +393,7 @@ public class UIChanger
 	{
 		orig(uiWorldSelect);
 		
-		UITextPanel<string> uiTextPanel = new(Language.GetTextValue("Mods.AdvancedWorldGen.DeleteWorlds"))
+		UITextPanel<string> uiTextPanel = new(Language.GetTextValue("Mods.BigWorld.DeleteWorlds"))
 		{
 			Left =
 			{

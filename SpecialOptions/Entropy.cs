@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions;
+namespace BigWorld.SpecialOptions;
 
 public class Entropy
 {
@@ -87,55 +87,35 @@ public class Entropy
 		}
 	}
 
+	private const int Tries = 20;
+
 	public void RandomizeWalls()
 	{
-		if (Walls.Count != 0 && Walls.Count != WallLoader.WallCount)
+		if (Walls.Count == 0)
+			return;
+		for (int i = 0; i < Tries; i++)
 		{
-			int wall = Rand.Next(1, Walls.Count + 1);
-			OldWall = wall;
-			wall -= Walls.Keys.Count(key => key < wall);
-			while (wall != 0 || !Walls.ContainsKey(OldWall))
-				if (Walls.ContainsKey(++OldWall))
-					wall--;
-
-			wall = Rand.Next(1, WallLoader.WallCount - Walls.Count);
+			int wall = Rand.Next(1, WallLoader.WallCount);
+			if (Walls.ContainsKey(wall))
+				continue;
+			OldWall = Walls.Keys.ElementAt(Rand.Next(Walls.Count));
 			NewWall = wall;
-			wall = Walls.Keys.Count(key => key < wall);
-			while (wall != 0 || Walls.ContainsKey(NewWall))
-				if (!Walls.ContainsKey(++NewWall))
-					wall--;
+			return;
 		}
 	}
 
 	public void RandomizeTiles()
 	{
-		if (Tiles.Count != 0 && Tiles.Count != TileLoader.TileCount)
+		if (Tiles.Count == 0)
+			return;
+		for (int i = 0; i < Tries; i++)
 		{
-			int c = 0;
-			while (++c < 10 && (OldTile == -1 || TileReplacer.DontReplace(OldTile)))
-			{
-				int tile = Rand.Next(Tiles.Count);
-				OldTile = tile;
-				tile -= Tiles.Keys.Count(key => key < tile);
-				while (tile != 0 || !Tiles.ContainsKey(OldTile))
-					if (Tiles.ContainsKey(++OldTile))
-						tile--;
-
-				c++;
-			}
-
-			c = 0;
-			while (++c < 10 && (NewTile == -1 || TileReplacer.DontReplace(NewTile)))
-			{
-				int tile = Rand.Next(TileLoader.TileCount - Tiles.Count);
-				NewTile = tile;
-				tile = Tiles.Keys.Count(key => key < tile);
-				while (tile != 0 || Tiles.ContainsKey(NewTile))
-					if (!Tiles.ContainsKey(++NewTile))
-						tile--;
-
-				c++;
-			}
+			int tile = Rand.Next(TileLoader.TileCount);
+			if (Tiles.ContainsKey(tile) || TileReplacer.DontReplace(tile))
+				continue;
+			OldTile = Tiles.Keys.ElementAt(Rand.Next(Tiles.Count));
+			NewTile = tile;
+			return;
 		}
 	}
 
@@ -144,15 +124,14 @@ public class Entropy
 		if (Main.netMode == NetmodeID.Server &&
 		    ((OldTile != -1 && NewTile != -1) || (OldWall != 0 && NewWall != 0)))
 		{
-			ModPacket modPacket = AdvancedWorldGenMod.Instance.GetPacket();
-			modPacket.Write((byte)PacketId.SantaWaterFreezing);
+			ModPacket modPacket = BigWorldMod.Instance.GetPacket();
+			modPacket.Write((byte)PacketId.EntropyHappening);
 			modPacket.Write(NewTile);
-			modPacket.Write(NewWall);
+			modPacket.Write((ushort)NewWall);
 			modPacket.Write(OldTile);
-			modPacket.Write(OldWall);
+			modPacket.Write((ushort)OldWall);
 			modPacket.Write(PaintTile);
 			modPacket.Write(PaintWall);
-			modPacket.Write(SquareSize);
 			modPacket.Write(X);
 			modPacket.Write(Y);
 			modPacket.Send();
@@ -213,9 +192,8 @@ public class Entropy
 
 	public static void StartEntropy()
 	{
-		if (!OptionHelper.OptionsContains("Entropy")) return;
-		Thread thread = new(DoEntropy) { Priority = ThreadPriority.Lowest };
-		thread.Start();
+		if (OptionHelper.OptionsContains("Entropy") && Main.netMode != NetmodeID.MultiplayerClient)
+			DoEntropy();
 	}
 
 	public static void DoEntropy()
@@ -230,6 +208,7 @@ public class Entropy
 
 	public void TreatTiles()
 	{
+		bool painted = OptionHelper.OptionsContains("Random.Painted");
 		for (int i = 0; i < SquareSize; i++)
 		{
 			int x = (i + X) % Main.maxTilesX;
@@ -237,18 +216,28 @@ public class Entropy
 			{
 				int y = (j + Y) % Main.maxTilesY;
 				Tile tile = Main.tile[x, y];
-				if (tile.TileType == OldTile && NewTile != -1)
+				if (tile.HasTile && tile.TileType == OldTile && NewTile != -1)
 				{
 					tile.TileType = (ushort)NewTile;
-					tile.TileColor = PaintTile;
+					if (painted)
+						tile.TileColor = PaintTile;
 				}
 
-				if (tile.WallType == OldWall && NewTile != 0)
+				if (OldWall != 0 && tile.WallType == OldWall && NewWall != 0)
 				{
 					tile.WallType = (ushort)NewWall;
-					tile.WallColor = PaintWall;
+					if (painted)
+						tile.WallColor = PaintWall;
 				}
 			}
+		}
+
+		for (int i = 0; i < SquareSize; i++)
+		for (int j = 0; j < SquareSize; j++)
+		{
+			int x = (i + X) % Main.maxTilesX, y = (j + Y) % Main.maxTilesY;
+			WorldGen.TileFrame(x, y);
+			Framing.WallFrame(x, y);
 		}
 	}
 }

@@ -1,30 +1,25 @@
-This mods aims to adds variations on the worldgen without ever enforcing them and trying to stay as close to vanilla worldgen as possible.
+A fork of Advanced World Gen by Ishigh: variations on world generation, from tiny worlds to very large ones, that stay close to vanilla. Do not enable it together with Advanced World Gen. Worlds made with Advanced World Gen can be opened with this mod.
 
-This mod includes ways to combine them with vanilla seeds and some custom ones so you can have both for the worthy and drunk world generation at the same time for example.
-You can select the different seed option with the gear on the right of where the seed can be inputted in the world creation UI.
-This mod also removes the vanilla way of triggering the secret seeds, so no seed will trigger a secret, they can only be enabled by the option UI.
+Click "Big World Settings" under the world sizes when you create a world:
+ * Custom world sizes, with presets, a memory estimate and warnings before something that will not work
+ * Every secret seed and its parts as options you can combine, plus new ones: Santa, Spooky, Evil, Random, Entropy, Opposite...
+ * Beach, dungeon and temple sizes, ores, amounts of chests, traps, pots, statues and more
+ * Import, export or randomize your settings
 
-An optional (but recommended) worldgen overhaul can be enabled in the mod options. 
-It slightly changes the worldgen, but makes it way faster, especially on large worlds and fixes few things.
+Live world generation viewer: press the eye button next to "Big World Settings" to see the world while it generates. You can zoom and drag it like the map, pause, skip, repeat or disable steps and see the remaining time.
 
-A custom world size is also worked on, it's already works pretty fine except few graphic bugs from vanilla.
-The custom world option works better when the worldgen overhaul, and is even necessary in some cases.
-Note that if you have a X/Y ratio too different from vanilla, the generation might look weird (for now at least).
+Worldgen overhaul, optional, in the mod config: faster generation and several fixes, especially on large worlds. Very wide worlds need it. If a vanilla step is changed by another mod, that mod's changes are kept.
 
-Compatibility with other world generation mods: when another mod changes a vanilla generation step (for example
-the dungeon, sky islands, the jungle temple, buried chests or traps), the overhauled worldgen keeps the vanilla step
-for it so that mod's changes still happen. Every such decision is written in the log. This can be turned off, or
-forced for specific passes, in the mod config.
+Worlds taller than Large get a taller underworld. This can be turned off in the mod config.
 
-This mod is compatible with nearly every mod and I try to fix them as soon as some issues are reported. 
-However, there is a known issue with Calamity, but it should be fixed by them.
-Anyway, this mod can't cause any issues just by being enabled. 
-If someone tells you to disable it, that's dumb, if you want to fix the issue with a mod by yourself : 
- * Some mod doesn't support the size you are trying, try to be closer to vanilla
- * Some option you enabled may not be supported by your combination of mods
- * Unlikely, but the overhauled option may be conflicting with another mod
+If a world does not generate with other mods:
+ * A mod may not support the size, try one closer to vanilla
+ * A seed option may not work with your mods
+ * Try with the worldgen overhaul off (or on)
+ * Report it with your client.log on GitHub
 
-Thanks to Exterminator for contributing to the code and Math!EW! for the mod icon
-Thanks Ved-s for the russian translation and Kalluj for the chinese translation
-This mod has a discord server that you can find here : https://discord.gg/ZPjnjpqeYE
-Github link : https://github.com/Ishigh1/AdvancedWorldGen
+Ratios of width and height far from vanilla can look weird. Wide worlds and large sizes need a lot of memory.
+
+Credits: Ishigh (Advanced World Gen), Exterminator (code), Math!EW! (icon), Ved-s (Russian translation), Kalluj (Chinese translation)
+Source code: https://github.com/d1sc0nnxct/Big-World
+Original mod: https://github.com/Ishigh1/AdvancedWorldGen

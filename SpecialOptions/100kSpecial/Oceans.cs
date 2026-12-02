@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions._100kSpecial;
+namespace BigWorld.SpecialOptions._100kSpecial;
 
 public class Oceans : ControlledWorldGenPass
 {

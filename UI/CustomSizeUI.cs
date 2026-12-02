@@ -1,218 +1,155 @@
-namespace AdvancedWorldGen.UI;
+namespace BigWorld.UI;
 
-public class CustomSizeUI : UIState
+public class CustomSizeUI : SettingsScreen
 {
-	public WorldSettings WorldSettings;
+	private const string LocalizationPath = "Mods.BigWorld.CustomSizes";
 
-	public CustomSizeUI()
+	public WorldSettings WorldSettings;
+	private readonly UIText Memory = new("") { TextOriginX = 0f, Width = new StyleDimension(0f, 1f) };
+	private (int x, int y) MemorySize;
+
+	public CustomSizeUI() : base("SizeTitle")
 	{
 		WorldSettings = OptionHelper.WorldSettings;
-		CreateCustomSizeUI();
-	}
 
-	public void CreateCustomSizeUI()
-	{
-		UIPanel uiPanel = new()
+		Panel.HAlign = 0f;
+		Panel.Left = new StyleDimension(0f, 0.04f);
+		Panel.Width = new StyleDimension(0f, 0.54f);
+		Panel.MaxWidth = StyleDimension.Fill;
+		Append(new OptionsSelector
 		{
-			HAlign = 0.5f,
-			VAlign = 0.5f,
-			Width = new StyleDimension(0, 0.5f),
-			Height = new StyleDimension(0, 0.5f),
-			BackgroundColor = UICommon.MainPanelBackground
-		};
-		Append(uiPanel);
-
-		UIText uiTitle = new("Size options", 0.75f, true) { HAlign = 0.5f };
-		uiTitle.Height = uiTitle.MinHeight;
-		uiPanel.Append(uiTitle);
-		uiPanel.Append(new UIHorizontalSeparator
-		{
-			Width = new StyleDimension(0f, 1f),
-			Top = new StyleDimension(43f, 0f),
-			Color = Color.Lerp(Color.White, new Color(63, 65, 151, 255), 0.85f) * 0.9f
+			Left = new StyleDimension(0f, 0.6f),
+			Top = Panel.Top,
+			Width = new StyleDimension(0f, 0.36f),
+			Height = Panel.Height
 		});
 
-		UIScrollbar uiScrollbar = new()
+		AddBottomButton(Language.GetTextValue("Mods.BigWorld.Import"), 0.2f, SoundID.MenuTick, () =>
 		{
-			Height = new StyleDimension(-110f, 1f),
-			Top = new StyleDimension(50, 0f),
-			HAlign = 1f
-		};
-		UIList uiList = new()
+			OptionsParser.Parse(Platform.Get<IClipboard>().Value);
+			Main.MenuUI.SetState(new CustomSizeUI());
+		}, 50f);
+		AddBottomButton(Language.GetTextValue("Mods.BigWorld.Export"), 0.4f, SoundID.MenuTick,
+			() => Platform.Get<IClipboard>().Value = OptionsParser.GetJsonText(), 50f);
+		AddBottomButton(Language.GetTextValue("Mods.BigWorld.Randomize"), 0.6f, SoundID.MenuTick, () =>
 		{
-			Height = new StyleDimension(-110f, 1f),
-			Width = new StyleDimension(-20f, 1f),
-			Top = new StyleDimension(50, 0f)
-		};
-		uiList.SetScrollbar(uiScrollbar);
-		uiPanel.Append(uiScrollbar);
-		uiPanel.Append(uiList);
-		int index = 0;
+			OptionsSelector.RandomizeSettings();
+			Main.MenuUI.SetState(new CustomSizeUI());
+		}, 50f);
+		AddBottomButton(Language.GetTextValue("Mods.BigWorld.Presets"), 0.8f, SoundID.MenuOpen,
+			() => Main.MenuUI.SetState(new PresetUI()), 50f);
 
-		const string localizationPath = "Mods.AdvancedWorldGen.CustomSizes";
+		AddSection(Text("Sections.Size"));
+		AddSizePresets((4200, 1200), (6400, 1800), (8400, 2400), (12600, 3600), (16800, 4800));
+		Add(new ConfigNumberTextBox<int>(nameof(Params.SizeX), 100,
+			ushort.MaxValue / Main.sectionWidth * Main.sectionWidth, LocalizationPath));
+		Add(new ConfigNumberTextBox<int>(nameof(Params.SizeY), 100,
+			ushort.MaxValue / Main.sectionHeight * Main.sectionHeight, LocalizationPath));
+		Add(Memory);
 
-		NumberTextBox<int> sizeXInput =
-			new ConfigNumberTextBox<int>(nameof(Params.SizeX), 100, ushort.MaxValue / Main.sectionWidth * Main.sectionWidth, localizationPath);
-		sizeXInput.Order = index++;
-		uiList.Add(sizeXInput);
-
-		NumberTextBox<int> sizeYInput =
-			new ConfigNumberTextBox<int>(nameof(Params.SizeY), 100, ushort.MaxValue / Main.sectionHeight * Main.sectionHeight, localizationPath);
-		sizeYInput.Order = index++;
-		uiList.Add(sizeYInput);
-
-		NumberTextBox<float> templeModifier =
-			new ConfigNumberTextBox<float>(nameof(Params.TempleMultiplier), 0,
-				float.PositiveInfinity, localizationPath);
-		templeModifier.Order = index++;
-		uiList.Add(templeModifier);
-
+		AddSection(Text("Sections.Structures"));
+		AddMultiplier(nameof(Params.TempleMultiplier));
 		if (WorldgenSettings.Instance.FasterWorldgen)
 		{
-			NumberTextBox<float> dungeonModifier =
-				new ConfigNumberTextBox<float>(nameof(Params.DungeonMultiplier), 0,
-					float.MaxValue, localizationPath);
-			dungeonModifier.Order = index++;
-			uiList.Add(dungeonModifier);
+			AddMultiplier(nameof(Params.DungeonMultiplier));
+			AddTiles(nameof(Params.DungeonBrickColor), TileID.BlueDungeonBrick, TileID.GreenDungeonBrick,
+				TileID.PinkDungeonBrick);
 
-			NumberTextBox<float> beachModifier = new ConfigNumberTextBox<float>(nameof(Params.BeachMultiplier), 0,
-				float.PositiveInfinity, localizationPath);
-			beachModifier.Order = index++;
-			uiList.Add(beachModifier);
-			
-			TileExpandableList dungeonBrickColorList = new(nameof(Params.DungeonBrickColor), localizationPath, false,
-				TileExpandableList.Random, TileID.BlueDungeonBrick, TileID.GreenDungeonBrick, TileID.PinkDungeonBrick)
-			{
-				Order = index++
-			};
-			uiList.Add(dungeonBrickColorList);
+			AddSection(Text("Sections.Terrain"));
+			AddMultiplier(nameof(Params.BeachMultiplier));
+			Add(new BooleanExpandableList(nameof(Params.ScaledBeaches), LocalizationPath));
+			Add(new EnumInputListBox<TerrainType>(nameof(Params.TerrainType), LocalizationPath));
+			Add(new BooleanExpandableList(nameof(Params.EditTerrainPass), LocalizationPath));
 
-			TileExpandableList copperList = new(nameof(Params.Copper), localizationPath, false,
-				TileExpandableList.Random, TileID.Copper, TileID.Tin)
-			{
-				Order = index++
-			};
-			uiList.Add(copperList);
-
-			TileExpandableList ironList = new(nameof(Params.Iron), localizationPath, false,
-				TileExpandableList.Random, TileID.Iron, TileID.Lead)
-			{
-				Order = index++
-			};
-			uiList.Add(ironList);
-
-			TileExpandableList silverList = new(nameof(Params.Silver), localizationPath, false,
-				TileExpandableList.Random, TileID.Silver, TileID.Tungsten)
-			{
-				Order = index++
-			};
-			uiList.Add(silverList);
-
-			TileExpandableList goldList = new(nameof(Params.Gold), localizationPath, false,
-				TileExpandableList.Random, TileID.Gold, TileID.Platinum)
-			{
-				Order = index++
-			};
-			uiList.Add(goldList);
-
-			TileExpandableList cobaltList = new(nameof(Params.Cobalt), localizationPath, false,
-				TileExpandableList.Random, TileID.Cobalt, TileID.Palladium)
-			{
-				Order = index++
-			};
-			uiList.Add(cobaltList);
-
-			TileExpandableList mythrilList = new(nameof(Params.Mythril), localizationPath, false,
-				TileExpandableList.Random, TileID.Mythril, TileID.Orichalcum)
-			{
-				Order = index++
-			};
-			uiList.Add(mythrilList);
-
-			TileExpandableList adamantiteList = new(nameof(Params.Adamantite), localizationPath, false,
-				TileExpandableList.Random, TileID.Adamantite, TileID.Titanium)
-			{
-				Order = index++
-			};
-			uiList.Add(adamantiteList);
-
-			BooleanExpandableList beachList = new(nameof(Params.ScaledBeaches), localizationPath)
-			{
-				Order = index++
-			};
-			uiList.Add(beachList);
-
-			BooleanExpandableList terrainList = new(nameof(Params.EditTerrainPass), localizationPath)
-			{
-				Order = index++
-			};
-			uiList.Add(terrainList);
-
-			EnumInputListBox<TerrainType> terrainTypeList = new(nameof(Params.TerrainType), localizationPath)
-			{
-				Order = index++
-			};
-			uiList.Add(terrainTypeList);
-		}
-		else
-		{
-			UITextPanel<string> overhauledDisabled =
-				new(Language.GetTextValue("Mods.AdvancedWorldGen.OverhauledDisabled"))
-				{
-					Width = new StyleDimension(0f, 1f)
-				};
-			uiList.Add(overhauledDisabled);
+			AddSection(Text("Sections.Ores"));
+			AddTiles(nameof(Params.Copper), TileID.Copper, TileID.Tin);
+			AddTiles(nameof(Params.Iron), TileID.Iron, TileID.Lead);
+			AddTiles(nameof(Params.Silver), TileID.Silver, TileID.Tungsten);
+			AddTiles(nameof(Params.Gold), TileID.Gold, TileID.Platinum);
+			AddTiles(nameof(Params.Cobalt), TileID.Cobalt, TileID.Palladium);
+			AddTiles(nameof(Params.Mythril), TileID.Mythril, TileID.Orichalcum);
+			AddTiles(nameof(Params.Adamantite), TileID.Adamantite, TileID.Titanium);
 		}
 
-		UITextPanel<string> goToVanillaConfig = new(Language.GetTextValue("Mods.AdvancedWorldGen.VanillaConfig"))
+		AddSection(Text("Sections.More"));
+		if (!WorldgenSettings.Instance.FasterWorldgen)
+			Add(new UIText(Language.GetTextValue("Mods.BigWorld.OverhauledDisabled"))
+				{ Width = new StyleDimension(0f, 1f), IsWrapped = true });
+		AddButton(Language.GetTextValue("Mods.BigWorld.OverhauledConfig"),
+			() => Open(BigWorldMod.Instance.UIChanger.OverhauledWorldGenConfigurator));
+		AddButton(Language.GetTextValue("Mods.BigWorld.VanillaConfig"),
+			() => Open(BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator));
+	}
+
+	private static void Open(UIState state)
+	{
+		SoundEngine.PlaySound(SoundID.MenuOpen);
+		Main.MenuUI.SetState(state);
+	}
+
+	private void AddMultiplier(string name)
+	{
+		Add(new ConfigNumberTextBox<float>(name, 0, float.MaxValue, LocalizationPath));
+	}
+
+	private void AddTiles(string name, params int[] tiles)
+	{
+		Add(new TileExpandableList(name, LocalizationPath, false,
+			tiles.Prepend(TileExpandableList.Random).ToArray()));
+	}
+
+	private void AddSizePresets(params (int x, int y)[] sizes)
+	{
+		UIElement row = new() { Width = new StyleDimension(0f, 1f), Height = new StyleDimension(40f, 0f) };
+		for (int i = 0; i < sizes.Length; i++)
 		{
-			Width = new StyleDimension(0f, 1f)
-		};
-		uiList.Add(goToVanillaConfig);
-
-		goToVanillaConfig.OnLeftClick += ConfigVanillaWorldGen;
-		goToVanillaConfig.OnMouseOver += UIChanger.FadedMouseOver;
-		goToVanillaConfig.OnMouseOut += UIChanger.FadedMouseOut;
-
-		UITextPanel<string> goToOverhauledConfig =
-			new(Language.GetTextValue("Mods.AdvancedWorldGen.OverhauledConfig"))
+			(int x, int y) = sizes[i];
+			UITextPanel<string> button = new($"{x} x {y}", 0.7f)
 			{
-				Width = new StyleDimension(0f, 1f)
+				Left = new StyleDimension(0f, (float)i / sizes.Length),
+				Width = new StyleDimension(-4f, 1f / sizes.Length)
 			};
-		uiList.Add(goToOverhauledConfig);
+			Wire(button, () =>
+			{
+				SoundEngine.PlaySound(SoundID.MenuTick);
+				Params.SizeX = x;
+				Params.SizeY = y;
+			});
+			row.Append(button);
+		}
 
-		goToOverhauledConfig.OnLeftClick += ConfigOverhauledWorldGen;
-		goToOverhauledConfig.OnMouseOver += UIChanger.FadedMouseOver;
-		goToOverhauledConfig.OnMouseOut += UIChanger.FadedMouseOut;
-
-		UITextPanel<string> goBack = new(Language.GetTextValue("UI.Back"))
-		{
-			Width = new StyleDimension(0f, 0.1f),
-			Top = new StyleDimension(0f, 0.75f),
-			HAlign = 0.5f
-		};
-		goBack.OnLeftClick += GoBack;
-		goBack.OnMouseOver += UIChanger.FadedMouseOver;
-		goBack.OnMouseOut += UIChanger.FadedMouseOut;
-		Append(goBack);
+		Add(row);
 	}
 
-	public static void ConfigVanillaWorldGen(UIMouseEvent evt, UIElement listeningElement)
+	public override void Update(GameTime gameTime)
 	{
-		SoundEngine.PlaySound(SoundID.MenuOpen);
-		Main.MenuUI.SetState(AdvancedWorldGenMod.Instance.UIChanger.VanillaWorldGenConfigurator);
+		base.Update(gameTime);
+		if (MemorySize == (Params.SizeX, Params.SizeY))
+			return;
+		MemorySize = (Params.SizeX, Params.SizeY);
+		long needed = KnownLimits.EstimatedBytes(Params.SizeX, Params.SizeY);
+		long free = KnownLimits.FreeBytes();
+		Memory.SetText(Text("Memory", $"{needed / 1073741824.0:0.0}", $"{free / 1073741824.0:0.0}"));
+		Memory.TextColor = needed > free ? Color.OrangeRed : Color.LightGreen;
 	}
 
-	private static void ConfigOverhauledWorldGen(UIMouseEvent evt, UIElement listeningElement)
+	protected override void Reset()
 	{
-		SoundEngine.PlaySound(SoundID.MenuOpen);
-		Main.MenuUI.SetState(AdvancedWorldGenMod.Instance.UIChanger.OverhauledWorldGenConfigurator);
+		(int x, int y) = (Params.SizeX, Params.SizeY);
+		Params.Wipe();
+		Params.SizeX = x;
+		Params.SizeY = y;
+		Main.MenuUI.SetState(new CustomSizeUI());
 	}
 
-	private void GoBack(UIMouseEvent evt, UIElement listeningElement)
+	protected override void Back()
 	{
-		SoundEngine.PlaySound(SoundID.MenuClose);
 		WorldSettings.ApplySize();
+		if (KnownLimits.IsVanillaSize(Params.SizeX, Params.SizeY))
+		{
+			Main.MenuUI.SetState(BigWorldMod.Instance.UIChanger.UIWorldCreation);
+			return;
+		}
 
 #if !SPECIALDEBUG
 		UIState? Prev()
@@ -222,7 +159,7 @@ public class CustomSizeUI : UIState
 
 		UIState? Next()
 		{
-			return new OptionsSelector();
+			return BigWorldMod.Instance.UIChanger.UIWorldCreation;
 		}
 
 		int oldSizeX = Main.tile.Width;
@@ -234,8 +171,7 @@ public class CustomSizeUI : UIState
 
 			if (KnownLimits.WillCrashMissingEwe(newSizeX, newSizeY))
 			{
-				Main.MenuUI.SetState(new WarningUI(Language.GetTextValue(
-					"Mods.AdvancedWorldGen.InvalidSizes.TooBigFromRAM", newSizeX, newSizeY), Prev, Next));
+				WarningUI.Show("TooBigFromRAM", Prev, Next, newSizeX, newSizeY);
 				return;
 			}
 		}
@@ -244,15 +180,13 @@ public class CustomSizeUI : UIState
 		{
 			if (Params.SizeX < KnownLimits.OverhauledMinX)
 			{
-				Main.MenuUI.SetState(new WarningUI(Language.GetTextValue(
-					"Mods.AdvancedWorldGen.InvalidSizes.OverhauledMinX", KnownLimits.OverhauledMinX), Prev, Next));
+				WarningUI.Show("OverhauledMinX", Prev, Next, KnownLimits.OverhauledMinX);
 				return;
 			}
 
 			if (Params.SizeY < KnownLimits.OverhauledMinY)
 			{
-				Main.MenuUI.SetState(new WarningUI(Language.GetTextValue(
-					"Mods.AdvancedWorldGen.InvalidSizes.OverhauledMinY", KnownLimits.OverhauledMinY), Prev, Next));
+				WarningUI.Show("OverhauledMinY", Prev, Next, KnownLimits.OverhauledMinY);
 				return;
 			}
 		}
@@ -260,34 +194,30 @@ public class CustomSizeUI : UIState
 		{
 			if (Params.SizeX < KnownLimits.NormalMinX)
 			{
-				Main.MenuUI.SetState(new WarningUI(Language.GetTextValue(
-					"Mods.AdvancedWorldGen.InvalidSizes.NormalMinX", KnownLimits.NormalMinX), Prev, Next));
+				WarningUI.Show("NormalMinX", Prev, Next, KnownLimits.NormalMinX);
 				return;
 			}
 
 			if (Params.SizeY < KnownLimits.OverhauledMinY)
 			{
-				Main.MenuUI.SetState(new WarningUI(Language.GetTextValue(
-					"Mods.AdvancedWorldGen.InvalidSizes.OverhauledMinY", KnownLimits.OverhauledMinY), Prev, Next));
+				WarningUI.Show("OverhauledMinY", Prev, Next, KnownLimits.OverhauledMinY);
 				return;
 			}
 
 			if (Params.SizeX > KnownLimits.NormalMaxX)
 			{
-				Main.MenuUI.SetState(new WarningUI(Language.GetTextValue(
-					"Mods.AdvancedWorldGen.InvalidSizes.NormalMaxX"), Prev, Next));
+				WarningUI.Show("NormalMaxX", Prev, Next);
 				return;
 			}
 
 			if (Params.SizeX > KnownLimits.ComfortNormalMaxX)
 			{
-				Main.MenuUI.SetState(new WarningUI(Language.GetTextValue(
-					"Mods.AdvancedWorldGen.InvalidSizes.ComfortNormalMaxX"), Prev, Next));
+				WarningUI.Show("ComfortNormalMaxX", Prev, Next);
 				return;
 			}
 		}
 #endif
 
-		Main.MenuUI.SetState(new OptionsSelector());
+		Main.MenuUI.SetState(BigWorldMod.Instance.UIChanger.UIWorldCreation);
 	}
 }

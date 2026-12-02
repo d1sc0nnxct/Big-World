@@ -7,7 +7,7 @@
             "Description": "Spawns the group on the beach"
         },
         "Conflicts": {},
-        "Description": "The tenth anniversary secret seed.",
+        "Description": "Tenth anniversary seed: a party starts with the world, the Princess and Steampunker move in, mushroom biomes and cabins are painted in rainbow colors, pyramids get better loot and Golden Slimes can spawn.",
         "Painted": {
             "$parentVal": "Painted",
             "Conflicts": {},
@@ -27,11 +27,16 @@
             "Conflicts": {},
             "Description": "Both Crimson and Corruption are in this world"
         },
-        "Description": "The ninth anniversary secret seed.",
+        "Description": "Drunk world seed: both evils on opposite sides, both ores of each tier, the Dungeon hidden under a dead Living Tree with no surface entrance, the Party Girl as first NPC, more Living Trees and a mirrored Underworld.",
         "MiddleLavaOcean": {
             "$parentVal": "Spread Underworld",
             "Conflicts": {},
             "Description": "Makes so the Underworld has a lava ocean in the middle of the world."
+        },
+        "UndergroundDungeon": {
+            "$parentVal": "Underground Dungeon",
+            "Conflicts": {},
+            "Description": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
         }
     },
     "Entropy": {
@@ -56,17 +61,22 @@
     "ForTheWorthy": {
         "$parentVal": "For The Worthy",
         "Conflicts": {},
-        "Description": "The \"for the worthy\" secret seed."
+        "Description": "For the Worthy seed: difficulty one tier higher (Master becomes Legendary), bosses get new attacks, more lava and ores, a bigger Jungle Temple, and pots and trees can drop lit bombs. Very hard."
     },
     "NoTraps": {
         "$parentVal": "No Traps",
         "Conflicts": {},
-        "Description": "The no traps secret seed."
+        "Description": "No Traps seed, which despite its name adds traps: many more traps and statues, Dead Man's Chests, TNT barrels and boulder variants, with wires hidden until Skeletron is defeated.",
+        "ExtraStatues": {
+            "$parentVal": "Extra Statues",
+            "Conflicts": {},
+            "Description": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps."
+        }
     },
     "NotTheBees": {
         "$parentVal": "Not The Bees",
         "Conflicts": {},
-        "Description": "The Not The Bees secret seed.",
+        "Description": "Not the Bees seed: the underground turns into hive and honey blocks, water becomes honey, the surface becomes jungle mud and grass, and larvae spawn everywhere.",
         "JungleWorld": {
             "$parentVal": "Jungle World",
             "Conflicts": {
@@ -82,6 +92,11 @@
             },
             "Description": "Makes the entire world a jungle."
         }
+    },
+    "Opposite": {
+        "$parentVal": "Opposite",
+        "Conflicts": {},
+        "Description": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
     },
     "Random": {
         "$parentVal": "Random",
@@ -108,7 +123,7 @@
     "Remix": {
         "$parentVal": "Remix",
         "Conflicts": {},
-        "Description": "The remix secret seed."
+        "Description": "Don't Dig Up seed: the world is turned upside down. You start in the Underworld and dig up toward a low gravity surface, NPC happiness is off and night bosses can come at any time."
     },
     "Santa": {
         "$parentVal": "Santa",
@@ -137,12 +152,12 @@
     "TheConstant": {
         "$parentVal": "The Constant",
         "Conflicts": {},
-        "Description": "The Don't Starve secret seed."
+        "Description": "The Constant seed (Don't Starve): hunger, darkness that hurts, harmful cacti, and Don't Starve themed caves and items."
     },
     "Zenith": {
         "$parentVal": "Zenith",
         "Conflicts": {},
-        "Description": "The zenith secret seed.",
+        "Description": "Get Fixed Boi seed: all the other special seeds at once (Drunk, For the Worthy, Not the Bees, Don't Dig Up, The Constant, No Traps, Celebration), with Mechdusa replacing the mechanical bosses. Meant for players who already beat the game.",
         "StarGame": {
             "$parentVal": "Star Game",
             "Conflicts": {},

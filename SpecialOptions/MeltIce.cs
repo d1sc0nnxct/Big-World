@@ -1,6 +1,6 @@
 using static Terraria.ID.TileID;
 
-namespace AdvancedWorldGen.SpecialOptions;
+namespace BigWorld.SpecialOptions;
 
 public class MeltIce : GlobalTile
 {

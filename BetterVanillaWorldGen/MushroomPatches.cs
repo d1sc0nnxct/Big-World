@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public class MushroomPatches : ControlledWorldGenPass
 {
@@ -16,7 +16,7 @@ public class MushroomPatches : ControlledWorldGenPass
 				if (Main.tile[num927, num928].TileType == 0)
 					Main.tile[num927, num928].TileType = 59;
 
-		int mushroomBiomes = (int)Math.Max(1, Math.Sqrt(Main.maxTilesX * Main.maxTilesY) / 374);
+		int mushroomBiomes = (int)Math.Max(1, Math.Sqrt((double)Main.maxTilesX * Main.maxTilesY) / 374);
 
 		RTree mushroomBiomesRectangles = RTree.Root();
 
@@ -40,7 +40,8 @@ public class MushroomPatches : ControlledWorldGenPass
 				if (!Main.tile[x, y].HasTile)
 					continue;
 				WorldGen.grassSpread = 0;
-				WorldGen.SpreadGrass(x, y, TileID.Mud, TileID.MushroomGrass, false);
+				if (Main.tile[x, y].TileType == TileID.Mud) // It returns right away on anything else
+					WorldGen.SpreadGrass(x, y, TileID.Mud, TileID.MushroomGrass, false);
 				if (Main.tile[x, y].TileType == TileID.MushroomGrass)
 				{
 					const int type = TileID.Mud;
@@ -101,9 +102,9 @@ public class MushroomPatches : ControlledWorldGenPass
 			if (x >= jungleMinX)
 				x += jungleSpread;
 
-			int y = Main.rockLayer + 200 < Main.UnderworldLayer
-				? WorldGen.genRand.Next((int)Main.rockLayer + 50, Main.UnderworldLayer - 100)
-				: WorldGen.genRand.Next((int)Main.rockLayer, Main.UnderworldLayer);
+			int y = Main.rockLayer + 200 < Underworld.Layer
+				? WorldGen.genRand.Next((int)Main.rockLayer + 50, Underworld.Layer - 100)
+				: WorldGen.genRand.Next((int)Main.rockLayer, Underworld.Layer);
 
 			bool isValid = !mushroomBiomesRectangles.Contains(x, y);
 			if (!isValid)
@@ -138,7 +139,7 @@ public class MushroomPatches : ControlledWorldGenPass
 	{
 		int num = WorldGen.genRand.Next(80, 100);
 		float num2 = WorldGen.genRand.Next(20, 26);
-		float multiplier = (float)Math.Sqrt(Main.maxTilesX * Main.maxTilesY / (4200f * 1200f));
+		float multiplier = (float)Math.Sqrt((double)Main.maxTilesX * Main.maxTilesY / (4200f * 1200f));
 		if (WorldGen.getGoodWorldGen)
 			multiplier *= 2f;
 

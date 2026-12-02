@@ -1,36 +1,19 @@
 using System.Runtime;
-using AdvancedWorldGen.SpecialOptions._100kSpecial;
+using BigWorld.SpecialOptions._100kSpecial;
 
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public static partial class Replacer
 {
 	private static List<GenPass>? GenPasses;
 	public static List<Hook>? TimerHooks;
 
-	// When another mod hooked one of these vanilla methods, the overhauled replacement would silently skip their hook
-	// (ours is added last, so it runs first and never called orig). In that case we call orig instead.
 	private static bool OverhaulHooksApplied;
 	private static bool TimingApplied;
 	private static bool GcModeChanged;
 	private static GCLatencyMode PreviousGcMode;
-	private static bool YieldDesertHive;
-	private static bool YieldBuriedChest;
 	private static bool YieldTraps;
 	public static bool YieldTrapsToOtherMods => YieldTraps;
-	private static bool YieldDesertDescription;
-
-	private static bool ShouldYield(MethodBase? method, string description)
-	{
-		if (method == null || !WorldgenSettings.Instance.YieldToOtherMods)
-			return false;
-		HashSet<string> owners = ModCompatibility.ForeignHookOwners(method);
-		if (owners.Count == 0)
-			return false;
-		AdvancedWorldGenMod.Instance.Logger.Info(
-			$"{description} is modified by {string.Join(", ", owners)}, using the vanilla version so their changes apply");
-		return true;
-	}
 
 	private static MethodInfo? FindStatic(Type type, string name)
 	{
@@ -40,22 +23,20 @@ public static partial class Replacer
 
 	public static void WorldgenReplace()
 	{
+		MapRelated.CheckBounds(false);
 		if (GameVersion.OverhaulActive)
 		{
 			OverhaulHooksApplied = true;
-			YieldDesertHive = ShouldYield(FindStatic(typeof(DesertHive), "Place"), "DesertHive.Place");
-			YieldBuriedChest = ShouldYield(typeof(WorldGen).GetMethod(nameof(WorldGen.AddBuriedChest),
+			// Our versions become the body of the vanilla methods: other mods' detours on them still run around ours.
+			// A method another mod IL-edited stays vanilla (null hook).
+			MergeHelper(FindStatic(typeof(DesertHive), "Place"), nameof(ModifiedDesertHive.Place), typeof(ModifiedDesertHive), "DesertHive.Place");
+			MergeHelper(typeof(WorldGen).GetMethod(nameof(WorldGen.AddBuriedChest),
 					new[] { typeof(int), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(bool), typeof(ushort) }),
-				"WorldGen.AddBuriedChest");
-			YieldTraps = ShouldYield(FindStatic(typeof(WorldGen), "placeTrap"), "WorldGen.placeTrap");
-			YieldDesertDescription = ShouldYield(
-				FindStatic(typeof(DesertDescription), "CreateFromPlacement"),
+				nameof(BuriedChest), typeof(Replacer), "WorldGen.AddBuriedChest");
+			YieldTraps = !MergeHelper(FindStatic(typeof(WorldGen), "placeTrap"), nameof(PlaceTraps.ReplaceTraps), typeof(PlaceTraps), "WorldGen.placeTrap");
+			MergeHelper(FindStatic(typeof(DesertDescription), "CreateFromPlacement"), nameof(Desert.CreateFromPlacement), typeof(Desert),
 				"DesertDescription.CreateFromPlacement");
-
-			On_DesertHive.Place += ReplaceDesertHive;
-			On_WorldGen.AddBuriedChest_int_int_int_bool_int_bool_ushort += ReplaceChest;
-			On_WorldGen.placeTrap += PlaceTraps.ReplaceTraps;
-			On_DesertDescription.CreateFromPlacement += ReplaceDesertDescriptionCreation;
+			On_WorldGen.TuneOceanDepth += StretchOceanDepth;
 		}
 
 		// Timing every pass means hooking every mod's ApplyPass, which puts this mod in every world generation stack
@@ -65,6 +46,9 @@ public static partial class Replacer
 			On_WorldGenerator.GenerateWorld += ChangeWeights;
 
 		SafeRandom.Enable();
+		FastTileRunner.Enable();
+		FastFraming.Enable();
+		FastScans.Enable();
 
 		// World generation allocates a lot and nobody is playing yet: favour throughput over short GC pauses
 		if (!GcModeChanged)
@@ -81,13 +65,14 @@ public static partial class Replacer
 
 	public static void WorldgenUnreplace()
 	{
+		MapRelated.CheckBounds(true);
 		if (OverhaulHooksApplied)
 		{
 			OverhaulHooksApplied = false;
-			On_DesertHive.Place -= ReplaceDesertHive;
-			On_WorldGen.AddBuriedChest_int_int_int_bool_int_bool_ushort -= ReplaceChest;
-			On_WorldGen.placeTrap -= PlaceTraps.ReplaceTraps;
-			On_DesertDescription.CreateFromPlacement -= ReplaceDesertDescriptionCreation;
+			foreach (ILHook hook in HelperHooks)
+				hook.Dispose();
+			HelperHooks.Clear();
+			On_WorldGen.TuneOceanDepth -= StretchOceanDepth;
 		}
 
 		if (TimingApplied)
@@ -104,6 +89,9 @@ public static partial class Replacer
 		}
 
 		SafeRandom.Disable();
+		FastTileRunner.Disable();
+		FastFraming.Disable();
+		FastScans.Disable();
 
 		if (GcModeChanged)
 		{
@@ -114,6 +102,19 @@ public static partial class Replacer
 		_100kWorld.WorldgenUnreplace();
 
 		ILUnreplace();
+		UnmergePasses();
+	}
+
+	/// <summary>
+	/// Vanilla deepens the ocean column by column with a curve made for its ~250 tiles wide oceans: past ~175 columns it
+	/// stops getting deeper. With a bigger beach multiplier (or "Scale Beaches") oceans came out long, flat and shallow,
+	/// even shallower than vanilla at 3x. The curve is stretched over the wider ocean instead, so it keeps the vanilla
+	/// shape at a bigger size. Same single random draw per column; vanilla-sized oceans are unchanged.
+	/// </summary>
+	private static double StretchOceanDepth(On_WorldGen.orig_TuneOceanDepth orig, int count, double depth, bool floridaStyle)
+	{
+		float scale = ResetPass.OceanScale;
+		return scale > 1f ? orig(Math.Max(1, (int)(count / scale)), depth, floridaStyle) : orig(count, depth, floridaStyle);
 	}
 
 	public static void IngameReplace()
@@ -126,32 +127,30 @@ public static partial class Replacer
 		_100kWorld.IngameUnreplace();
 	}
 
-	private static void ReplaceDesertHive(On_DesertHive.orig_Place orig,
-		DesertDescription description)
-	{
-		if (YieldDesertHive)
-		{
-			orig(description);
-			return;
-		}
+	private static readonly List<ILHook> HelperHooks = new();
 
-		ModifiedDesertHive.Place(description);
+	/// <summary>Our static <paramref name="name" /> in <paramref name="type" /> becomes the body of the vanilla method</summary>
+	private static bool MergeHelper(MethodBase? vanilla, string name, Type type, string description)
+	{
+		MethodInfo? replacement = type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+			.FirstOrDefault(method => method.Name == name && vanilla != null &&
+			                          method.GetParameters().Select(p => p.ParameterType)
+				                          .SequenceEqual(vanilla.GetParameters().Select(p => p.ParameterType)));
+		if (vanilla == null || replacement == null)
+			return false;
+		// "Let other world generation mods win" off: ours is used even over their IL edits, like older versions
+		ILHook? hook = HookMerge.ReplaceBody(vanilla, replacement, description,
+			force: !WorldgenSettings.Instance.YieldToOtherMods);
+		if (hook == null)
+			return false;
+		HelperHooks.Add(hook);
+		return true;
 	}
 
-	private static bool ReplaceChest(On_WorldGen.orig_AddBuriedChest_int_int_int_bool_int_bool_ushort orig, int i,
-		int j, int contain, bool notNearOtherChests, int style, bool trySlope, ushort chestTileType)
+	private static bool BuriedChest(int i, int j, int contain, bool notNearOtherChests, int style, bool trySlope,
+		ushort chestTileType)
 	{
-		if (YieldBuriedChest)
-			return orig(i, j, contain, notNearOtherChests, style, trySlope, chestTileType);
 		return GenerationChests.AddBuriedChest(i, j, contain, notNearOtherChests, style, chestTileType);
-	}
-
-	private static DesertDescription ReplaceDesertDescriptionCreation(
-		On_DesertDescription.orig_CreateFromPlacement orig, Point origin)
-	{
-		if (YieldDesertDescription)
-			return orig(origin);
-		return Desert.CreateFromPlacement(origin);
 	}
 
 	private static void ChangeWeights(On_WorldGenerator.orig_GenerateWorld orig, WorldGenerator self,
@@ -208,7 +207,7 @@ public static partial class Replacer
 				}
 				else
 				{
-					AdvancedWorldGenMod.Instance.Logger.Debug("Methodinfo not found for genpass " + genPass.Name +
+					BigWorldMod.Instance.Logger.Debug("Methodinfo not found for genpass " + genPass.Name +
 					                                          "(Mod : " + type.Assembly.FullName + ")");
 				}
 			}

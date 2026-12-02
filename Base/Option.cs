@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.Base;
+namespace BigWorld.Base;
 
 public class Option
 {
@@ -7,7 +7,7 @@ public class Option
 	public bool? Enabled = false;
 	public bool Hidden;
 
-	public string ModName = nameof(AdvancedWorldGen);
+	public string ModName = nameof(BigWorld);
 	public string Name = null!;
 	public Option? Parent;
 

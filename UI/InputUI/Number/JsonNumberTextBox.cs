@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI.InputUI.Number;
+namespace BigWorld.UI.InputUI.Number;
 
 public class JsonNumberTextBox<T> : NumberTextBox<T> where T : IConvertible, IComparable
 {

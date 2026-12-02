@@ -1,6 +1,6 @@
 using static Terraria.ID.NPCID;
 
-namespace AdvancedWorldGen.SpecialOptions.Halloween;
+namespace BigWorld.SpecialOptions.Halloween;
 
 public static class HalloweenCommon
 {
@@ -73,7 +73,7 @@ public static class HalloweenCommon
 		ILCursor cursor = new(il);
 		if (!cursor.TryGotoNext(MoveType.After, instruction => instruction.MatchStloc(0)))
 		{
-			AdvancedWorldGenMod.Instance.Logger.Warn("Player.UpdateGraveyard was changed by another mod, the permanent Spooky graveyard edit is skipped");
+			BigWorldMod.Instance.Logger.Warn("Player.UpdateGraveyard was changed by another mod, the permanent Spooky graveyard edit is skipped");
 			return;
 		}
 

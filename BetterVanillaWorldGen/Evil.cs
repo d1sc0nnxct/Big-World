@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.BetterVanillaWorldGen;
+namespace BigWorld.BetterVanillaWorldGen;
 
 public class Corruption : ControlledWorldGenPass
 {
@@ -73,7 +73,7 @@ public class Corruption : ControlledWorldGenPass
 
 		if (left == null)
 		{
-			OtherBiomes = new RandomPointInLine((int)jsonRange.ScaledMaximum, beachAvoidance,
+			OtherBiomes = new RandomPointInLine(MaxBiomeWidth(jsonRange), beachAvoidance,
 				Main.maxTilesX - beachAvoidance - 1);
 			OtherBiomes.AddBlock(true, Main.maxTilesX / 2 - middlePadding, Main.maxTilesX / 2 + middlePadding); //Center
 		}
@@ -83,7 +83,7 @@ public class Corruption : ControlledWorldGenPass
 			int min = left == true ? beachAvoidance : half + middlePadding;
 			int max = left == true ? half - middlePadding : Main.maxTilesX - beachAvoidance - 1;
 
-			OtherBiomes = new RandomPointInLine((int)jsonRange.ScaledMaximum, min, max);
+			OtherBiomes = new RandomPointInLine(MaxBiomeWidth(jsonRange), min, max);
 		}
 
 		if (!WorldGen.remixWorldGen)
@@ -249,6 +249,15 @@ public class Corruption : ControlledWorldGenPass
 			}
 	}
 
+	/// <summary>
+	/// A biome is up to twice the "size around center" wide (both sides). Reserving only one side let biomes spill out
+	/// of their slot by up to half their width, into the spawn area or other biomes.
+	/// </summary>
+	private static int MaxBiomeWidth(JsonRange sideSize)
+	{
+		return 2 * (int)sideSize.ScaledMaximum;
+	}
+
 	private (int left, int center, int right) FindSuitableCenter()
 	{
 		JsonRange biomeSideSize = OverhauledWorldGenConfigurator.Configuration.Next("Evil")
@@ -262,11 +271,20 @@ public class Corruption : ControlledWorldGenPass
 			int x = OtherBiomes.GetRandomPoint();
 			if (x == -1)
 			{
-				OtherBiomes.WeakMalus += 10;
-				continue;
+				// Only weak blocks get relaxed: when strong ones (spawn, other biomes) fill a small world, this looped
+				// forever. Past the world width nothing more can open up, so the biome goes anywhere
+				if (OtherBiomes.WeakMalus < Main.maxTilesX)
+				{
+					OtherBiomes.WeakMalus += 10;
+					continue;
+				}
+
+				x = OtherBiomes.GetAnyPoint();
 			}
 
-			x += ((int) biomeSideSize.ScaledMaximum - biomeSize) / 2;
+			x += (MaxBiomeWidth(biomeSideSize) - biomeSize) / 2;
+			// Later biomes avoid this one, unless there is no room left (weak block)
+			OtherBiomes.AddBlock(true, x, x + biomeSize);
 			return (x, x + center, x + biomeSize);
 		}
 	}
@@ -696,6 +714,9 @@ public class Corruption : ControlledWorldGenPass
 
 			for (int i = (int)(position.X - num / 2.0); i < position.X + num / 2.0; i++) {
 				for (int j = (int)(position.Y - num / 2.0); j < position.Y + num / 2.0; j++) {
+					// Veins wander up to 150 tiles: near a world edge they left the tile map (IndexOutOfRangeException)
+					if (!WorldGen.InWorld(i, j))
+						continue;
 					double num3 = Math.Abs(i - position.X);
 					double num4 = Math.Abs(j - position.Y);
 					double num5 = Math.Sqrt(num3 * num3 + num4 * num4);

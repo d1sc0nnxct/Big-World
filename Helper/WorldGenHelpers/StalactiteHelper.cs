@@ -1,6 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 
-namespace AdvancedWorldGen.Helper.WorldGenHelpers;
+namespace BigWorld.Helper.WorldGenHelpers;
 
 public static class StalactiteHelper
 {

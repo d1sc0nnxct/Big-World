@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions;
+namespace BigWorld.SpecialOptions;
 
 public class SpawnPass : ControlledWorldGenPass
 {

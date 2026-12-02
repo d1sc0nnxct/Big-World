@@ -1,15 +1,10 @@
-﻿namespace AdvancedWorldGen.UI.Preset;
+﻿using Terraria.UI.Gamepad;
 
-public class PresetUI : UIState
+namespace BigWorld.UI.Preset;
+
+public class PresetUI : UIState, IHaveBackButtonCommand
 {
-	private readonly OptionsSelector PreviousState;
-
-	public PresetUI(OptionsSelector previousState)
-	{
-		PreviousState = previousState;
-	}
-
-	public static string DataPath => Path.Combine(AdvancedWorldGenMod.FolderPath, "Presets.nbt");
+	public static string DataPath => Path.Combine(BigWorldMod.FolderPath, "Presets.nbt");
 
 	public override void OnInitialize()
 	{
@@ -85,11 +80,23 @@ public class PresetUI : UIState
 		uiList.Add(newPresetButton);
 	}
 
+	public UIState PreviousUIState { get; set; } = null!;
+
+	public void HandleBackButtonUsage()
+	{
+		GoBack(null!, this);
+	}
+
+	public override void Draw(SpriteBatch spriteBatch)
+	{
+		base.Draw(spriteBatch);
+		UILinkPointNavigator.Shortcuts.BackButtonCommand = 7; // Escape calls HandleBackButtonUsage
+	}
+
 	private void GoBack(UIMouseEvent evt, UIElement listeningElement)
 	{
-		PreviousState.CreateOptionList();
 		SoundEngine.PlaySound(SoundID.MenuClose);
-		Main.MenuUI.SetState(PreviousState);
+		Main.MenuUI.SetState(new CustomSizeUI());
 	}
 
 	private void SaveNewPreset(UIMouseEvent evt, UIElement listeningElement)
@@ -104,8 +111,8 @@ public class PresetUI : UIState
 				tagCompound = new TagCompound();
 			tagCompound.Set(text, OptionsParser.GetJsonText(false), true);
 			TagIO.ToFile(tagCompound, DataPath);
-			Main.MenuUI.SetState(new PresetUI(PreviousState));
-		}, () => { Main.MenuUI.SetState(new PresetUI(PreviousState)); });
+			Main.MenuUI.SetState(new PresetUI());
+		}, () => { Main.MenuUI.SetState(new PresetUI()); });
 		Main.MenuUI.SetState(uIVirtualKeyboard);
 	}
 
@@ -114,6 +121,6 @@ public class PresetUI : UIState
 		TagCompound tagCompound = TagIO.FromFile(DataPath);
 		tagCompound.Remove(name);
 		TagIO.ToFile(tagCompound, DataPath);
-		Main.MenuUI.SetState(new PresetUI(PreviousState));
+		Main.MenuUI.SetState(new PresetUI());
 	}
 }

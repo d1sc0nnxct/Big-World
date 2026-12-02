@@ -1,0 +1,69 @@
+{
+  "Abort": "Abort",
+  "CopySettings": "Copy settings",
+  "CopiedSettings": "Settings copied",
+  "CustomSize": "Custom Size",
+  "CustomSizedWorld": "{0}x{1}",
+  "DedServ": {
+    "Import": "i <options> : Import options",
+    "InvalidId": "Not a valid number",
+    "InvalidImport": "Not a valid import",
+    "InvalidInput": "Input not recognized",
+    "Selected": "(selected)",
+    "ShowHidden": "h : Show hidden options",
+    "Validate": "y : Validate"
+  },
+  "DeleteWorlds": "Delete all but last worlds",
+  "DownLevel": "Edit what will be used from this seed",
+  "Export": "Export to clipboard",
+  "HideHidden": {
+    "Description": "Hide the minor and/or unstable features."
+  },
+  "Import": "Import from clipboard",
+  "NoOptions": "World without options",
+  "NoneSelected": {
+    "Description": "Please choose the options you want."
+  },
+  "OptionButton": "Big World Settings: world size, structures, seeds...",
+  "Randomize": "Randomize the options",
+  "Presets": "Presets",
+  "ShowHidden": {
+    "Description": "Show the minor and/or unstable features."
+  },
+  "Timer": "Time remaining : {0}",
+  "VanillaConfig": "Vanilla structures and biomes...",
+  "OverhauledConfig": "Biomes, sky islands and amounts...",
+  "OverhauledDisabled": "Enable overhauled worldgen to have more options",
+  "Warning": "Warning",
+  "Settings": {
+    "Open": "Big World Settings",
+    "SeedsTitle": "Seeds",
+    "SizeTitle": "World Settings",
+    "OverhauledTitle": "Biomes and amounts",
+    "VanillaTitle": "Vanilla structures",
+    "Reset": "Reset to defaults",
+    "Memory": "Needs about {0} GB of memory, about {1} GB is free",
+    "Sections": {
+      "Size": "World size",
+      "Structures": "Structures",
+      "Terrain": "Terrain",
+      "Ores": "Ores",
+      "More": "More settings"
+    }
+  },
+  "Viewer": {
+    "Eye": "Shows the world, its generation steps and controls while it generates",
+    "Pause": "Pause",
+    "Pausing": "Pausing...",
+    "Resume": "Resume",
+    "Skip": "Skip step",
+    "Repeat": "Repeat last step",
+    "PauseEachOn": "Pause after each: on",
+    "PauseEachOff": "Pause after each: off",
+    "PauseLastOn": "Pause after last: on",
+    "PauseLastOff": "Pause after last: off",
+    "Speed": "Update speed: {0}/4",
+    "Skipped": "skipped"
+  },
+  "HideWarning": "Don't show again"
+}

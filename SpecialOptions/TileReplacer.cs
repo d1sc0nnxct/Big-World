@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.SpecialOptions;
+namespace BigWorld.SpecialOptions;
 
 public class TileReplacer : GenPass
 {
@@ -52,7 +52,7 @@ public class TileReplacer : GenPass
 
 	protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
 	{
-		progress.Message = Language.GetTextValue("Mods.AdvancedWorldGen.WorldGenMessage." + Name);
+		progress.Message = Language.GetTextValue("Mods.BigWorld.WorldGenMessage." + Name);
 		for (int x = 0; x < Main.maxTilesX; x++)
 		{
 			progress.Set(x, Main.maxTilesX);

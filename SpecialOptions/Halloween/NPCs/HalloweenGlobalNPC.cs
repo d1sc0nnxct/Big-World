@@ -1,6 +1,6 @@
 using static Terraria.ID.NPCID;
 
-namespace AdvancedWorldGen.SpecialOptions.Halloween.NPCs;
+namespace BigWorld.SpecialOptions.Halloween.NPCs;
 
 public class HalloweenGlobalNPC : GlobalNPC
 {

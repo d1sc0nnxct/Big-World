@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.UI.InputUI;
+namespace BigWorld.UI.InputUI;
 
 public abstract class InputBox<T> : OrderedUIItem
 {
@@ -38,18 +38,25 @@ public abstract class InputBox<T> : OrderedUIItem
 		};
 		Append(Background);
 
-		string localization = Name;
-		if (LocalizationPath is not null)
-		{
-			localization = $"{LocalizationPath}.{Name}";
-			localization = localization.Replace(' ', '_');
-			if (!Language.Exists(localization)) localization = Name;
-		}
+		string localization = $"{LocalizationPath}.{Name}".Replace(' ', '_');
+		if (Language.Exists(localization + "Tooltip"))
+			Tooltip = Language.GetTextValue(localization + "Tooltip");
 
-		UIText title = new(Language.GetText(localization))
+		UIText title = new(Language.Exists(localization)
+			? Language.GetTextValue(localization)
+			: InputLabels.Humanize(Name))
 		{
 			VAlign = 0.5f
 		};
 		Background.Append(title);
+	}
+
+	private string? Tooltip;
+
+	protected override void DrawSelf(SpriteBatch spriteBatch)
+	{
+		base.DrawSelf(spriteBatch);
+		if (Tooltip != null && IsMouseHovering)
+			UICommon.TooltipMouseText(Tooltip);
 	}
 }

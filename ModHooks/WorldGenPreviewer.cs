@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.ModHooks;
+namespace BigWorld.ModHooks;
 
 public class WorldGenPreviewer : ModSystem
 {
@@ -31,6 +31,6 @@ public class WorldGenPreviewer : ModSystem
 		UIElement listeningElement)
 	{
 		Unpause();
-		AdvancedWorldGenMod.Instance.UIChanger.Abort(evt, listeningElement);
+		BigWorldMod.Instance.UIChanger.Abort(evt, listeningElement);
 	}
 }

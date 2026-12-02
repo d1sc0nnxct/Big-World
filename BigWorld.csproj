@@ -2,7 +2,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Project="..\tModLoader.targets" />
     <PropertyGroup>
-        <AssemblyName>AdvancedWorldGen</AssemblyName>
+        <AssemblyName>BigWorld</AssemblyName>
         <LangVersion>latest</LangVersion>
         <Nullable>enable</Nullable>
         <Configurations>Debug;Release;Debug release</Configurations>

@@ -1,4 +1,4 @@
-namespace AdvancedWorldGen.Base;
+namespace BigWorld.Base;
 
 public class ModifiedWorld : ModSystem
 {
@@ -9,7 +9,7 @@ public class ModifiedWorld : ModSystem
 	public List<Dictionary<string, double>> Weights = null!;
 	public static ModifiedWorld Instance => ModContent.GetInstance<ModifiedWorld>();
 
-	public static string DataPath => Path.Combine(AdvancedWorldGenMod.FolderPath, "PassesData.json");
+	public static string DataPath => Path.Combine(BigWorldMod.FolderPath, "PassesData.json");
 
 	public override void OnModLoad()
 	{
@@ -19,22 +19,30 @@ public class ModifiedWorld : ModSystem
 
 	private void LoadWeights()
 	{
-		if (File.Exists(DataPath))
+		Weights = new List<Dictionary<string, double>>();
+		if (!File.Exists(DataPath))
+			return;
+		try
 		{
-			using StreamReader r = new(DataPath);
-			string json = r.ReadToEnd();
-			Weights = JsonConvert.DeserializeObject<List<Dictionary<string, double>>>(json);
+			Weights = JsonConvert.DeserializeObject<List<Dictionary<string, double>>>(File.ReadAllText(DataPath)) ?? Weights;
+			Weights.RemoveAll(weights => weights == null);
 		}
-		else
+		catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
 		{
-			Weights = new List<Dictionary<string, double>>();
+			Mod.Logger.Warn("The pass timings could not be read, they are measured again", exception);
 		}
 	}
 
 	private void SaveWeights()
 	{
-		using StreamWriter writer = new(DataPath);
-		writer.Write(JsonConvert.SerializeObject(Weights));
+		try
+		{
+			File.WriteAllText(DataPath, JsonConvert.SerializeObject(Weights));
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			Mod.Logger.Warn("The pass timings could not be saved", exception);
+		}
 	}
 
 	public override void OnWorldLoad()
@@ -97,6 +105,33 @@ public class ModifiedWorld : ModSystem
 	{
 		Replacer.WorldgenReplace();
 		Replacer.IngameReplace();
+
+		// OverrideWorldOptions removes the start of vanilla GenerateWorld, which also turned a typed secret seed into
+		// world flags. Without it a typed "for the worthy" / "no traps" changed the generation but the world was not
+		// marked as that seed, "5162020" was not drunk and "don't dig up" not remix. Same flags as vanilla, without
+		// vanilla's re-randomized seed.
+		WorldGen.remixWorldGen |= WorldGen.tempRemixWorldGen;
+		WorldGen.tenthAnniversaryWorldGen |= WorldGen.tempTenthAnniversaryWorldGen;
+		int seed = Main.ActiveWorldFileData.Seed;
+		if (seed == 5162020 || WorldGen.everythingWorldGen)
+		{
+			WorldGen.drunkWorldGen = true;
+			WorldGen.drunkWorldGenText = true;
+		}
+		else if (seed is 5162021 or 5162011)
+		{
+			WorldGen.tenthAnniversaryWorldGen = true;
+		}
+
+		Main.drunkWorld |= WorldGen.drunkWorldGen;
+		Main.notTheBeesWorld |= WorldGen.notTheBees;
+		Main.noTrapsWorld |= WorldGen.noTrapsWorldGen;
+		Main.getGoodWorld |= WorldGen.getGoodWorldGen;
+		Main.tenthAnniversaryWorld |= WorldGen.tenthAnniversaryWorldGen;
+		Main.dontStarveWorld |= WorldGen.dontStarveWorldGen;
+		Main.remixWorld |= WorldGen.remixWorldGen;
+		Main.zenithWorld |= WorldGen.everythingWorldGen;
+
 		bool notTheBees = OptionHelper.OptionsContains("NotTheBees");
 		Main.notTheBeesWorld |= notTheBees;
 		WorldGen.notTheBees |= notTheBees;
@@ -254,10 +289,14 @@ public class ModifiedWorld : ModSystem
 		if (OptionHelper.OptionsContains("Random") || OptionHelper.OptionsContains("Random.Painted"))
 			tasks.Add(new RandomReplacer());
 
+		if (OptionHelper.OptionsContains("Opposite"))
+			tasks.Add(new OppositeReplacer());
+
 		if (OptionHelper.OptionsContains("Santa") ||
 		    OptionHelper.OptionsContains("Evil") ||
 		    OptionHelper.OptionsContains("Random") ||
-		    OptionHelper.OptionsContains("Random.Painted"))
+		    OptionHelper.OptionsContains("Random.Painted") ||
+		    OptionHelper.OptionsContains("Opposite"))
 		{
 			int passIndex = tasks.FindIndex(pass => pass.Name == "Settle Liquids Again");
 			if (passIndex != -1)
@@ -313,6 +352,28 @@ public class ModifiedWorld : ModSystem
 			orig(self);
 		}
 
-		OrigWithLog();
+		// The width warnings were only shown when leaving the custom size menu: a size from a preset or an import, or
+		// turning the overhaul off afterwards, went straight to vanilla passes that crash that wide (dungeon, desert,
+		// temple). Checked again here, right before generating.
+		List<string> warnings = new();
+		if (!GameVersion.OverhaulActive && Params.SizeX > KnownLimits.NormalMaxX)
+			warnings.Add("NormalMaxX");
+
+		// Not enough memory: generation would crash (out of memory) or crawl while the system swaps
+		int sizeX = Params.SizeX > 0 ? Params.SizeX : Main.maxTilesX;
+		int sizeY = Params.SizeY > 0 ? Params.SizeY : Main.maxTilesY;
+		GC.Collect();
+		long needed = KnownLimits.EstimatedBytes(sizeX, sizeY);
+		long free = KnownLimits.FreeBytes();
+		Mod.Logger.Info($"Estimated memory for a {sizeX} x {sizeY} world: {needed / 1048576} MB, about {free / 1048576} MB free");
+		if (needed > free && !KnownLimits.IsVanillaSize(sizeX, sizeY))
+			warnings.Add("LowMemory");
+
+		WarningUI.Show(warnings.ToArray(), key => Language.GetTextValue("Mods.BigWorld.InvalidSizes." + key,
+			$"{needed / 1073741824.0:0.0}", $"{free / 1073741824.0:0.0}"), () => self, () =>
+		{
+			OrigWithLog();
+			return null;
+		});
 	}
 }
