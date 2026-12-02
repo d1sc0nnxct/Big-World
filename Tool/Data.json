@@ -7,11 +7,13 @@
                 "description": {
                     "en-US": "Spawns the group on the beach",
                     "fr-FR": "Faît apparaître le joueur et les PNJ à la plage",
+                    "ru-RU": "Игрок и NPC появляются на пляже",
                     "zh-Hans": "在海滩滩上出生"
                 },
                 "displayed_name": {
                     "en-US": "Beach Spawn",
                     "fr-FR": "Apparition à la plage",
+                    "ru-RU": "Появление на пляже",
                     "zh-Hans": "海滩出生"
                 },
                 "hidden": false
@@ -22,11 +24,13 @@
                 "description": {
                     "en-US": "Paints the world with the Celebration colors",
                     "fr-FR": "Peint le monde entier avec les couleurs de Celebrationmk10",
+                    "ru-RU": "Раскрашивает мир в цвета Celebration",
                     "zh-Hans": "用庆祝的颜色描绘世界"
                 },
                 "displayed_name": {
                     "en-US": "Painted",
                     "fr-FR": "Peint",
+                    "ru-RU": "Покрашенный",
                     "zh-Hans": "彩漆着色"
                 },
                 "hidden": false
@@ -105,15 +109,15 @@
                 "conflicts": {},
                 "description": {
                     "en-US": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world.",
-                    "fr-FR": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world.",
-                    "ru-RU": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world.",
-                    "zh-Hans": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
+                    "fr-FR": "Le donjon est enfoui sous un arbre vivant mort, sans entrée en surface. Désactivez pour garder le donjon de surface normal dans un monde ivre.",
+                    "ru-RU": "Данж спрятан под мёртвым живым деревом и не имеет входа с поверхности. Выключите, чтобы в пьяном мире остался обычный данж на поверхности.",
+                    "zh-Hans": "地牢埋在枯死的生命树下，没有地表入口。关闭后，醉酒世界将保留普通的地表地牢。"
                 },
                 "displayed_name": {
                     "en-US": "Underground Dungeon",
-                    "fr-FR": "Underground Dungeon",
-                    "ru-RU": "Underground Dungeon",
-                    "zh-Hans": "Underground Dungeon"
+                    "fr-FR": "Donjon souterrain",
+                    "ru-RU": "Подземный данж",
+                    "zh-Hans": "地下地牢"
                 },
                 "hidden": false
             }
@@ -128,7 +132,7 @@
         "displayed_name": {
             "en-US": "Drunk",
             "fr-FR": "Ivre",
-            "ru-RU": "Drunk",
+            "ru-RU": "Пьяный мир",
             "zh-Hans": "醉酒世界"
         },
         "hidden": false
@@ -204,15 +208,15 @@
                 "conflicts": {},
                 "description": {
                     "en-US": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps.",
-                    "fr-FR": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps.",
-                    "ru-RU": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps.",
-                    "zh-Hans": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps."
+                    "fr-FR": "15 fois plus de statues (3 fois avec Celebration ou Not the Bees), comme dans un monde No Traps. Fonctionne aussi sans No Traps, pour avoir les statues sans les pièges.",
+                    "ru-RU": "В 15 раз больше статуй (в 3 раза с Celebration или Not the Bees), как в мире No Traps. Работает и без No Traps, чтобы получить статуи без ловушек.",
+                    "zh-Hans": "雕像数量变为 15 倍（与庆典或“不要”蜜蜂一起时为 3 倍），与“没有”陷阱世界相同。也可单独使用，只要雕像而不要陷阱。"
                 },
                 "displayed_name": {
                     "en-US": "Extra Statues",
-                    "fr-FR": "Extra Statues",
-                    "ru-RU": "Extra Statues",
-                    "zh-Hans": "Extra Statues"
+                    "fr-FR": "Statues supplémentaires",
+                    "ru-RU": "Больше статуй",
+                    "zh-Hans": "额外雕像"
                 },
                 "hidden": false
             }
@@ -220,10 +224,14 @@
         "conflicts": {},
         "description": {
             "en-US": "No Traps seed, which despite its name adds traps: many more traps and statues, Dead Man's Chests, TNT barrels and boulder variants, with wires hidden until Skeletron is defeated.",
+            "fr-FR": "Graine No Traps, qui malgré son nom ajoute des pièges : beaucoup plus de pièges et de statues, des coffres de l'homme mort, des barils de TNT et des variantes de rochers, avec des fils cachés jusqu'à la défaite de Skeletron.",
+            "ru-RU": "Сид No Traps, который вопреки названию добавляет ловушки: намного больше ловушек и статуй, сундуки мертвеца, бочки с тротилом и разные валуны; провода скрыты до победы над Скелетроном.",
             "zh-Hans": "“没有”陷阱彩蛋种子。"
         },
         "displayed_name": {
             "en-US": "No Traps",
+            "fr-FR": "No Traps",
+            "ru-RU": "No Traps",
             "zh-Hans": "“没有”陷阱"
         },
         "hidden": false
@@ -287,15 +295,15 @@
         "conflicts": {},
         "description": {
             "en-US": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot.",
-            "fr-FR": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot.",
-            "ru-RU": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot.",
-            "zh-Hans": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
+            "fr-FR": "Échange les biomes avec leur opposé : sable et neige, Corruption et Carmin, jungle et champignons lumineux (en laissant de petites zones de jungle souterraines), et îles célestes faites de blocs de l’enfer avec des lacs de lave et le butin des coffres des ombres.",
+            "ru-RU": "Меняет биомы на противоположные: песок и снег, Порча и Кримзон, джунгли и светящиеся грибы (под землёй остаются небольшие участки джунглей), а небесные острова состоят из блоков Преисподней, с озёрами лавы и добычей теневых сундуков.",
+            "zh-Hans": "将生物群落换成相反的：沙与雪、腐化与猩红、丛林与发光蘑菇（地下保留小块丛林），空岛由地狱方块构成，带有熔岩湖和暗影箱战利品。"
         },
         "displayed_name": {
             "en-US": "Opposite",
-            "fr-FR": "Opposite",
-            "ru-RU": "Opposite",
-            "zh-Hans": "Opposite"
+            "fr-FR": "Opposé",
+            "ru-RU": "Наоборот",
+            "zh-Hans": "相反"
         },
         "hidden": false
     },
@@ -358,11 +366,14 @@
         "conflicts": {},
         "description": {
             "en-US": "Don't Dig Up seed: the world is turned upside down. You start in the Underworld and dig up toward a low gravity surface, NPC happiness is off and night bosses can come at any time.",
+            "fr-FR": "Graine Don't Dig Up : le monde est renversé. Vous commencez en enfer et creusez vers le haut jusqu'à une surface à faible gravité, le bonheur des PNJ est désactivé et les boss nocturnes peuvent venir à tout moment.",
+            "ru-RU": "Сид Don't Dig Up: мир перевёрнут. Вы начинаете в Преисподней и копаете вверх, к поверхности с низкой гравитацией; счастье NPC отключено, а ночные боссы могут прийти в любое время.",
             "zh-Hans": "混合彩蛋种子"
         },
         "displayed_name": {
             "en-US": "Remix",
             "fr-FR": "Remix",
+            "ru-RU": "Remix",
             "zh-Hans": "混合"
         },
         "hidden": false
@@ -402,10 +413,14 @@
         "conflicts": {},
         "description": {
             "en-US": "Sorts world by height",
+            "fr-FR": "Trie le monde par hauteur",
+            "ru-RU": "Сортирует мир по высоте",
             "zh-Hans": "世界按高度排序"
         },
         "displayed_name": {
             "en-US": "Sorted World",
+            "fr-FR": "Monde trié",
+            "ru-RU": "Отсортированный мир",
             "zh-Hans": "有序世界"
         },
         "hidden": true
@@ -422,7 +437,7 @@
         "displayed_name": {
             "en-US": "Spooky",
             "fr-FR": "Sinistre",
-            "ru-RU": "Spooky",
+            "ru-RU": "Жуткий",
             "zh-Hans": "万圣节"
         },
         "hidden": true
@@ -439,7 +454,7 @@
         "displayed_name": {
             "en-US": "The Constant",
             "fr-FR": "Le Constant",
-            "ru-RU": "The Constant",
+            "ru-RU": "Постоянство",
             "zh-Hans": "永恒领域"
         },
         "hidden": false
@@ -451,10 +466,14 @@
                 "conflicts": {},
                 "description": {
                     "en-US": "Enables the star mini-game",
+                    "fr-FR": "Active le mini-jeu des étoiles",
+                    "ru-RU": "Включает мини-игру со звёздами",
                     "zh-Hans": "启用Star小游戏"
                 },
                 "displayed_name": {
                     "en-US": "Star Game",
+                    "fr-FR": "Jeu des étoiles",
+                    "ru-RU": "Звёздная игра",
                     "zh-Hans": "Star小游戏"
                 },
                 "hidden": false
@@ -463,10 +482,14 @@
         "conflicts": {},
         "description": {
             "en-US": "Get Fixed Boi seed: all the other special seeds at once (Drunk, For the Worthy, Not the Bees, Don't Dig Up, The Constant, No Traps, Celebration), with Mechdusa replacing the mechanical bosses. Meant for players who already beat the game.",
+            "fr-FR": "Graine Get Fixed Boi : toutes les autres graines spéciales à la fois (Ivre, For the Worthy, Not the Bees, Don't Dig Up, Le Constant, No Traps, Celebration), avec Mechdusa à la place des boss mécaniques. Pour les joueurs qui ont déjà fini le jeu.",
+            "ru-RU": "Сид Get Fixed Boi: все остальные особые сиды сразу (Drunk, For the Worthy, Not the Bees, Don't Dig Up, The Constant, No Traps, Celebration), а вместо механических боссов — Мехдуза. Для игроков, уже прошедших игру.",
             "zh-Hans": "天顶世界彩蛋种子。"
         },
         "displayed_name": {
             "en-US": "Zenith",
+            "fr-FR": "Zénith",
+            "ru-RU": "Зенит",
             "zh-Hans": "天顶世界"
         },
         "hidden": false

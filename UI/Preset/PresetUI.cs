@@ -18,7 +18,7 @@ public class PresetUI : UIState, IHaveBackButtonCommand
 		};
 		Append(uiPanel);
 
-		UIText uiTitle = new("Presets", 0.75f, true) { HAlign = 0.5f };
+		UIText uiTitle = new(Language.GetTextValue("Mods.BigWorld.Presets"), 0.75f, true) { HAlign = 0.5f };
 		uiTitle.Height = uiTitle.MinHeight;
 		uiPanel.Append(uiTitle);
 		uiPanel.Append(new UIHorizontalSeparator
@@ -68,7 +68,7 @@ public class PresetUI : UIState, IHaveBackButtonCommand
 			foreach ((string key, object value) in tagCompound) uiList.Add(new Preset(key, (string)value, this));
 		}
 
-		UITextPanel<string> newPresetButton = new(Language.GetTextValue("Add Preset"))
+		UITextPanel<string> newPresetButton = new(Language.GetTextValue("Mods.BigWorld.AddPreset"))
 		{
 			HAlign = 0.5f,
 			Width = new StyleDimension(0f, 1f),
@@ -102,7 +102,7 @@ public class PresetUI : UIState, IHaveBackButtonCommand
 	private void SaveNewPreset(UIMouseEvent evt, UIElement listeningElement)
 	{
 		SoundEngine.PlaySound(SoundID.MenuOpen);
-		UIVirtualKeyboard uIVirtualKeyboard = new("Enter preset seed", "", text =>
+		UIVirtualKeyboard uIVirtualKeyboard = new(Language.GetTextValue("Mods.BigWorld.PresetName"), "", text =>
 		{
 			TagCompound tagCompound;
 			if (File.Exists(DataPath))

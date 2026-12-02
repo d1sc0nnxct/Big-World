@@ -134,7 +134,7 @@ public abstract class SettingsScreen : UIState, IHaveBackButtonCommand
 	{
 		foreach ((string name, JToken? group) in root)
 		{
-			if (group == null)
+			if (group is null or JObject { Count: 0 }) // Most vanilla passes have no settings
 				continue;
 			string key = $"{localizationPath}.{name}.Title";
 			AddSection(Language.Exists(key) ? Language.GetTextValue(key) : InputLabels.Humanize(name));

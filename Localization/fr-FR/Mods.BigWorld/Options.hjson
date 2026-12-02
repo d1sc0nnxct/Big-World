@@ -34,9 +34,9 @@
             "Description": "Crée un océan de lave au milieu de l'Enfer"
         },
         "UndergroundDungeon": {
-            "$parentVal": "Underground Dungeon",
+            "$parentVal": "Donjon souterrain",
             "Conflicts": {},
-            "Description": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
+            "Description": "Le donjon est enfoui sous un arbre vivant mort, sans entrée en surface. Désactivez pour garder le donjon de surface normal dans un monde ivre."
         }
     },
     "Entropy": {
@@ -63,6 +63,16 @@
         "Conflicts": {},
         "Description": "La graine secrète \"for the worthy\"."
     },
+    "NoTraps": {
+        "$parentVal": "No Traps",
+        "Conflicts": {},
+        "Description": "Graine No Traps, qui malgré son nom ajoute des pièges : beaucoup plus de pièges et de statues, des coffres de l'homme mort, des barils de TNT et des variantes de rochers, avec des fils cachés jusqu'à la défaite de Skeletron.",
+        "ExtraStatues": {
+            "$parentVal": "Statues supplémentaires",
+            "Conflicts": {},
+            "Description": "15 fois plus de statues (3 fois avec Celebration ou Not the Bees), comme dans un monde No Traps. Fonctionne aussi sans No Traps, pour avoir les statues sans les pièges."
+        }
+    },
     "NotTheBees": {
         "$parentVal": "Not The Bees",
         "Conflicts": {},
@@ -84,9 +94,9 @@
         }
     },
     "Opposite": {
-        "$parentVal": "Opposite",
+        "$parentVal": "Opposé",
         "Conflicts": {},
-        "Description": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
+        "Description": "Échange les biomes avec leur opposé : sable et neige, Corruption et Carmin, jungle et champignons lumineux (en laissant de petites zones de jungle souterraines), et îles célestes faites de blocs de l’enfer avec des lacs de lave et le butin des coffres des ombres."
     },
     "Random": {
         "$parentVal": "Aléatoire",
@@ -110,6 +120,11 @@
             "Description": "A monde où chaque type de bloc et mur est peint."
         }
     },
+    "Remix": {
+        "$parentVal": "Remix",
+        "Conflicts": {},
+        "Description": "Graine Don't Dig Up : le monde est renversé. Vous commencez en enfer et creusez vers le haut jusqu'à une surface à faible gravité, le bonheur des PNJ est désactivé et les boss nocturnes peuvent venir à tout moment."
+    },
     "Santa": {
         "$parentVal": "Noël",
         "Conflicts": {
@@ -124,6 +139,11 @@
         },
         "Description": "Un monde sur le thème de Noël."
     },
+    "SortedWorld": {
+        "$parentVal": "Monde trié",
+        "Conflicts": {},
+        "Description": "Trie le monde par hauteur"
+    },
     "Spooky": {
         "$parentVal": "Sinistre",
         "Conflicts": {},
@@ -133,5 +153,15 @@
         "$parentVal": "Le Constant",
         "Conflicts": {},
         "Description": "La graine secrète de Don't Starve."
+    },
+    "Zenith": {
+        "$parentVal": "Zénith",
+        "Conflicts": {},
+        "Description": "Graine Get Fixed Boi : toutes les autres graines spéciales à la fois (Ivre, For the Worthy, Not the Bees, Don't Dig Up, Le Constant, No Traps, Celebration), avec Mechdusa à la place des boss mécaniques. Pour les joueurs qui ont déjà fini le jeu.",
+        "StarGame": {
+            "$parentVal": "Jeu des étoiles",
+            "Conflicts": {},
+            "Description": "Active le mini-jeu des étoiles"
+        }
     }
 }

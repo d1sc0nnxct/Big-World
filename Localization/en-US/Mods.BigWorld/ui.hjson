@@ -72,5 +72,7 @@
     "Skipped": "skipped",
     "Completed": "World Generation Completed in:\n{0}!"
   },
-  "HideWarning": "Don't show again"
+  "HideWarning": "Don't show again",
+  "AddPreset": "Add Preset",
+  "PresetName": "Enter a name for the preset"
 }

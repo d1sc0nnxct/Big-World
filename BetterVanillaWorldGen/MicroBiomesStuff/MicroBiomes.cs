@@ -29,7 +29,7 @@ public class MicroBiomes : ControlledWorldGenPass
 
 	private void ApplyPart(int index, WorldGenConfiguration configuration)
 	{
-		Progress.Message = Language.GetTextValue("LegacyWorldGen.76") + ".." + GetVariationFromIndex(index);
+		ShowPart(GetVariationFromIndex(index));
 		switch (index)
 		{
 			case 1:
@@ -51,7 +51,7 @@ public class MicroBiomes : ControlledWorldGenPass
 				MakeMahoganyTrees(configuration);
 				break;
 			case 7:
-				Progress.Message = Language.GetTextValue("LegacyWorldGen.76") + "..Long Minecart Tracks";
+				ShowPart("LongTracks");
 
 				JsonRange worldGenLongRange = Configuration.Get<JsonRange>("LongTrackLength");
 				JsonRange worldGenShortRange = Configuration.Get<JsonRange>("StandardTrackLength");
@@ -60,7 +60,7 @@ public class MicroBiomes : ControlledWorldGenPass
 				int longTracks = (int)Configuration.Get<JsonRange>("LongTrackCount").GetRandom(WorldGen.genRand);
 				MakeMinecartTracks(trackGenerator, worldGenLongRange, longTracks);
 
-				Progress.Message = Language.GetTextValue("LegacyWorldGen.76") + "..Standard Minecart Tracks";
+				ShowPart("StandardTracks");
 				int shortTracks = (int)Configuration.Get<JsonRange>("StandardTrackCount").GetRandom(WorldGen.genRand);
 				MakeMinecartTracks(trackGenerator, worldGenShortRange, shortTracks);
 				break;
@@ -70,18 +70,24 @@ public class MicroBiomes : ControlledWorldGenPass
 		}
 	}
 
+	private void ShowPart(string part)
+	{
+		Progress.Message = Language.GetTextValue("LegacyWorldGen.76") + ".." +
+		                   Language.GetTextValue("Mods.BigWorld.WorldGenMessage.MicroBiomes." + part);
+	}
+
 	private static string GetVariationFromIndex(int index)
 	{
 		return index switch
 		{
-			1 => "Dead Man's Chests",
-			2 => "Thin Ice",
-			3 => "Sword Shrines",
+			1 => "DeadMansChests",
+			2 => "ThinIce",
+			3 => "SwordShrines",
 			4 => "Campsites",
-			5 => "Explosive Traps",
-			6 => "Living Trees",
-			7 => "Minecart Tracks",
-			8 => "Lava Traps",
+			5 => "ExplosiveTraps",
+			6 => "LivingTrees",
+			7 => "MinecartTracks",
+			8 => "LavaTraps",
 			_ => throw new ArgumentException("Invalid index")
 		};
 	}

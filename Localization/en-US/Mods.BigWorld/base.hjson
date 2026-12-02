@@ -53,7 +53,20 @@
     "Evil": "Removing the purity",
     "Random": "Randomizing tiles",
     "SnowReplace": "Making the world cooler",
-    "Opposite": "Turning the world around"
+    "Opposite": "Turning the world around",
+    "HalloweenTraps": "Placing Halloween traps",
+    "MicroBiomes": {
+      "DeadMansChests": "Dead Man's Chests",
+      "ThinIce": "Thin Ice",
+      "SwordShrines": "Sword Shrines",
+      "Campsites": "Campsites",
+      "ExplosiveTraps": "Explosive Traps",
+      "LivingTrees": "Living Trees",
+      "MinecartTracks": "Minecart Tracks",
+      "LongTracks": "Long Minecart Tracks",
+      "StandardTracks": "Standard Minecart Tracks",
+      "LavaTraps": "Lava Traps"
+    }
   },
   "InvalidSizes": {
     "TooBigFromRAM": "A world with a size of {0} x {1} is too big for this computer.",

@@ -34,9 +34,9 @@
             "Description": "让地狱在世界中心有一个熔岩海洋。"
         },
         "UndergroundDungeon": {
-            "$parentVal": "Underground Dungeon",
+            "$parentVal": "地下地牢",
             "Conflicts": {},
-            "Description": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
+            "Description": "地牢埋在枯死的生命树下，没有地表入口。关闭后，醉酒世界将保留普通的地表地牢。"
         }
     },
     "Entropy": {
@@ -68,9 +68,9 @@
         "Conflicts": {},
         "Description": "“没有”陷阱彩蛋种子。",
         "ExtraStatues": {
-            "$parentVal": "Extra Statues",
+            "$parentVal": "额外雕像",
             "Conflicts": {},
-            "Description": "15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps."
+            "Description": "雕像数量变为 15 倍（与庆典或“不要”蜜蜂一起时为 3 倍），与“没有”陷阱世界相同。也可单独使用，只要雕像而不要陷阱。"
         }
     },
     "NotTheBees": {
@@ -94,9 +94,9 @@
         }
     },
     "Opposite": {
-        "$parentVal": "Opposite",
+        "$parentVal": "相反",
         "Conflicts": {},
-        "Description": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
+        "Description": "将生物群落换成相反的：沙与雪、腐化与猩红、丛林与发光蘑菇（地下保留小块丛林），空岛由地狱方块构成，带有熔岩湖和暗影箱战利品。"
     },
     "Random": {
         "$parentVal": "随机",

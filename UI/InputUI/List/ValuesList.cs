@@ -16,7 +16,7 @@ public class ValuesList : FocusElement
 		ShownOptions = new List<UIElement>();
 	}
 
-	public override string DisplayText => ParentBox.Value;
+	public override string DisplayText => InputLabels.Choice(ParentBox.Value!);
 
 	// The UI tree can't be changed while it is being updated, so expanding/collapsing is deferred to after the draw
 	public override void Focus()
@@ -92,7 +92,7 @@ public class ValuesList : FocusElement
 		foreach (object enumValue in EnumValues)
 		{
 			string enumString = enumValue.ToString()!;
-			UITextPanel<string> option = new(enumString, 0.75f)
+			UITextPanel<string> option = new(InputLabels.Choice(enumString), 0.75f)
 			{
 				Left = new StyleDimension(windowDimension.X + windowDimension.Width * 0.3f, 0f),
 				Top = new StyleDimension(top, 0f),

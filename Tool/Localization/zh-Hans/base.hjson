@@ -14,12 +14,59 @@
     "ZenithEnabler": {
       "Label": "启用天顶世界时启用其他选项",
       "Tooltip": "启用天顶世界时，启用醉酒世界,永恒领域(饥荒联动),FTW世界,没有陷阱和Remix选项。"
+    },
+    "AccurateTimePrediction": {
+      "Label": "精确预测世界生成时间",
+      "Tooltip": "记录每个生成步骤（包括其他模组的步骤）的用时，以便更准确地估计以后世界的剩余时间，并把最慢的步骤（及其所属模组）写入日志。\n这会挂钩每个步骤，因此默认关闭。"
+    },
+    "YieldToOtherMods": {
+      "Label": "优先使用其他世界生成模组的更改",
+      "Tooltip": "当其他模组挂钩原版生成步骤（地牢、空岛、神庙等）时，其代码会围绕大修后的步骤运行。当它直接修改步骤代码（IL 编辑）时，则保留原版步骤，以免丢失该模组的更改。\n这些决定会写入日志（client.log / server.log）。\n关闭后将像旧版本一样始终使用大修步骤。"
+    },
+    "KeepVanillaPasses": {
+      "Label": "永不大修这些步骤",
+      "Tooltip": "大修世界生成必须保持原版的生成步骤名称（例如 Dungeon、Jungle Temple、Floating Island Houses）。"
+    },
+    "TallerUnderworld": {
+      "Label": "高世界中更高的地狱",
+      "Tooltip": "在高于大型世界的世界中，地狱会随世界高度增长（3600 时为 300 格，4800 时为 400 格……），而不是固定 200 格高。原版大小不受影响。\n仅对新世界生效；每个世界保留其生成时的高度。"
+    },
+    "LiveViewer": {
+      "Label": "世界生成实时预览",
+      "Tooltip": "在生成时显示世界、生成步骤列表和控制按钮。与创建世界菜单中的眼睛按钮相同。启用 World Gen Previewer 时不使用。"
+    },
+    "Headers": {
+      "Generation": "世界生成",
+      "Compatibility": "其他模组",
+      "Progress": "生成界面与故障排查"
+    },
+    "ViewerSpeed": {
+      "Label": "实时预览更新速度",
+      "Tooltip": "预览读取世界所用的处理器时间。越高更新越快，但会略微减慢生成。"
+    },
+    "HiddenWarnings": {
+      "Label": "已隐藏的警告",
+      "Tooltip": "您选择不再显示的警告。移除某一项即可再次显示。"
     }
   },
   "WorldGenMessage": {
     "Evil": "全邪恶",
     "Random": "随机化图块",
-    "SnowReplace": "让世界变得更酷。"
+    "SnowReplace": "让世界变得更酷。",
+    "Opposite": "正在颠倒世界",
+    "HalloweenTraps": "正在放置万圣节陷阱",
+    "MicroBiomes": {
+      "DeadMansChests": "死人宝箱",
+      "ThinIce": "薄冰",
+      "SwordShrines": "附魔剑冢",
+      "Campsites": "营地",
+      "ExplosiveTraps": "爆炸陷阱",
+      "LivingTrees": "生命树",
+      "MinecartTracks": "矿车轨道",
+      "LongTracks": "长矿车轨道",
+      "StandardTracks": "普通矿车轨道",
+      "LavaTraps": "熔岩陷阱"
+    }
   },
   "InvalidSizes": {
     "TooBigFromRAM": "对于这台计算机来说，大小为{0} x {1}的世界太大了。",
@@ -29,6 +76,7 @@
     "ComfortNormalMaxX": "世界将缓慢生成一个大的世界，你应该在mod设置中启用修改后的世界。",
     "NormalMaxX": "如果你试图生成一个这么大的世界，世界会崩溃，你必须在mod设置中启用大修世界来生成这样的世界。",
     "ClamityMinX": "灾厄并不是为了创造小世界而设计的",
-    "ClamityMaxX": "灾厄并不是为了生成XL世界而设计的"
-  },
+    "ClamityMaxX": "灾厄并不是为了生成XL世界而设计的",
+    "LowMemory": "此世界大约需要 {0} GB 内存，目前约有 {1} GB 可用。生成会变慢并可能耗尽内存：请关闭其他程序或选择更小的尺寸。"
+  }
 }

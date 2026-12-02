@@ -1,11 +1,21 @@
 {
     "Celebrationmk10": {
         "$parentVal": "Celebration Mk 10",
+        "BeachSpawn": {
+            "$parentVal": "Появление на пляже",
+            "Conflicts": {},
+            "Description": "Игрок и NPC появляются на пляже"
+        },
         "Conflicts": {},
-        "Description": "Секретный сид на 10-летие игры."
+        "Description": "Секретный сид на 10-летие игры.",
+        "Painted": {
+            "$parentVal": "Покрашенный",
+            "Conflicts": {},
+            "Description": "Раскрашивает мир в цвета Celebration"
+        }
     },
     "Drunk": {
-        "$parentVal": "Drunk",
+        "$parentVal": "Пьяный мир",
         "BothOres": {
             "$parentVal": "Оба типа руд",
             "Conflicts": {},
@@ -24,9 +34,9 @@
             "Description": "В Преисподней по центру будет большое озеро лавы."
         },
         "UndergroundDungeon": {
-            "$parentVal": "Underground Dungeon",
+            "$parentVal": "Подземный данж",
             "Conflicts": {},
-            "Description": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
+            "Description": "Данж спрятан под мёртвым живым деревом и не имеет входа с поверхности. Выключите, чтобы в пьяном мире остался обычный данж на поверхности."
         }
     },
     "Entropy": {
@@ -53,6 +63,16 @@
         "Conflicts": {},
         "Description": "Секретный сид \"for the worthy\"."
     },
+    "NoTraps": {
+        "$parentVal": "No Traps",
+        "Conflicts": {},
+        "Description": "Сид No Traps, который вопреки названию добавляет ловушки: намного больше ловушек и статуй, сундуки мертвеца, бочки с тротилом и разные валуны; провода скрыты до победы над Скелетроном.",
+        "ExtraStatues": {
+            "$parentVal": "Больше статуй",
+            "Conflicts": {},
+            "Description": "В 15 раз больше статуй (в 3 раза с Celebration или Not the Bees), как в мире No Traps. Работает и без No Traps, чтобы получить статуи без ловушек."
+        }
+    },
     "NotTheBees": {
         "$parentVal": "Только Не Пчёлы!",
         "Conflicts": {},
@@ -74,9 +94,9 @@
         }
     },
     "Opposite": {
-        "$parentVal": "Opposite",
+        "$parentVal": "Наоборот",
         "Conflicts": {},
-        "Description": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
+        "Description": "Меняет биомы на противоположные: песок и снег, Порча и Кримзон, джунгли и светящиеся грибы (под землёй остаются небольшие участки джунглей), а небесные острова состоят из блоков Преисподней, с озёрами лавы и добычей теневых сундуков."
     },
     "Random": {
         "$parentVal": "Случайный",
@@ -100,6 +120,11 @@
             "Description": "Мир, в котором каждый блок и стены будут покрашены."
         }
     },
+    "Remix": {
+        "$parentVal": "Remix",
+        "Conflicts": {},
+        "Description": "Сид Don't Dig Up: мир перевёрнут. Вы начинаете в Преисподней и копаете вверх, к поверхности с низкой гравитацией; счастье NPC отключено, а ночные боссы могут прийти в любое время."
+    },
     "Santa": {
         "$parentVal": "Санта",
         "Conflicts": {
@@ -114,14 +139,29 @@
         },
         "Description": "Рождественский мир."
     },
+    "SortedWorld": {
+        "$parentVal": "Отсортированный мир",
+        "Conflicts": {},
+        "Description": "Сортирует мир по высоте"
+    },
     "Spooky": {
-        "$parentVal": "Spooky",
+        "$parentVal": "Жуткий",
         "Conflicts": {},
         "Description": "Мир Хэллоуина."
     },
     "TheConstant": {
-        "$parentVal": "The Constant",
+        "$parentVal": "Постоянство",
         "Conflicts": {},
         "Description": "Секретный сид Don't Starve."
+    },
+    "Zenith": {
+        "$parentVal": "Зенит",
+        "Conflicts": {},
+        "Description": "Сид Get Fixed Boi: все остальные особые сиды сразу (Drunk, For the Worthy, Not the Bees, Don't Dig Up, The Constant, No Traps, Celebration), а вместо механических боссов — Мехдуза. Для игроков, уже прошедших игру.",
+        "StarGame": {
+            "$parentVal": "Звёздная игра",
+            "Conflicts": {},
+            "Description": "Включает мини-игру со звёздами"
+        }
     }
 }

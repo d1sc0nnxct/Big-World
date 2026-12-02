@@ -34,5 +34,45 @@
   "VanillaConfig": "原版配置",
   "OverhauledConfig": "大修配置",
   "OverhauledDisabled": "使大修的世界有更多的选择",
-  "Warning": "警告"
+  "Warning": "警告",
+  "AddPreset": "添加预设",
+  "PresetName": "输入预设名称",
+  "Settings": {
+    "Open": "Big World 设置",
+    "SeedsTitle": "种子",
+    "SizeTitle": "世界设置",
+    "OverhauledTitle": "生物群落与数量",
+    "VanillaTitle": "原版结构",
+    "Reset": "恢复默认",
+    "Memory": "大约需要 {0} GB 内存，约有 {1} GB 可用",
+    "Sections": {
+      "Size": "世界大小",
+      "Structures": "结构",
+      "Terrain": "地形",
+      "Ores": "矿石",
+      "More": "更多设置"
+    }
+  },
+  "Viewer": {
+    "Eye": "在生成时显示世界、生成步骤和控制按钮",
+    "Pause": "暂停",
+    "Pausing": "正在暂停...",
+    "Resume": "继续",
+    "Skip": "跳过步骤",
+    "Repeat": "重复上一步骤",
+    "PauseEachOn": "每步后暂停：开",
+    "PauseEachOff": "每步后暂停：关",
+    "PauseLastOn": "最后一步后暂停：开",
+    "PauseLastOff": "最后一步后暂停：关",
+    "Speed": "地图速度：{0} {1}/{2}",
+    "Speed1": "慢",
+    "Speed2": "普通",
+    "Speed3": "快",
+    "Speed4": "更快",
+    "Speed5": "极快",
+    "Speed6": "最快",
+    "Skipped": "已跳过",
+    "Completed": "世界生成完成，用时：\n{0}！"
+  },
+  "HideWarning": "不再显示"
 }

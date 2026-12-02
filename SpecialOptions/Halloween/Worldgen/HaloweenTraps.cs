@@ -14,7 +14,7 @@ public class HaloweenTraps : GenPass
 	protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
 	{
 		if (!OptionHelper.OptionsContains("Spooky")) return;
-		progress.Message = "Placing Halloween traps";
+		progress.Message = Language.GetTextValue("Mods.BigWorld.WorldGenMessage.HalloweenTraps");
 		PlaceSpawnTrap(Left, Main.spawnTileX - 20 - Main.rand.Next(100));
 		PlaceSpawnTrap(Right, Main.spawnTileX + 20 + Main.rand.Next(100));
 		progress.Value = 0.2f;

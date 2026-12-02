@@ -10,18 +10,73 @@
     "SaveOnFail": {
       "Label": "Sauvegarde en cas d'échec",
       "Tooltip": "Si la génération du monde échoue ou est interrompue, sauvegarde le monde quand même."
+    },
+    "ZenithEnabler": {
+      "Label": "Activer d’autres options avec Zénith",
+      "Tooltip": "Active les options Ivre, Don't Starve, For The Worthy, No Traps et Remix avec Zénith."
+    },
+    "AccurateTimePrediction": {
+      "Label": "Prédiction précise du temps de génération",
+      "Tooltip": "Chronomètre chaque étape de génération (y compris celles des autres mods) pour mieux estimer le temps restant des prochains mondes, et écrit les étapes les plus lentes (avec le mod auquel chacune appartient) dans le journal.\nCela modifie chaque étape, c'est donc désactivé par défaut."
+    },
+    "YieldToOtherMods": {
+      "Label": "Donner la priorité aux autres mods de génération",
+      "Tooltip": "Quand un autre mod se greffe sur une étape vanilla (donjon, îles célestes, temple...), son code s'exécute autour de l'étape révisée. Quand il modifie le code même de l'étape (édition IL), la génération révisée garde l'étape vanilla pour ne pas perdre les changements de l'autre mod.\nLes décisions sont écrites dans le journal (client.log / server.log).\nDésactivez pour toujours utiliser les étapes révisées, comme dans les anciennes versions."
+    },
+    "KeepVanillaPasses": {
+      "Label": "Ne jamais réviser ces étapes",
+      "Tooltip": "Noms des étapes de génération (par exemple Dungeon, Jungle Temple, Floating Island Houses) que la génération révisée doit laisser vanilla."
+    },
+    "TallerUnderworld": {
+      "Label": "Enfer plus haut sur les mondes hauts",
+      "Tooltip": "Sur les mondes plus hauts que Grand, l'enfer grandit avec la hauteur du monde (300 blocs à 3600, 400 à 4800...) au lieu de rester haut de 200 blocs. Les tailles vanilla ne changent pas.\nS'applique seulement aux nouveaux mondes ; chaque monde garde la hauteur avec laquelle il a été généré."
+    },
+    "LiveViewer": {
+      "Label": "Visionneuse de génération en direct",
+      "Tooltip": "Montre le monde pendant sa génération, avec la liste des étapes et des commandes. Comme le bouton œil du menu de création de monde. Non utilisé quand World Gen Previewer est activé."
+    },
+    "Headers": {
+      "Generation": "Génération du monde",
+      "Compatibility": "Autres mods",
+      "Progress": "Écran de génération et dépannage"
+    },
+    "ViewerSpeed": {
+      "Label": "Vitesse de mise à jour de la visionneuse",
+      "Tooltip": "Temps processeur utilisé par la visionneuse pour lire le monde. Plus haut, elle se met à jour plus vite et ralentit un peu la génération."
+    },
+    "HiddenWarnings": {
+      "Label": "Avertissements masqués",
+      "Tooltip": "Avertissements que vous avez choisi de ne plus voir. Retirez-en un pour le revoir."
     }
   },
   "WorldGenMessage": {
     "Evil": "Suppression de la pureté",
     "Random": "Randomisation du monde",
-    "SnowReplace": "Grande glaciation"
+    "SnowReplace": "Grande glaciation",
+    "Opposite": "Inversion du monde",
+    "HalloweenTraps": "Placement des pièges d'Halloween",
+    "MicroBiomes": {
+      "DeadMansChests": "Coffres de l'homme mort",
+      "ThinIce": "Glace fine",
+      "SwordShrines": "Sanctuaires d'épée",
+      "Campsites": "Campements",
+      "ExplosiveTraps": "Pièges explosifs",
+      "LivingTrees": "Arbres vivants",
+      "MinecartTracks": "Rails de wagonnet",
+      "LongTracks": "Longs rails de wagonnet",
+      "StandardTracks": "Rails de wagonnet normaux",
+      "LavaTraps": "Pièges de lave"
+    }
   },
   "InvalidSizes": {
     "TooBigFromRAM": "Un monde de taille {0} x {1} est trop gros pour cet ordinateur.",
     "OverhauledMinX": "Il est connu qu'un monde ne peut pas être généré en dessous de x={0}.",
     "OverhauledMinY": "Il est connu qu'un monde ne peut pas être généré en dessous de y={0}.",
     "NormalMinX": "Vous avez besoin d'activer la génération du monde révisée dans les paramètres du Mod\npour permettre de créer un monde en dessous de x=4200.",
-    "ComfortNormalMaxX": "La génération du monde va être lente,\nVous devriez activer la génération du monde révisée dans les paramètres du Mod."
+    "ComfortNormalMaxX": "La génération du monde va être lente,\nVous devriez activer la génération du monde révisée dans les paramètres du Mod.",
+    "NormalMaxX": "La génération plantera si vous essayez de générer un monde aussi grand,\nvous devez activer la génération du monde révisée dans les paramètres du mod pour créer un tel monde.",
+    "LowMemory": "Ce monde a besoin d'environ {0} Go de mémoire et environ {1} Go sont libres. La génération sera plus lente et risque de manquer de mémoire : fermez d'autres programmes ou choisissez une taille plus petite.",
+    "ClamityMinX": "Calamity n'est pas conçu pour générer de petits mondes",
+    "ClamityMaxX": "Calamity n'est pas conçu pour générer des mondes XL"
   }
 }

@@ -223,7 +223,7 @@ public class TerrainPass : ControlledWorldGenPass
 		};
 		newState.Append(uiPanel);
 
-		UIText uiTitle = new("Size options", 0.75f, true) { HAlign = 0.5f };
+		UIText uiTitle = new(Language.GetTextValue("Mods.BigWorld.Settings.Sections.Terrain"), 0.75f, true) { HAlign = 0.5f };
 		uiTitle.Height = uiTitle.MinHeight;
 		uiPanel.Append(uiTitle);
 		uiPanel.Append(new UIHorizontalSeparator
@@ -250,12 +250,10 @@ public class TerrainPass : ControlledWorldGenPass
 		uiPanel.Append(uiList);
 		int index = 0;
 
-		const string localizationPath = "Mods.BigWorld.UI.TerrainPass";
-
 		foreach ((string? key, object _) in currentState)
 		{
 			NumberTextBox<int> input =
-				new ConfigNumberTextBox<int>(currentState, key, 0, int.MaxValue, localizationPath);
+				new ConfigNumberTextBox<int>(currentState, key, 0, int.MaxValue);
 			input.Order = index++;
 			uiList.Add(input);
 		}

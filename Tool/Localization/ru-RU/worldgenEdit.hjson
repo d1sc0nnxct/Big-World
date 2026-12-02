@@ -1,9 +1,161 @@
-﻿{
+{
   "CustomSizes": {
     "SizeX": "Ширина :",
     "SizeY": "Высота :",
     "TempleMultiplier": "Множитель размера Храма джунглей :",
     "DungeonMultiplier": "Множитель размера Данжа :",
-    "BeachMultiplier": "Множитель размера пляжа :"
+    "BeachMultiplier": "Множитель размера пляжа :",
+    "ScaledBeaches": "Пляжи по размеру мира",
+    "EditTerrainPass": "Изменять рельеф во время генерации",
+    "TerrainType": "Тип рельефа",
+    "TempleMultiplierTooltip": "1 — обычный размер, 2 — вдвое больше.",
+    "DungeonMultiplierTooltip": "1 — обычный размер, 2 — вдвое больше.",
+    "DungeonBrickColor": "Кирпич данжа",
+    "BeachMultiplierTooltip": "1 — обычный размер. Океаны становятся и глубже.",
+    "EditTerrainPassTooltip": "Приостанавливает генерацию, чтобы вы могли изменить рельеф.",
+    "Copper": "Уровень меди",
+    "Iron": "Уровень железа",
+    "Silver": "Уровень серебра",
+    "Gold": "Уровень золота",
+    "Cobalt": "Уровень кобальта",
+    "Mythril": "Уровень мифрила",
+    "Adamantite": "Уровень адамантита"
+  },
+  "Overhauled": {
+    "Evil": {
+      "Title": "Злые биомы"
+    },
+    "SkyIslands": {
+      "Title": "Небесные острова",
+      "Size": "Размер островов и озёр",
+      "SizeTooltip": "1 — обычный размер, 2 — вдвое больше."
+    },
+    "Desert": {
+      "Title": "Пустыня"
+    },
+    "Amounts": {
+      "Title": "Количество (1 = обычно)",
+      "AltarOres": "Руды от разрушения алтарей",
+      "Gems": "Самоцветы в камне",
+      "ExposedGems": "Самоцветы на стенах",
+      "Chlorophyte": "Плотность хлорофита",
+      "ChlorophyteTooltip": "Насколько густо хлорофит может расти в хардмоде."
+    }
+  },
+  "Vanilla": {
+    "Passes['Micro_Biomes']": {
+      "CorruptionPitCount": {
+        "Min": "Минимум ям порчи в биоме",
+        "Max": "Максимум ям порчи в биоме",
+        "ScaleWith": "Количество ям порчи зависит от:"
+      }
+    }
+  },
+  "Configs": {
+    "WorldgenSettings": {
+      "DisplayName": "Настройки Big World"
+    }
+  },
+  "Labels": {
+    "Min": "{0} (минимум)",
+    "Max": "{0} (максимум)",
+    "ScaleWith": "{0} (зависит от)",
+    "BiomeAmount": "Количество биомов",
+    "EvilBiomeSizeAroundCenter": "Размер злого биома вокруг центра",
+    "HouseAmount": "Количество островов с домом",
+    "LakeAmount": "Количество островов с озером",
+    "Width": "Ширина",
+    "Height": "Высота",
+    "Ores": "Руды",
+    "LifeCrystals": "Кристаллы жизни",
+    "Statues": "Статуи",
+    "Traps": "Ловушки",
+    "Pots": "Горшки",
+    "BuriedChests": "Закопанные сундуки",
+    "SurfaceChests": "Сундуки на поверхности",
+    "WaterChests": "Водные сундуки",
+    "GemCaves": "Пещеры самоцветов",
+    "leftBeachEnd": "Конец левого пляжа",
+    "rightBeachStart": "Начало правого пляжа",
+    "lowDepthBeachSize": "Размер мелководья",
+    "worldSurface": "Уровень поверхности",
+    "rockLayer": "Уровень каменного слоя",
+    "worldSurfaceMin": "Самый высокий уровень поверхности",
+    "worldSurfaceMax": "Самый низкий уровень поверхности",
+    "totalBeachSize": "Общий размер пляжа",
+    "CaveHouseBiome": "Подземные дома",
+    "DesertBiome": "Пустыня",
+    "DunesBiome": "Форма дюн",
+    "EnchantedSwordBiome": "Святилища зачарованного меча",
+    "Terrain": "Рельеф",
+    "Dunes": "Дюны",
+    "Marble": "Мрамор",
+    "Granite": "Гранит",
+    "Dungeon": "Данж",
+    "Buried_Chests": "Закопанные сундуки",
+    "Micro_Biomes": "Малые биомы",
+    "IceChestChance": "Шанс ледяного сундука",
+    "JungleChestChance": "Шанс сундука джунглей",
+    "GoldChestChance": "Шанс золотого сундука",
+    "GraniteChestChance": "Шанс гранитного сундука",
+    "MarbleChestChance": "Шанс мраморного сундука",
+    "MushroomChestChance": "Шанс грибного сундука",
+    "DesertChestChance": "Шанс пустынного сундука",
+    "ChanceOfEntrance": "Шанс входа",
+    "HeightScale": "Множитель высоты",
+    "SingleDunesWidth": "Ширина одной дюны",
+    "ChanceOfRealSword": "Шанс настоящего меча",
+    "FlatBeachPadding": "Отступ ровного пляжа",
+    "Count": "Количество",
+    "ChanceOfPyramid": "Шанс пирамиды",
+    "MinimumDistanceToBeach": "Минимальное расстояние до пляжа",
+    "CaveHouseCount": "Количество подземных домов",
+    "CaveChestCount": "Количество подземных сундуков",
+    "UnderworldChestCount": "Количество сундуков Преисподней",
+    "AdditionalDesertHouseCount": "Дополнительные дома в пустыне",
+    "DeadManChests": "Сундуки мертвеца",
+    "SwordShrineAttempts": "Попытки создать святилище меча",
+    "SwordShrinePlacementChance": "Шанс святилища меча",
+    "ThinIcePatchCount": "Количество участков тонкого льда",
+    "CampsiteCount": "Количество стоянок",
+    "ExplosiveTrapCount": "Количество взрывных ловушек",
+    "LivingTreeCount": "Количество живых деревьев махагони",
+    "StandardTrackCount": "Количество обычных рельсов",
+    "StandardTrackLength": "Длина обычных рельсов",
+    "LongTrackCount": "Количество длинных рельсов",
+    "LongTrackLength": "Длина длинных рельсов"
+  },
+  "Values": {
+    "True": "Да",
+    "False": "Нет",
+    "Random": "Случайно",
+    "Normal": "Обычный",
+    "Superflat": "Абсолютно плоский",
+    "Flat": "Плоский",
+    "Mountainous": "Горный",
+    "PeaksAndRifts": "Пики и разломы",
+    "SkyPillars": "Небесные столпы",
+    "BogoTerrain": "Хаотичный рельеф",
+    "None": "Ни от чего",
+    "WorldArea": "Площадь мира",
+    "WorldWidth": "Ширина мира",
+    "WorldHeight": "Высота мира",
+    "BlueDungeonBrick": "Синий",
+    "GreenDungeonBrick": "Зелёный",
+    "PinkDungeonBrick": "Розовый",
+    "Copper": "Медь",
+    "Tin": "Олово",
+    "Iron": "Железо",
+    "Lead": "Свинец",
+    "Silver": "Серебро",
+    "Tungsten": "Вольфрам",
+    "Gold": "Золото",
+    "Platinum": "Платина",
+    "Cobalt": "Кобальт",
+    "Palladium": "Палладий",
+    "Mythril": "Мифрил",
+    "Orichalcum": "Орихалк",
+    "Adamantite": "Адамантит",
+    "Titanium": "Титан"
   }
 }
