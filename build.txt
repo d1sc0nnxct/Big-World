@@ -1,5 +1,5 @@
 displayName = (It's a)Big World
 author = d1sc0nnxct (fork of Ishigh's Advanced World Gen)
-version = 1.1
+version = 1.2
 homepage = https://github.com/d1sc0nnxct/Big-World
 buildIgnore = Tool\*, Properties\*, *.md, *.user, global.json, changelog.txt, .git*

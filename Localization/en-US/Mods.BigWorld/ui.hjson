@@ -64,6 +64,7 @@
     "OpenLog": "Open log"
   },
   "Viewer": {
+    "ChangedBy": "Changed by: {0}",
     "Eye": "Shows the world, its generation steps and controls while it generates",
     "Pause": "Pause",
     "Pausing": "Pausing...",

@@ -66,6 +66,7 @@
     "OpenLog": "Ouvrir le journal"
   },
   "Viewer": {
+    "ChangedBy": "Modifié par : {0}",
     "Eye": "Montre le monde, ses étapes de génération et des commandes pendant la génération",
     "Pause": "Mettre en pause",
     "Pausing": "Pause en cours...",

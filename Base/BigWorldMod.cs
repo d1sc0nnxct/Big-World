@@ -39,6 +39,7 @@ public class BigWorldMod : Mod
 
 		UIChanger = new UIChanger(this);
 
+		On_UIWorldCreation.AddWorldSizeOptions += UIChanger.RememberSizeRow;
 		On_UIWorldCreation.AddDescriptionPanel += UIChanger.TweakWorldGenUi;
 		IL_UIWorldCreation.MakeInfoMenu += UIChanger.MakeSizeRow;
 		IL_UIWorldCreation.BuildPage += UIChanger.MakePanelTaller;

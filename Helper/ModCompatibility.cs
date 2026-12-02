@@ -1,3 +1,4 @@
+using MonoMod.Utils;
 namespace BigWorld.Helper;
 
 /// <summary>
@@ -144,6 +145,41 @@ public static class ModCompatibility
 	{
 		HashSet<string> owners = new();
 		AddForeignOwners(method, owners, false);
+		return owners;
+	}
+
+	/// <summary>Mods with a hook on the method or on a method it calls, and this one for its own IL edits of the method</summary>
+	public static HashSet<string> CodeOwners(MethodInfo method)
+	{
+		HashSet<string> owners = ForeignHookOwners(method);
+		try
+		{
+			if (DetourManager.GetDetourInfo(method).ILHooks.Any(hook =>
+				    hook.IsApplied && hook.ManipulatorMethod.DeclaringType?.Assembly == OwnAssembly))
+				owners.Add(nameof(BigWorld));
+			using DynamicMethodDefinition copy = new(method);
+			HashSet<MethodBase> called = new();
+			foreach (Instruction instruction in copy.Definition.Body.Instructions)
+				if (instruction.Operand is Mono.Cecil.MethodReference reference)
+					try
+					{
+						called.Add(reference.ResolveReflection());
+					}
+					catch
+					{
+						// From a mod that is not enabled
+					}
+
+			foreach (MethodBase target in called)
+				if (target.DeclaringType is { ContainsGenericParameters: false } type &&
+				    type.Namespace?.StartsWith("System") != true && !target.ContainsGenericParameters && !target.IsAbstract)
+					AddForeignOwners(target, owners);
+		}
+		catch (Exception exception)
+		{
+			BigWorldMod.Instance.Logger.Debug($"Could not inspect {method.Name}: {exception.Message}");
+		}
+
 		return owners;
 	}
 

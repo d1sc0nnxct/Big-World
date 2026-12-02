@@ -56,6 +56,14 @@ public static class SafeRandom
 			cursor.EmitDelegate(StuckWatch.Enter);
 		}
 
+		// Already replaced while the live viewer is used
+		cursor.Index = 0;
+		if (cursor.TryGotoNext(MoveType.Before, i => i.MatchCallvirt<GenPass>(nameof(GenPass.Apply))))
+		{
+			cursor.Remove();
+			cursor.EmitDelegate(PassGuard.Apply);
+		}
+
 		if (count == 0)
 			BigWorldMod.Instance.Logger.Warn("WorldGenerator.GenerateWorld changed, backwards random ranges are not corrected");
 	}

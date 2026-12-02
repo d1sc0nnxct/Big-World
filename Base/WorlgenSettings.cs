@@ -29,6 +29,11 @@ public class WorldgenSettings : ModConfig
 	[TooltipKey("$Mods.BigWorld.Config.YieldToOtherMods.Tooltip")]
 	public bool YieldToOtherMods = true;
 
+	[DefaultValue(false)]
+	[LabelKey("$Mods.BigWorld.Config.SkipFailingSteps.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.SkipFailingSteps.Tooltip")]
+	public bool SkipFailingSteps;
+
 	[LabelKey("$Mods.BigWorld.Config.KeepVanillaPasses.Label")]
 	[TooltipKey("$Mods.BigWorld.Config.KeepVanillaPasses.Tooltip")]
 	public List<string> KeepVanillaPasses = new();

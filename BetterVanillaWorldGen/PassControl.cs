@@ -147,7 +147,7 @@ public class PassControl : ModSystem
 			index = Array.FindIndex(passes, entry => entry.Pass == pass);
 			if (index < 0)
 			{
-				pass.Apply(progress, configuration);
+				PassGuard.Apply(pass, progress, configuration);
 				return;
 			}
 		}
@@ -175,7 +175,8 @@ public class PassControl : ModSystem
 		CalamityFixes.Forget();
 		try
 		{
-			entry.Pass.Apply(progress, entry.Configuration);
+			if (!PassGuard.TryApply(entry.Pass, progress, entry.Configuration))
+				result = State.Skipped;
 		}
 		catch (Exception exception) when (IsSkip(exception))
 		{
@@ -196,7 +197,7 @@ public class PassControl : ModSystem
 			Paused = true;
 	}
 
-	private static bool IsSkip(Exception? exception)
+	public static bool IsSkip(Exception? exception)
 	{
 		for (; exception != null; exception = exception.InnerException)
 			if (exception is SkipException)

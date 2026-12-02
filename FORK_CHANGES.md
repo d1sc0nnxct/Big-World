@@ -1,4 +1,4 @@
-# Fork changes (1.1)
+# Fork changes (1.2)
 
 Target: stable tModLoader v2026.10 (Terraria 1.4.4), December 2026.
 
@@ -48,6 +48,14 @@ run `python setup.py` from `Tool/` to regenerate them.
 * **Compatibility fixes**: a step another mod replaced with its own `PassLegacy` is kept; other mods' changes to the
   vanilla worldgen configuration made at generation time are kept; the save hooks of other mods run on big worlds;
   `"Register Option"` with 4 arguments crashed; code another mod changed no longer stops Big World from loading.
+* **A mod failing because another mod removed a generation step** (SOTS with Remnants: `ArgumentOutOfRangeException`,
+  Remnants deletes "Create Ocean Caves") runs again with empty steps in their place (Helper/MissingPasses.cs).
+* **"Big World Settings" bar covering other rows** when a mod adds a row to the world creation screen (The Depths).
+* **Long tooltips** going off screen.
+* **"Continue when another mod's step fails"** (new config, off by default): the rest of the step is skipped, with the
+  error in the log. Also for steps that refuse to generate (Remnants with Stellamod, small worlds or secret seeds).
+* **Server generation failing with `Maximum packet length exceeded`** (Remnants): nothing is sent while a server generates
+  its world, nobody is connected then.
 * **Opposite** put an invalid liquid in sky lakes, **Random** replaced doors, traps and platforms.
 * **Underworld depth and amounts of a world just generated** stayed for the next world loaded.
 * **Drunk dungeon too deep on big worlds** (GitHub issue #11): its depth no longer scales linearly with world height.
@@ -232,6 +240,8 @@ run `python setup.py` from `Tool/` to regenerate them.
 * Fixed: World Gen Previewer crashed on big worlds (the map was shrunk during generation to save memory; now only on
   servers). Long warnings wrap instead of going off screen.
 
+* Steps tell in their tooltip every mod that changes them: hooks on the step, on the vanilla methods it stands for, and on
+  the methods it calls directly.
 * **Stuck generation**: when a pass reports no progress for about a minute, the remaining time tells it may be stuck,
   with an "Open log" button under it and the reason: memory almost full, waiting for something, trying random places
   (in which method) or a long calculation. The log gets the same with the stack, also on servers. A slow pass that

@@ -5,6 +5,7 @@ public class UIChanger
 	public static Asset<Texture2D> CopyOptionsTexture = null!;
 	private readonly Asset<Texture2D> OptionsTexture;
 	private UIText Description = null!;
+	private static float SizeRow;
 	public OverhauledWorldGenConfigurator? OverhauledWorldGenConfigurator;
 	private GenerationProgress? Progress;
 	public Stopwatch Stopwatch;
@@ -179,13 +180,22 @@ public class UIChanger
 			orig(message, returnToMenu, returnToState);
 	}
 
+	/// <summary>Other mods add rows: where the row is cannot be told from the rows under it</summary>
+	public static void RememberSizeRow(On_UIWorldCreation.orig_AddWorldSizeOptions orig, UIWorldCreation self,
+		UIElement container, float accumulatedHeight, UIElement.MouseEvent clickEvent, string tagGroup,
+		float usableWidthPercent)
+	{
+		SizeRow = accumulatedHeight;
+		orig(self, container, accumulatedHeight, clickEvent, tagGroup, usableWidthPercent);
+	}
+
 	public void TweakWorldGenUi(On_UIWorldCreation.orig_AddDescriptionPanel origAddDescriptionPanel,
 		UIWorldCreation self, UIElement container, float accumulatedHeight, string tagGroup)
 	{
 		origAddDescriptionPanel(self, container, accumulatedHeight, tagGroup);
 		UIWorldCreation = self;
 
-		float top = accumulatedHeight - 144f; // Right under the world sizes, where MakeSizeRow made room
+		float top = SizeRow + 44f; // Right under the world sizes, where MakeSizeRow made room
 		GroupOptionButton<bool> groupOptionButton = new(true, Language.GetText("Mods.BigWorld.Settings.Open"), null,
 			Color.White, null)
 		{

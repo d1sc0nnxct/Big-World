@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Timer = System.Threading.Timer;
 
 namespace BigWorld.BetterVanillaWorldGen;
@@ -164,14 +165,14 @@ public class StuckWatch : ModSystem
 	{
 		if (Stacks.Count == 0)
 			return null;
-		Assembly? ownerCode = ModLoader.Mods.FirstOrDefault(mod => mod.DisplayName == owner)?.Code;
+		Assembly? ownerCode = ModLoader.Mods.FirstOrDefault(mod => mod.DisplayNameClean == owner)?.Code;
 		string? best = null;
 		foreach (StackFrame frame in Stacks[^1].GetFrames())
 		{
 			if (Name(frame) is not { } name || !Stacks.All(stack => stack.GetFrames().Any(other => Name(other) == name)))
 				continue;
 			best ??= name;
-			if (frame.GetMethod()!.DeclaringType!.Assembly == ownerCode)
+			if (frame.GetMethod()?.DeclaringType?.Assembly is { } code && code == ownerCode)
 				return name;
 		}
 
@@ -181,8 +182,14 @@ public class StuckWatch : ModSystem
 	private static string? Name(StackFrame frame)
 	{
 		MethodBase? method = frame.GetMethod();
-		Type? type = method?.DeclaringType; // Null for hooked methods
-		if (type == null || typeof(UnifiedRandom).IsAssignableFrom(type) || type.Namespace?.StartsWith("System") == true)
+		Type? type = method?.DeclaringType;
+		if (type == null) // A hooked method: "DMD<System.Void Mod.Type::Method(...)>"
+		{
+			Match hooked = Regex.Match(method?.Name ?? "", @"^DMD<.*?(\w+)::?(\w+)(\(|>)");
+			return hooked.Success ? hooked.Groups[1].Value + "." + hooked.Groups[2].Value : null;
+		}
+
+		if (type == typeof(Replacer) || type == typeof(PassGuard) || type == typeof(PassControl) || typeof(UnifiedRandom).IsAssignableFrom(type) || type.Namespace?.StartsWith("System") == true)
 			return null;
 		return type.Name + "." + method!.Name;
 	}

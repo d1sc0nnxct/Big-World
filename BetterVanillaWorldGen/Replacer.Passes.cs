@@ -7,6 +7,9 @@ public static partial class Replacer
 	public static void ReplaceGenPasses(List<GenPass> genPasses)
 	{
 		VanillaInterface = new VanillaInterface();
+		Originals.Clear();
+		foreach (GenPass pass in genPasses)
+			Originals.TryAdd(pass.Name, pass);
 		GenPasses = genPasses; // Also needed for pass timing without the overhaul
 		if (!GameVersion.OverhaulActive)
 			return;
@@ -100,6 +103,24 @@ public static partial class Replacer
 
 	private static readonly List<GenPass> MergedPasses = new();
 
+	/// <summary>The passes before the overhaul, by name</summary>
+	private static readonly Dictionary<string, GenPass> Originals = new();
+
+	/// <summary>Names of the mods that change a pass, other than the one it is from: its code or a method it calls</summary>
+	public static List<string> PassEditors(GenPass pass)
+	{
+		HashSet<string> owners = ModCompatibility.RelatedHookOwners(pass.Name);
+		// The overhauled "Reset" runs the original
+		GenPass? original = WorldgenSettings.Instance.YieldToOtherMods ? Originals.GetValueOrDefault(pass.Name) : null;
+		foreach (GenPass? part in new[] { pass, original })
+			if (part != null && ModCompatibility.PassMethod(part) is { } method)
+				owners.UnionWith(ModCompatibility.CodeOwners(method));
+		string owner = PassOwner(pass);
+		return owners.Select(name => ModLoader.TryGetMod(name, out Mod mod) ? mod.DisplayNameClean : name)
+			.Where(name => name != owner).Distinct().Order().ToList();
+	}
+
+
 	/// <summary>Name of the mod a pass is from</summary>
 	public static string PassOwner(GenPass pass)
 	{
@@ -108,7 +129,7 @@ public static partial class Replacer
 			: pass.GetType().Assembly;
 		if (MergedPasses.Any(merged => merged.Name == pass.Name))
 			assembly = typeof(Replacer).Assembly;
-		return ModLoader.Mods.FirstOrDefault(mod => mod.Name != "ModLoader" && mod.Code == assembly)?.DisplayName ?? "Terraria";
+		return ModLoader.Mods.FirstOrDefault(mod => mod.Name != "ModLoader" && mod.Code == assembly)?.DisplayNameClean ?? "Terraria";
 	}
 	private static readonly List<ILHook> MergedPassHooks = new();
 

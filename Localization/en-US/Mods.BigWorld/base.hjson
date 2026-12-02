@@ -13,27 +13,31 @@
     },
     "ZenithEnabler": {
       "Label": "Enable other options with Zenith",
-      "Tooltip": "Enables Drunk, Don't Starve, For The Worthy, No Traps and Remix options when enabling Zenith."
+      "Tooltip": "Enables Drunk, Don't Starve, For The Worthy, No Traps and Remix options when\nenabling Zenith."
     },
     "AccurateTimePrediction": {
       "Label": "Accurate worldgen time prediction",
-      "Tooltip": "Times every generation pass (including other mods' passes) to improve the remaining time estimate of future worlds, and writes the slowest passes (with the mod that owns each) to the log.\nThis hooks every pass, so it is off by default."
+      "Tooltip": "Times every generation pass (including other mods' passes) to improve the\nremaining time estimate of future worlds, and writes the slowest passes (with\nthe mod that owns each) to the log.\nThis hooks every pass, so it is off by default."
+    },
+    "SkipFailingSteps": {
+      "Label": "Continue when another mod's step fails",
+      "Tooltip": "When a generation step of another mod fails, or refuses to generate the world\n(Remnants does with some mods, sizes and seeds), the rest of the step is skipped and\nthe generation continues. The error is written to the log.\nThe world can miss things, and steps after it can fail too."
     },
     "YieldToOtherMods": {
       "Label": "Let other world generation mods win",
-      "Tooltip": "When another mod hooks a vanilla generation step (dungeon, sky islands, temple...), its hooks run around the overhauled step. When it edits the step's code (IL edit), the overhauled worldgen keeps the vanilla step so the other mod's changes are not lost.\nThe decisions are written to the log (client.log / server.log).\nDisable to always use the overhauled steps, like older versions."
+      "Tooltip": "When another mod hooks a vanilla generation step (dungeon, sky islands,\ntemple...), its hooks run around the overhauled step. When it edits the step's\ncode (IL edit), the overhauled worldgen keeps the vanilla step so the other\nmod's changes are not lost.\nThe decisions are written to the log (client.log / server.log).\nDisable to always use the overhauled steps, like older versions."
     },
     "KeepVanillaPasses": {
       "Label": "Never overhaul these passes",
-      "Tooltip": "Names of generation passes (for example Dungeon, Jungle Temple, Floating Island Houses) that the overhauled worldgen must leave vanilla."
+      "Tooltip": "Names of generation passes (for example Dungeon, Jungle Temple, Floating Island\nHouses) that the overhauled worldgen must leave vanilla."
     },
     "TallerUnderworld": {
       "Label": "Taller underworld on tall worlds",
-      "Tooltip": "On worlds taller than Large, the underworld grows with the world height (300 tiles at 3600, 400 at 4800...) instead of staying 200 tiles tall. Vanilla sizes are unchanged.\nOnly applies to new worlds; each world keeps the height it was generated with."
+      "Tooltip": "On worlds taller than Large, the underworld grows with the world height (300\ntiles at 3600, 400 at 4800...) instead of staying 200 tiles tall. Vanilla sizes\nare unchanged.\nOnly applies to new worlds; each world keeps the height it was generated with."
     },
     "LiveViewer": {
       "Label": "Live world generation viewer",
-      "Tooltip": "Shows the world while it generates, with the list of generation steps and controls. Same as the eye button of the world creation menu. Not used when World Gen Previewer is enabled."
+      "Tooltip": "Shows the world while it generates, with the list of generation steps and\ncontrols. Same as the eye button of the world creation menu. Not used when World\nGen Previewer is enabled."
     },
     "Headers": {
       "Generation": "World generation",
@@ -42,7 +46,7 @@
     },
     "ViewerSpeed": {
       "Label": "Live viewer update speed",
-      "Tooltip": "How much processor time the viewer uses to read the world. Higher updates faster and slows the generation a little."
+      "Tooltip": "How much processor time the viewer uses to read the world. Higher updates faster\nand slows the generation a little."
     },
     "HiddenWarnings": {
       "Label": "Hidden warnings",

@@ -224,9 +224,19 @@ public class GenerationScreen : ModSystem
 			base.DrawSelf(spriteBatch);
 			if (!IsMouseHovering)
 				return;
-			Owner ??= Replacer.PassOwner(Pass);
+			Owner ??= Mods();
 			bool cut = FontAssets.MouseText.Value.MeasureString(Text).X * TextScale > GetInnerDimensions().Width;
 			UICommon.TooltipMouseText(cut ? $"{Text}\n{Owner}" : Owner);
+		}
+
+		private string Mods()
+		{
+			string owner = Replacer.PassOwner(Pass);
+			List<string> editors = Replacer.PassEditors(Pass);
+			if (editors.Count == 0)
+				return owner;
+			return owner + "\n" + FontAssets.MouseText.Value.CreateWrappedText(
+				GenerationScreen.Text("ChangedBy", string.Join(", ", editors)), 400f);
 		}
 	}
 

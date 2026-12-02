@@ -64,6 +64,6 @@ public abstract class InputBox<T> : OrderedUIItem
 	{
 		base.DrawSelf(spriteBatch);
 		if (Tooltip != null && IsMouseHovering)
-			UICommon.TooltipMouseText(Tooltip);
+			UICommon.TooltipMouseText(FontAssets.MouseText.Value.CreateWrappedText(Tooltip, 720f));
 	}
 }
