@@ -236,6 +236,14 @@ public class GenerationScreen : ModSystem
 		private const float LineHeight = 22f;
 
 		private readonly UIText Remaining = new("...", 0.8f) { Width = StyleDimension.Fill, IsWrapped = true };
+		private const float ReasonHeight = 110f;
+
+		private readonly UITextPanel<string> LogButton = StuckWatch.LogButton(22f);
+		private readonly UIText Reason = new("", 0.7f)
+		{
+			Top = new StyleDimension(52f, 0f), Width = StyleDimension.Fill, IsWrapped = true, TextColor = Color.Orange
+		};
+
 		private readonly UIScrollbar Scrollbar = new()
 			{ Top = new StyleDimension(56f, 0f), Height = new StyleDimension(-62f, 1f), HAlign = 1f };
 
@@ -267,8 +275,11 @@ public class GenerationScreen : ModSystem
 			if (passes.Length > 0 && passes.All(entry => entry.State is PassControl.State.Done or PassControl.State.Skipped))
 				Remaining.SetText(GenerationScreen.Text("Completed", TimeSpan.FromSeconds(passes.Sum(entry => entry.Seconds))
 					.Humanize(2, minUnit: TimeUnit.Second)));
+			else if (StuckWatch.Current is { } stuck)
+				Remaining.SetText(stuck.Title);
 			else if (BigWorldMod.Instance.UIChanger.TimeRemaining() is { } remaining)
 				Remaining.SetText(remaining);
+			ShowReason(StuckWatch.Current?.Reason);
 
 			if (passes != Shown)
 			{
@@ -284,6 +295,32 @@ public class GenerationScreen : ModSystem
 				return;
 			Followed = current;
 			Scrollbar.ViewPosition = current * LineHeight - List.GetInnerDimensions().Height / 2;
+		}
+
+		/// <summary>The button on the second line and the reason under it, above the list</summary>
+		private void ShowReason(string? reason)
+		{
+			if (reason != null)
+				Reason.SetText(reason);
+			if (reason != null == (LogButton.Parent != null))
+				return;
+			float moved = reason != null ? ReasonHeight : 0f;
+			List.Top.Pixels = 50f + moved;
+			List.Height.Pixels = -50f - moved;
+			Scrollbar.Top.Pixels = 56f + moved;
+			Scrollbar.Height.Pixels = -62f - moved;
+			if (reason != null)
+			{
+				Append(LogButton);
+				Append(Reason);
+			}
+			else
+			{
+				LogButton.Remove();
+				Reason.Remove();
+			}
+
+			Recalculate();
 		}
 
 		private static UIText Line(PassControl.Entry entry)

@@ -70,6 +70,9 @@ public static class FastScans
 		WorldGen.sandCount = 0;
 		WorldGen.rockCount = 0;
 		Counted.Clear();
+		long size = ((long)Main.maxTilesX * Main.maxTilesY + 63) / 64;
+		if (Visited.Length < size) // Another mod made the world bigger
+			Visited = new ulong[size];
 		NextCount(x, y, jungle, lavaOk);
 		foreach (Point point in Counted.Keys)
 			Visited[Bit(point.X, point.Y) >> 6] = 0;

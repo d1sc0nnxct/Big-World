@@ -39,6 +39,11 @@ public class CustomSizeUI : SettingsScreen
 		AddBottomButton(Language.GetTextValue("Mods.BigWorld.Presets"), 0.8f, SoundID.MenuOpen,
 			() => Main.MenuUI.SetState(new PresetUI()), 50f);
 
+		AddSection(Language.GetTextValue("Mods.BigWorld.Config.Headers.Generation"));
+		Add(new ConfigList(nameof(WorldgenSettings.FasterWorldgen), Reload));
+		Add(new ConfigList(nameof(WorldgenSettings.TallerUnderworld)));
+		Add(new ConfigList(nameof(WorldgenSettings.ZenithEnabler)));
+
 		AddSection(Text("Sections.Size"));
 		AddSizePresets((4200, 1200), (6400, 1800), (8400, 2400), (12600, 3600), (16800, 4800));
 		Add(new ConfigNumberTextBox<int>(nameof(Params.SizeX), 100,
@@ -71,6 +76,26 @@ public class CustomSizeUI : SettingsScreen
 			AddTiles(nameof(Params.Adamantite), TileID.Adamantite, TileID.Titanium);
 		}
 
+		AddSection(Language.GetTextValue("Mods.BigWorld.Config.Headers.Compatibility"));
+		Add(new ConfigList(nameof(WorldgenSettings.YieldToOtherMods)));
+		List<string> kept = WorldgenSettings.Instance.KeepVanillaPasses;
+		AddButton(Text("KeepVanillaPasses", kept.Count > 0 ? string.Join(", ", kept) : Text("NoPass")), EditKeptPasses);
+
+		AddSection(Language.GetTextValue("Mods.BigWorld.Config.Headers.Progress"));
+		Add(new ConfigList(nameof(WorldgenSettings.LiveViewer)));
+		Add(new ConfigList(nameof(WorldgenSettings.ViewerSpeed), null,
+			Enumerable.Range(1, MapReader.Speeds).Select(speed => speed.ToString()).ToArray()));
+		Add(new ConfigList(nameof(WorldgenSettings.AccurateTimePrediction)));
+		Add(new ConfigList(nameof(WorldgenSettings.SaveOnFail)));
+		if (WorldgenSettings.Instance.HiddenWarnings.Count > 0)
+			AddButton(Text("ShowWarnings", WorldgenSettings.Instance.HiddenWarnings.Count), () =>
+			{
+				SoundEngine.PlaySound(SoundID.MenuTick);
+				WorldgenSettings.Instance.HiddenWarnings.Clear();
+				WorldgenSettings.Instance.SaveChanges();
+				Reload();
+			});
+
 		AddSection(Text("Sections.More"));
 		if (!WorldgenSettings.Instance.FasterWorldgen)
 			Add(new UIText(Language.GetTextValue("Mods.BigWorld.OverhauledDisabled"))
@@ -79,6 +104,26 @@ public class CustomSizeUI : SettingsScreen
 			() => Open(BigWorldMod.Instance.UIChanger.OverhauledWorldGenConfigurator));
 		AddButton(Language.GetTextValue("Mods.BigWorld.VanillaConfig"),
 			() => Open(BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator));
+	}
+
+	private static void Reload()
+	{
+		Main.MenuUI.SetState(new CustomSizeUI());
+	}
+
+	private static void EditKeptPasses()
+	{
+		SoundEngine.PlaySound(SoundID.MenuOpen);
+		UIVirtualKeyboard keyboard = new(Language.GetTextValue("Mods.BigWorld.Config.KeepVanillaPasses.Label"),
+			string.Join(", ", WorldgenSettings.Instance.KeepVanillaPasses), text =>
+			{
+				WorldgenSettings.Instance.KeepVanillaPasses =
+					text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+				WorldgenSettings.Instance.SaveChanges();
+				Reload();
+			}, Reload, allowEmpty: true);
+		keyboard.SetMaxInputLength(1000);
+		Main.MenuUI.SetState(keyboard);
 	}
 
 	private static void Open(UIState state)

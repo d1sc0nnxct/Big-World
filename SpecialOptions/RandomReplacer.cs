@@ -81,7 +81,7 @@ public class RandomReplacer : GenPass
 				{
 					tile.TileType = type;
 				}
-				else if (!TileReplacer.DontReplace(type))
+				else if (!TileReplacer.DontReplace(tile.TileType))
 				{
 					do
 					{

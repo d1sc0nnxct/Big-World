@@ -9,7 +9,6 @@ public class WorldgenSettings : ModConfig
 
 	[Header("$Mods.BigWorld.Config.Headers.Generation")]
 	[DefaultValue(false)]
-	[ReloadRequired]
 	[LabelKey("$Mods.BigWorld.Config.FasterWorldgen.Label")]
 	[TooltipKey("$Mods.BigWorld.Config.FasterWorldgen.Tooltip")]
 	public bool FasterWorldgen;

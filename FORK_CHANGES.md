@@ -1,4 +1,4 @@
-# Fork changes (1.0)
+# Fork changes (1.1)
 
 Target: stable tModLoader v2026.10 (Terraria 1.4.4), December 2026.
 
@@ -42,6 +42,14 @@ run `python setup.py` from `Tool/` to regenerate them.
   polled during drawing, so one click opened and closed the list. Focus now uses the UI's click events.
 * **Tiny dungeon sizes (e.g. 0.01) softlocked generation**: minimum room count, and biome chest placement gives up
   after a bounded number of tries instead of looping forever.
+* **Crash in the vanilla dungeon on wide worlds** (`IndexOutOfRangeException` in `DungeonHalls`, when the pass is kept
+  vanilla, for example with Calamity): vanilla's arrays of rooms, doors and platforms are enlarged to the world's size.
+  Same for floating islands, jungle chests and crimson hearts (CustomSized/VanillaArrays.cs).
+* **Compatibility fixes**: a step another mod replaced with its own `PassLegacy` is kept; other mods' changes to the
+  vanilla worldgen configuration made at generation time are kept; the save hooks of other mods run on big worlds;
+  `"Register Option"` with 4 arguments crashed; code another mod changed no longer stops Big World from loading.
+* **Opposite** put an invalid liquid in sky lakes, **Random** replaced doors, traps and platforms.
+* **Underworld depth and amounts of a world just generated** stayed for the next world loaded.
 * **Drunk dungeon too deep on big worlds** (GitHub issue #11): its depth no longer scales linearly with world height.
 * **"minValue must be less than maxValue"** (the most reported crash, ~20 reports: Marble, Mushroom Patches, Jungle,
   Reset...): during world generation a backwards random range is swapped instead of failing the world, and the first
@@ -85,6 +93,9 @@ run `python setup.py` from `Tool/` to regenerate them.
   same results (FastFraming.cs, FastScans.cs). Granite and mushroom patches allocate and scan less.
 * Measured headless (dedicated server, seed 12345, timed passes): Large 63.9 s at first, 33.5 s now, same world byte for
   byte. What remains is mostly vanilla liquid settling and tile framing, which carry tModLoader mod hooks and random draws.
+
+* **Calamity's stray tile cleanups** ("Sulphur Sea 2", "Abyss") walked up to 432 connected tiles again from every tile.
+  Tiles already known to be in a bigger area are remembered, for almost the same result.
 
 ## Big worlds and dedicated servers
 
@@ -131,8 +142,17 @@ run `python setup.py` from `Tool/` to regenerate them.
   Vanilla sizes and existing worlds are unchanged (each world saves its depth; synced to clients).
 * Ceiling and overall height scale fully; lava, ash terrain and hell building rooms (HellFort 8-20 x 6-12) grow
   half as much (1.5x when the underworld is twice as tall).
-* Biome, music, spawns and cave passes follow it: the 44 vanilla methods that read `Main.UnderworldLayer` are IL
-  edited, only once a world with a taller underworld is generated or loaded (about 4 s, not paid on normal worlds).
+* Biome, music, spawns and cave passes follow it: the vanilla methods that read `Main.UnderworldLayer` are IL
+  edited, only once a world with a taller underworld is generated or loaded (about 6 s, not paid on normal worlds).
+* Vanilla gameplay that writes the distance itself (`maxTilesY - 190`: hell enemies, summoning the Wall of Flesh, hell
+  background, depth meter, shadow chests of the vanilla AddBuriedChest) moves with it too: 95 methods in all.
+* Other mods follow it: their calls of `Main.UnderworldLayer` are redirected (the hook on the getter is skipped where it
+  is inlined) and their own `maxTilesY - C` distances are moved. 175 to 500 (the roof and above) by the added height; 60
+  to 174 (the floor) by a quarter of it, only in methods that also read the underworld height. Distances are moved, not
+  scaled, so structures keep their size. Fixes Calamity's Brimstone Crags (cleared over the whole height but built in
+  the bottom 200 tiles), hell lab, Abyss, Sunken Sea, Wall of Flesh. 100 methods of Calamity, about 1 s.
+  Not covered: distances computed in other ways than a constant, and constructors.
+* Calamity's Brimstone Crags reach the edge of the world (it leaves 25 tiles on any size).
 * Compatibility: if another mod removes, replaces or hooks the Underworld pass, AddHellHouses or HellFort (with
   "Let other world generation mods win" on), or "Underworld" is in "Never overhaul these passes", the world keeps
   the vanilla 200 tiles and the log says why.
@@ -164,7 +184,12 @@ run `python setup.py` from `Tool/` to regenerate them.
   clients never finished joining. The coordinate reads in `MessageBuffer.GetData` (62) and
   `NetMessage.DecompressTileBlock_Inner` (4) are now read unsigned (CustomSized/WideWorldNetwork.cs). Bytes on the wire
   are unchanged. Found by following each ReadInt16 to the field/parameter it feeds (x, y, i, j, tileX, maxTilesX...).
-  Not tested with a real client. Tile entities (vanilla Point16) still cannot sit past x = 32767.
+  Not tested with a real client.
+* Tile entities (pylons, item frames, dummies, logic sensors...) and wires past x = 32767: vanilla keeps them in `Point16`,
+  whose fields are signed. The vanilla methods that read them are edited to read them unsigned
+  (CustomSized/WideWorldPoints.cs), the first time a world that wide is generated, loaded or joined (about 4 s). Checked
+  headless on a 40000 wide world: placed, saved and loaded, pylon list, item frame drop. Other mods that read the fields
+  themselves, or have those methods inlined, still see negative positions.
 
 ## New options and settings
 
@@ -176,6 +201,9 @@ run `python setup.py` from `Tool/` to regenerate them.
 * Overhauled settings "Amounts" (all 1 = vanilla): Ores, LifeCrystals, Statues, Traps, Pots, BuriedChests,
   SurfaceChests, WaterChests, GemCaves, Gems, AltarOres (saved per world). Vanilla passes are IL-edited at their
   existing star-game multiplier or density constants, not replaced.
+* More amounts for vanilla steps, edited the same way: Caves (small holes, dirt and rock layer caves, surface caves, tunnels,
+  mountain caves, spider caves, cave walls), Blocks (stone in dirt, dirt in stone, clay, sand, mud, silt), Places (hives,
+  lakes, oases, living trees, altars, hellforges), Plants (webs, piles, groves, sunflowers, flowers, mushrooms, herbs).
 * Overhauled settings "SkyIslands / Size": sky island and lake size multiplier.
 * Not done: generating both biome sets of alternative biome mods (Depths, Confection) needs those mods to test.
 
@@ -204,6 +232,11 @@ run `python setup.py` from `Tool/` to regenerate them.
 * Fixed: World Gen Previewer crashed on big worlds (the map was shrunk during generation to save memory; now only on
   servers). Long warnings wrap instead of going off screen.
 
+* **Stuck generation**: when a pass reports no progress for about a minute, the remaining time tells it may be stuck,
+  with an "Open log" button under it and the reason: memory almost full, waiting for something, trying random places
+  (in which method) or a long calculation. The log gets the same with the stack, also on servers. A slow pass that
+  reports nothing is told too. The stack is only known when the pass uses random numbers.
+
 ## Settings menus
 
 * World creation: a "Big World Settings" bar under the sizes, in their row (replaces the gear next to the seed). It is
@@ -214,6 +247,7 @@ run `python setup.py` from `Tool/` to regenerate them.
 * Low memory: worlds bigger than vanilla are saved and loaded by streaming, generation frees memory between passes when
   the world barely fits, and a warning is shown before generating one that does not fit.
 * "Amounts" also has ExposedGems (gems on walls) and Chlorophyte.
+* Every mod config setting is also in Big World Settings, and none needs a reload any more.
 * Escape goes back. No size or memory warnings on vanilla sizes. Warnings have a "Don't show again" button
   (the config lists the hidden ones).
 * Aborting a generation no longer shows the world generation error: it goes back to the world list.

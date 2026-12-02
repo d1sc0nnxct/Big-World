@@ -94,7 +94,7 @@ public class TileReplacer : GenPass
 				break;
 			case < -1:
 				tile.LiquidAmount = byte.MaxValue;
-				tile.LiquidType = -type + 2;
+				tile.LiquidType = -type - 2;
 				break;
 		}
 	}

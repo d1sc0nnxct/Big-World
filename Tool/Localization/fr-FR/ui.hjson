@@ -51,7 +51,19 @@
       "Terrain": "Relief",
       "Ores": "Minerais",
       "More": "Plus de paramètres"
-    }
+    },
+    "KeepVanillaPasses": "Ne jamais réviser ces étapes : {0}",
+    "NoPass": "aucune",
+    "ShowWarnings": "Réafficher les avertissements masqués ({0})"
+  },
+  "Stuck": {
+    "Title": "Peut-être bloqué : {0}",
+    "Pass": "Étape « {0} » de {1}.",
+    "Memory": "La mémoire est presque pleine ({0} Mo libres), tout est très lent.",
+    "Waiting": "Elle attend quelque chose au lieu de travailler.",
+    "Random": "Elle essaie sans cesse des endroits au hasard dans {0}.",
+    "Working": "Elle travaille sans essayer d'endroits au hasard : un long calcul ou une boucle sans fin.",
+    "OpenLog": "Ouvrir le journal"
   },
   "Viewer": {
     "Eye": "Montre le monde, ses étapes de génération et des commandes pendant la génération",

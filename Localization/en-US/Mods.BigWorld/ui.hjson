@@ -49,7 +49,19 @@
       "Terrain": "Terrain",
       "Ores": "Ores",
       "More": "More settings"
-    }
+    },
+    "KeepVanillaPasses": "Never overhaul these passes: {0}",
+    "NoPass": "none",
+    "ShowWarnings": "Show the hidden warnings again ({0})"
+  },
+  "Stuck": {
+    "Title": "May be stuck for {0}",
+    "Pass": "Step \"{0}\" of {1}.",
+    "Memory": "Memory is almost full ({0} MB free), everything is very slow.",
+    "Waiting": "It waits for something instead of working.",
+    "Random": "It keeps trying random places in {0}.",
+    "Working": "It works without trying random places: a long calculation or an endless loop.",
+    "OpenLog": "Open log"
   },
   "Viewer": {
     "Eye": "Shows the world, its generation steps and controls while it generates",

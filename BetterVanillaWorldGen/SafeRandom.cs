@@ -47,6 +47,15 @@ public static class SafeRandom
 			count++;
 		}
 
+		cursor.Index = 0;
+		if (cursor.TryGotoNext(MoveType.Before,
+			    i => i.MatchLdfld<GenPass>("Weight") || i.MatchCallvirt<GenPass>("get_Weight"),
+			    i => i.MatchCallvirt<GenerationProgress>(nameof(GenerationProgress.Start))))
+		{
+			cursor.EmitDup();
+			cursor.EmitDelegate(StuckWatch.Enter);
+		}
+
 		if (count == 0)
 			BigWorldMod.Instance.Logger.Warn("WorldGenerator.GenerateWorld changed, backwards random ranges are not corrected");
 	}
@@ -57,8 +66,24 @@ public static class SafeRandom
 		{
 		}
 
+		public override double NextDouble()
+		{
+			if (StuckWatch.Wanted)
+				StuckWatch.Capture();
+			return base.NextDouble();
+		}
+
+		public override int Next(int maxValue)
+		{
+			if (StuckWatch.Wanted)
+				StuckWatch.Capture();
+			return base.Next(maxValue);
+		}
+
 		public override int Next(int minValue, int maxValue)
 		{
+			if (StuckWatch.Wanted)
+				StuckWatch.Capture();
 			return minValue <= maxValue ? base.Next(minValue, maxValue) : Swapped(minValue, maxValue);
 		}
 

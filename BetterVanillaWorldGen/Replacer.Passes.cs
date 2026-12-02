@@ -51,7 +51,7 @@ public static partial class Replacer
 
 		if (!ModCompatibility.IsVanillaPass(vanilla))
 		{
-			logger.Info($"Pass \"{passName}\" was replaced by {vanilla.GetType().Assembly.GetName().Name}, keeping theirs");
+			logger.Info($"Pass \"{passName}\" was replaced by {PassOwner(vanilla)}, keeping theirs");
 			return;
 		}
 

@@ -55,7 +55,9 @@ public static class ModCompatibility
 	/// <summary>True when the pass is still the one tModLoader created (no other mod replaced it).</summary>
 	public static bool IsVanillaPass(GenPass pass)
 	{
-		return pass.GetType().Assembly == TerrariaAssembly;
+		// A mod's own code can also be in a vanilla PassLegacy
+		return pass.GetType().Assembly == TerrariaAssembly && (pass is not PassLegacy || PassMethod(pass) is not { } method ||
+		                                                       method.DeclaringType?.Assembly == TerrariaAssembly);
 	}
 
 	/// <summary>

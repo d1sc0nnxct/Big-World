@@ -40,6 +40,18 @@
       "ExposedGems": "Gemmes sur les murs",
       "Chlorophyte": "Densité de chlorophylle",
       "ChlorophyteTooltip": "À quel point la chlorophylle peut être dense en mode difficile."
+    },
+    "Caves": {
+      "Title": "Grottes (1 = normal)"
+    },
+    "Blocks": {
+      "Title": "Blocs (1 = normal)"
+    },
+    "Places": {
+      "Title": "Lieux (1 = normal)"
+    },
+    "Plants": {
+      "Title": "Plantes et décoration (1 = normal)"
     }
   },
   "Vanilla": {
@@ -123,7 +135,34 @@
     "StandardTrackCount": "Nombre de rails normaux",
     "StandardTrackLength": "Longueur des rails normaux",
     "LongTrackCount": "Nombre de longs rails",
-    "LongTrackLength": "Longueur des longs rails"
+    "LongTrackLength": "Longueur des longs rails",
+    "SmallHoles": "Petits trous",
+    "DirtLayerCaves": "Grottes de la couche de terre",
+    "RockLayerCaves": "Grottes de la couche rocheuse",
+    "SurfaceCaves": "Grottes de surface",
+    "Tunnels": "Tunnels de surface",
+    "MountainCaves": "Grottes de montagne",
+    "SpiderCaves": "Grottes d'araignées",
+    "CaveWalls": "Murs de grottes",
+    "RocksInDirt": "Pierre dans la terre",
+    "DirtInRocks": "Terre dans la pierre",
+    "Clay": "Argile",
+    "SandPatches": "Poches de sable",
+    "Mud": "Boue",
+    "Silt": "Limon",
+    "Hives": "Ruches",
+    "Lakes": "Lacs",
+    "Oases": "Oasis",
+    "LivingTrees": "Arbres vivants",
+    "Altars": "Autels démoniaques et carmin",
+    "Hellforges": "Forges infernales",
+    "Webs": "Toiles d'araignée",
+    "Piles": "Tas et décombres",
+    "Trees": "Bosquets d'arbres",
+    "Sunflowers": "Tournesols",
+    "Flowers": "Parterres de fleurs",
+    "Mushrooms": "Parterres de champignons",
+    "Herbs": "Herbes"
   },
   "Values": {
     "True": "Oui",

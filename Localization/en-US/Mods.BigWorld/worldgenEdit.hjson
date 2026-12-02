@@ -40,6 +40,18 @@
       "ExposedGems": "Gems on walls",
       "Chlorophyte": "Chlorophyte density",
       "ChlorophyteTooltip": "How dense chlorophyte can grow in hardmode."
+    },
+    "Caves": {
+      "Title": "Caves (1 = normal)"
+    },
+    "Blocks": {
+      "Title": "Blocks (1 = normal)"
+    },
+    "Places": {
+      "Title": "Places (1 = normal)"
+    },
+    "Plants": {
+      "Title": "Plants and decoration (1 = normal)"
     }
   },
   "TerrainPass": {},
@@ -124,7 +136,34 @@
     "StandardTrackCount": "Standard minecart track count",
     "StandardTrackLength": "Standard minecart track length",
     "LongTrackCount": "Long minecart track count",
-    "LongTrackLength": "Long minecart track length"
+    "LongTrackLength": "Long minecart track length",
+    "SmallHoles": "Small holes",
+    "DirtLayerCaves": "Dirt layer caves",
+    "RockLayerCaves": "Rock layer caves",
+    "SurfaceCaves": "Surface caves",
+    "Tunnels": "Surface tunnels",
+    "MountainCaves": "Mountain caves",
+    "SpiderCaves": "Spider caves",
+    "CaveWalls": "Cave walls",
+    "RocksInDirt": "Stone in dirt",
+    "DirtInRocks": "Dirt in stone",
+    "Clay": "Clay",
+    "SandPatches": "Sand patches",
+    "Mud": "Mud",
+    "Silt": "Silt",
+    "Hives": "Bee hives",
+    "Lakes": "Lakes",
+    "Oases": "Oases",
+    "LivingTrees": "Living trees",
+    "Altars": "Demon and Crimson Altars",
+    "Hellforges": "Hellforges",
+    "Webs": "Cobwebs",
+    "Piles": "Piles and rubble",
+    "Trees": "Tree groves",
+    "Sunflowers": "Sunflowers",
+    "Flowers": "Flower patches",
+    "Mushrooms": "Mushroom patches",
+    "Herbs": "Herbs"
   },
   "Values": {
     "True": "Yes",

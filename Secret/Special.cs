@@ -34,6 +34,12 @@ public class Special : ModSystem
 		if (TempleWorld) tasks.RemoveAll(pass => pass.Name is not "Hardmode Announcement");
 	}
 
+	/// <inheritdoc cref="Underworld.ClearWorld" />
+	public override void ClearWorld()
+	{
+		TempleWorld = false;
+	}
+
 	public override void OnWorldUnload()
 	{
 		TempleWorld = false;

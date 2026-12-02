@@ -50,5 +50,40 @@
     "ExposedGems": 1.0,
     "AltarOres": 1.0,
     "Chlorophyte": 1.0
+  },
+  "Caves": {
+    "SmallHoles": 1.0,
+    "DirtLayerCaves": 1.0,
+    "RockLayerCaves": 1.0,
+    "SurfaceCaves": 1.0,
+    "Tunnels": 1.0,
+    "MountainCaves": 1.0,
+    "SpiderCaves": 1.0,
+    "CaveWalls": 1.0
+  },
+  "Blocks": {
+    "RocksInDirt": 1.0,
+    "DirtInRocks": 1.0,
+    "Clay": 1.0,
+    "SandPatches": 1.0,
+    "Mud": 1.0,
+    "Silt": 1.0
+  },
+  "Places": {
+    "Hives": 1.0,
+    "Lakes": 1.0,
+    "Oases": 1.0,
+    "LivingTrees": 1.0,
+    "Altars": 1.0,
+    "Hellforges": 1.0
+  },
+  "Plants": {
+    "Webs": 1.0,
+    "Piles": 1.0,
+    "Trees": 1.0,
+    "Sunflowers": 1.0,
+    "Flowers": 1.0,
+    "Mushrooms": 1.0,
+    "Herbs": 1.0
   }
 }

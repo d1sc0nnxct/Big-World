@@ -9,6 +9,7 @@ namespace BigWorld.BetterVanillaWorldGen;
 /// <item>Life Crystals, Statues, Buried Chests, Pots, Gem Caves and Traps already multiply their amount by
 /// <c>Main.starGameMath</c> when the Zenith star game is on: that spot now also applies the rate.</item>
 /// <item>Shinies (ores), Surface Chests, Water Chests and Gems In Ice Biome: their density constants are multiplied.</item>
+/// <item>Caves, blocks, places, plants: the density constants, or the Main.maxTilesX / constant, of their passes.</item>
 /// <item>Random Gems: its loops' Main.maxTilesX bound is multiplied.</item>
 /// <item>Chlorophyte (in hardmode): WorldGen.Chlorophyte's local density caps (40 within 35 tiles, 130 within 85) are
 /// multiplied, so it grows to a higher or lower density.</item>
@@ -18,7 +19,11 @@ namespace BigWorld.BetterVanillaWorldGen;
 public class AmountRates : ModSystem
 {
 	private static readonly string[] Keys =
-		{ "Ores", "LifeCrystals", "Statues", "Traps", "Pots", "BuriedChests", "SurfaceChests", "WaterChests", "GemCaves", "Gems", "ExposedGems", "AltarOres", "Chlorophyte" };
+		{ "Ores", "LifeCrystals", "Statues", "Traps", "Pots", "BuriedChests", "SurfaceChests", "WaterChests", "GemCaves", "Gems", "ExposedGems", "AltarOres", "Chlorophyte",
+		"SmallHoles", "DirtLayerCaves", "RockLayerCaves", "SurfaceCaves", "Tunnels", "MountainCaves", "SpiderCaves", "CaveWalls",
+		"RocksInDirt", "DirtInRocks", "Clay", "SandPatches", "Mud", "Silt", "Hives", "Lakes",
+		"Oases", "LivingTrees", "Altars", "Hellforges", "Webs", "Piles", "Trees", "Sunflowers",
+		"Flowers", "Mushrooms", "Herbs" };
 
 	/// <summary>Rates used in game (not during generation): saved with the world</summary>
 	private static readonly string[] InGameKeys = { "AltarOres", "Chlorophyte" };
@@ -35,11 +40,45 @@ public class AmountRates : ModSystem
 		("Shinies", "Ores", c => c > 0 && c < 0.001),
 		("Surface Chests", "SurfaceChests", c => c == 0.005),
 		("Water Chests", "WaterChests", c => c == 9.0),
-		("Gems In Ice Biome", "ExposedGems", c => c == 0.25)
+		("Gems In Ice Biome", "ExposedGems", c => c == 0.25),
+		("Small Holes", "SmallHoles", c => c is 0.0015),
+		("Dirt Layer Caves", "DirtLayerCaves", c => c is 3E-05),
+		("Rock Layer Caves", "RockLayerCaves", c => c is 0.00013),
+		("Surface Caves", "SurfaceCaves", c => c is 0.002 or 0.0007 or 0.0003 or 0.0004 or 5.0),
+		("Tunnels", "Tunnels", c => c is 0.0015),
+		("Mount Caves", "MountainCaves", c => c is 0.001),
+		("Spider Caves", "SpiderCaves", c => c is 0.005),
+		("Cave Walls", "CaveWalls", c => c is 0.04 or 0.02),
+		("Rocks In Dirt", "RocksInDirt", c => c is 0.00015 or 0.0002 or 0.0045),
+		("Dirt In Rocks", "DirtInRocks", c => c is 0.005),
+		("Clay", "Clay", c => c is 2E-05 or 7E-05 or 5E-05),
+		("Sand Patches", "SandPatches", c => c is 0.013),
+		("Dirt To Mud", "Mud", c => c is 0.001),
+		("Silt", "Silt", c => c is 0.0001 or 0.0005),
+		("Hives", "Hives", c => c is 5.0 or 8.0),
+		("Lakes", "Lakes", c => c is 3.0 or 6.0),
+		("Living Trees", "LivingTrees", c => c is 2.0 or 3.0),
+		("Altars", "Altars", c => c is 3.3E-06),
+		("Webs", "Webs", c => c is 0.0006),
+		("Piles", "Piles", c => c is 0.06 or 0.01 or 0.003 or 0.0035 or 0.6 or 0.02 or 0.15),
+		("Planting Trees", "Trees", c => c is 0.003),
+		("Sunflowers", "Sunflowers", c => c is 0.002),
+		("Flowers", "Flowers", c => c is 0.004),
+		("Mushrooms", "Mushrooms", c => c is 0.002),
+		("Herbs", "Herbs", c => c is 1.7)
 	};
 
 	/// <summary>Passes whose loops run Main.maxTilesX times: the loop bound is multiplied</summary>
 	private static readonly Dictionary<string, string> LoopBoundPasses = new() { ["Random Gems"] = "ExposedGems" };
+
+	/// <summary>Passes whose amount is Main.maxTilesX divided by a constant</summary>
+	private static readonly Dictionary<string, (string key, int divisor)> DivisorPasses = new()
+	{
+		["Oasis"] = ("Oases", 2100), ["Hellforge"] = ("Hellforges", 200)
+	};
+
+	/// <summary>Groups of the overhauled worldgen configuration</summary>
+	private static readonly string[] Groups = { "Amounts", "Caves", "Blocks", "Places", "Plants" };
 
 	private static readonly double[] Rates = Keys.Select(_ => 1.0).ToArray();
 	private static readonly HashSet<MethodBase> Edited = new();
@@ -77,9 +116,10 @@ public class AmountRates : ModSystem
 	{
 		try
 		{
-			// Presets saved before this setting existed have no "Amounts" section
-			if (OverhauledWorldGenConfigurator.Root?["Amounts"]?[key] is JValue value)
-				return Math.Max(0, value.Value<double>());
+			// Presets saved before a setting existed do not have it
+			foreach (string group in Groups)
+				if (OverhauledWorldGenConfigurator.Root?[group]?[key] is JValue value)
+					return Math.Max(0, value.Value<double>());
 		}
 		catch (Exception)
 		{
@@ -93,6 +133,11 @@ public class AmountRates : ModSystem
 	{
 		foreach (GenPass pass in tasks)
 		{
+			// Vanilla adds one to these amounts, after the multiplication
+			if (pass.Name is "Hives" && Rate("Hives") == 0 || pass.Name is "Oasis" && Rate("Oases") == 0 ||
+			    pass.Name is "Living Trees" && Rate("LivingTrees") == 0)
+				pass.Disable();
+
 			if (pass is not PassLegacy || !ModCompatibility.IsVanillaPass(pass) ||
 			    ModCompatibility.PassMethod(pass) is not { } method || Edited.Contains(method))
 				continue;
@@ -106,6 +151,13 @@ public class AmountRates : ModSystem
 				(_, string densityKey, Func<double, bool> isAmount) = DensityPasses[index];
 				int id = Array.IndexOf(Keys, densityKey);
 				Edit(method, il => ScaleDensities(il, id, isAmount), pass.Name);
+				if (pass.Name == "Mount Caves")
+					Edit(method, il => new ILCursor(il).EmitDelegate(MakeRoomForMountains), pass.Name);
+			}
+			else if (DivisorPasses.TryGetValue(pass.Name, out (string key, int divisor) divided))
+			{
+				int id = Array.IndexOf(Keys, divided.key);
+				Edit(method, il => ScaleDivisions(il, id, divided.divisor), pass.Name);
 			}
 			else if (LoopBoundPasses.TryGetValue(pass.Name, out string? loopKey))
 			{
@@ -131,6 +183,30 @@ public class AmountRates : ModSystem
 		cursor.EmitCall(typeof(AmountRates).GetMethod(nameof(Rate), new[] { typeof(int) })!);
 		cursor.EmitMul();
 		cursor.EmitConvI4();
+	}
+
+	private static void ScaleDivisions(ILContext il, int id, int divisor)
+	{
+		ILCursor cursor = new(il);
+		int count = 0;
+		while (cursor.TryGotoNext(MoveType.After, i => i.MatchLdsfld<Main>(nameof(Main.maxTilesX)),
+			       i => i.MatchLdcI4(divisor), i => i.MatchDiv()))
+		{
+			EmitScaleInt(cursor, id);
+			count++;
+		}
+
+		Report(il, count);
+	}
+
+	/// <summary>Vanilla has room for 30 mountains, and does not check it</summary>
+	private static void MakeRoomForMountains()
+	{
+		int count = (int)(Main.maxTilesX * 0.0015 * Rate("MountainCaves")) + 1; // Half more in remix worlds
+		if (count <= GenVars.mCaveX.Length)
+			return;
+		Array.Resize(ref GenVars.mCaveX, count);
+		Array.Resize(ref GenVars.mCaveY, count);
 	}
 
 	private static void ScaleLoopBounds(ILContext il, int id)
@@ -211,12 +287,22 @@ public class AmountRates : ModSystem
 	{
 		ILCursor cursor = new(il);
 		MethodInfo rate = typeof(AmountRates).GetMethod(nameof(Rate), new[] { typeof(int) })!;
+		int count = 0;
 		while (cursor.TryGotoNext(MoveType.After, i => i.MatchLdcR8(out double value) && isAmount(value)))
 		{
 			cursor.EmitLdcI4(id);
 			cursor.EmitCall(rate);
 			cursor.EmitMul();
+			count++;
 		}
+
+		Report(il, count);
+	}
+
+	private static void Report(ILContext il, int count)
+	{
+		if (count == 0)
+			BigWorldMod.Instance.Logger.Warn($"Amounts: no amount found in {il.Method.Name}, it keeps its vanilla amount");
 	}
 
 	public override void SaveWorldData(TagCompound tag)
@@ -232,7 +318,8 @@ public class AmountRates : ModSystem
 			Rates[Array.IndexOf(Keys, key)] = tag.TryGet(key + "Rate", out double rate) ? rate : 1;
 	}
 
-	public override void OnWorldUnload()
+	/// <inheritdoc cref="Underworld.ClearWorld" />
+	public override void ClearWorld()
 	{
 		Array.Fill(Rates, 1.0);
 	}

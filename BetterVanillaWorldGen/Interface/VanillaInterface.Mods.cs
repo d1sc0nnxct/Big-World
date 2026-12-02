@@ -21,9 +21,10 @@ public partial class VanillaInterface // Yes, I know, bad name...
 				Type? sulphurousSea = mod.GetType("CalamityMod.World.SulphurousSea");
 				if (sulphurousSea == null)
 					return;
-				SulphurousSeaBiomeWidth = new PropertyAccessor<int>(sulphurousSea, "BiomeWidth");
+				PropertyAccessor<int> biomeWidth = new(sulphurousSea, "BiomeWidth");
+				SulphurousSeaBiomeWidth = biomeWidth;
 
-				Enabled = true;
+				Enabled = biomeWidth.PropertyInfo?.PropertyType == typeof(int);
 			}
 		}
 	}

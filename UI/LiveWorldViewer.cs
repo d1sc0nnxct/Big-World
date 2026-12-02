@@ -242,7 +242,7 @@ public static class MapReader
 					return;
 				for (int y = 0; y < part.Height; y++)
 				{
-					MapTile? tile = Read(column * Size + part.X + x, row * Size + part.Y + y);
+					MapTile? tile = Read(column * Size + part.X + x, row * Size + part.Y + y, false);
 					MapTile value = tile.GetValueOrDefault();
 					pixels[y * part.Width + x] = tile == null ? Color.Transparent : MapHelper.GetMapTileXnaColor(ref value);
 				}
@@ -288,7 +288,8 @@ public static class MapReader
 		}
 	}
 
-	public static MapTile? Read(int x, int y)
+	/// <param name="modCode">Mods choose between the colors of their tiles with code of their own, for the main thread</param>
+	public static MapTile? Read(int x, int y, bool modCode = true)
 	{
 		if (x < 0 || y < 0 || x >= Main.maxTilesX || y >= Main.maxTilesY)
 			return null;
@@ -296,6 +297,12 @@ public static class MapReader
 		y = Math.Clamp(y, EdgeMargin, Main.maxTilesY - EdgeMargin - 1);
 		try
 		{
+			Tile tile = Main.tile[x, y];
+			if (!modCode && tile.HasTile && tile.TileType >= TileID.Count && MapHelper.tileLookup[tile.TileType] is > 0 and var color)
+				return MapTile.Create(color, byte.MaxValue, tile.TileColor);
+			if (!modCode && !tile.HasTile && tile.LiquidAmount <= 32 && tile.WallType >= WallID.Count &&
+			    MapHelper.wallLookup[tile.WallType] is > 0 and var wallColor)
+				return MapTile.Create(wallColor, byte.MaxValue, tile.WallColor);
 			return MapHelper.CreateMapTile(x, y, byte.MaxValue);
 		}
 		catch (Exception)

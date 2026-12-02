@@ -35,7 +35,10 @@ public class WorldSettings
 		if (BaseY > 0)
 			Params.SizeY = BaseY;
 		if (BaseX > 0 || BaseY > 0)
+		{
+			Params.ClampSize();
 			ApplySize();
+		}
 
 		BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator?.Dispose();
 		BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator = new VanillaWorldGenConfigurator();
@@ -131,6 +134,8 @@ public class WorldSettings
 			Main.maxTilesX = Params.SizeX;
 			Main.maxTilesY = Params.SizeY;
 		}
+
+		WideWorldPoints.Check();
 
 		if (8400 < Main.maxTilesX || 2400 < Main.maxTilesY)
 		{

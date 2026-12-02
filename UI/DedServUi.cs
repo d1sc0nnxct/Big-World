@@ -1,3 +1,5 @@
+using System.Threading.Tasks;
+
 namespace BigWorld.UI;
 
 public static class DedServUi
@@ -20,7 +22,7 @@ public static class DedServUi
 			DedServPrint(showHidden, ref errorMessage);
 
 			// null: no console input (headless host, redirected stdin), so keep the current selection instead of crashing
-			string? s = Console.ReadLine();
+			string? s = ReadLine();
 			switch (s)
 			{
 				case "h":
@@ -41,6 +43,18 @@ public static class DedServUi
 		}
 
 		return orig(name, cloudSave, gamemode);
+	}
+
+	/// <summary>
+	/// With -autocreate there may be nobody to answer: the selection is kept after a minute.
+	/// shortcut: the read left waiting takes the first console command, poll Console.KeyAvailable if that matters
+	/// </summary>
+	private static string? ReadLine()
+	{
+		if (!Main.autoGen)
+			return Console.ReadLine();
+		Task<string?> line = Task.Run(Console.ReadLine);
+		return line.Wait(TimeSpan.FromMinutes(1)) ? line.Result : null;
 	}
 
 	public static void DedServPrint(bool showHidden, ref string errorMessage)

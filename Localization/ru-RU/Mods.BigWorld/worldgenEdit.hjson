@@ -40,6 +40,18 @@
       "ExposedGems": "Самоцветы на стенах",
       "Chlorophyte": "Плотность хлорофита",
       "ChlorophyteTooltip": "Насколько густо хлорофит может расти в хардмоде."
+    },
+    "Caves": {
+      "Title": "Пещеры (1 = обычно)"
+    },
+    "Blocks": {
+      "Title": "Блоки (1 = обычно)"
+    },
+    "Places": {
+      "Title": "Места (1 = обычно)"
+    },
+    "Plants": {
+      "Title": "Растения и декор (1 = обычно)"
     }
   },
   "Vanilla": {
@@ -123,7 +135,34 @@
     "StandardTrackCount": "Количество обычных рельсов",
     "StandardTrackLength": "Длина обычных рельсов",
     "LongTrackCount": "Количество длинных рельсов",
-    "LongTrackLength": "Длина длинных рельсов"
+    "LongTrackLength": "Длина длинных рельсов",
+    "SmallHoles": "Небольшие пустоты",
+    "DirtLayerCaves": "Пещеры земляного слоя",
+    "RockLayerCaves": "Пещеры каменного слоя",
+    "SurfaceCaves": "Пещеры на поверхности",
+    "Tunnels": "Тоннели на поверхности",
+    "MountainCaves": "Горные пещеры",
+    "SpiderCaves": "Паучьи пещеры",
+    "CaveWalls": "Стены пещер",
+    "RocksInDirt": "Камень в земле",
+    "DirtInRocks": "Земля в камне",
+    "Clay": "Глина",
+    "SandPatches": "Участки песка",
+    "Mud": "Грязь",
+    "Silt": "Ил",
+    "Hives": "Ульи",
+    "Lakes": "Озёра",
+    "Oases": "Оазисы",
+    "LivingTrees": "Живые деревья",
+    "Altars": "Алтари демонов и Кримзона",
+    "Hellforges": "Адские горны",
+    "Webs": "Паутина",
+    "Piles": "Кучи и обломки",
+    "Trees": "Рощи деревьев",
+    "Sunflowers": "Подсолнухи",
+    "Flowers": "Участки цветов",
+    "Mushrooms": "Участки грибов",
+    "Herbs": "Травы"
   },
   "Values": {
     "True": "Да",

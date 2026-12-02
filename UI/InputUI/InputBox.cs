@@ -39,8 +39,15 @@ public abstract class InputBox<T> : OrderedUIItem
 		Append(Background);
 
 		string localization = $"{LocalizationPath}.{Name}".Replace(' ', '_');
-		if (Language.Exists(localization + "Tooltip"))
+		if (Language.Exists(localization + ".Label")) // A mod config setting
+		{
+			Tooltip = Language.GetTextValue(localization + ".Tooltip");
+			localization += ".Label";
+		}
+		else if (Language.Exists(localization + "Tooltip"))
+		{
 			Tooltip = Language.GetTextValue(localization + "Tooltip");
+		}
 
 		UIText title = new(Language.Exists(localization)
 			? Language.GetTextValue(localization)

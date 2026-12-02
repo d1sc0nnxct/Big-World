@@ -30,7 +30,7 @@ public class LowMemory : ModSystem
 	{
 		MethodInfo? save = WorldFileType.GetMethod("InternalSaveWorld", BindingFlags.Static | BindingFlags.NonPublic);
 		if (save != null)
-			Hooks.Add(new Hook(save, StreamingSave));
+			Hooks.Add(new ILHook(save, SaveEdit));
 
 		MethodInfo? load = WorldFileType.GetMethod(nameof(WorldFile.LoadWorld), new[] { typeof(bool) });
 		if (load != null)
@@ -82,14 +82,31 @@ public class LowMemory : ModSystem
 		GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
 	}
 
-	private static void StreamingSave(Action<bool, bool> orig, bool useCloudSaving, bool resetTime)
+	/// <summary>At the start of the vanilla method, so that other mods' hooks on it still run</summary>
+	private static void SaveEdit(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		ILLabel vanilla = cursor.DefineLabel();
+		cursor.EmitLdarg0();
+		cursor.EmitLdarg1();
+		cursor.EmitDelegate(StreamingSave);
+		cursor.EmitBrfalse(vanilla);
+		cursor.EmitRet();
+		cursor.MarkLabel(vanilla);
+	}
+
+	/// <summary>False for vanilla to save</summary>
+	private static bool StreamingSave(bool useCloudSaving, bool resetTime)
 	{
 		if (useCloudSaving || !BiggerThanVanilla)
-		{
-			orig(useCloudSaving, resetTime);
-			return;
-		}
+			return false;
 
+		Save(resetTime);
+		return true;
+	}
+
+	private static void Save(bool resetTime)
+	{
 		// Same steps as WorldFile.InternalSaveWorld, without holding the file in memory
 		Utils.TryCreatingDirectory(Main.WorldPath);
 		if (Main.skipMenu)

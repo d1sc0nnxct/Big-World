@@ -14,6 +14,7 @@ public class ModifiedWorld : ModSystem
 	public override void OnModLoad()
 	{
 		OptionHelper.InitializeDict(Mod);
+		BigWorldMod.Instance.RunEarlyCalls();
 		LoadWeights();
 	}
 
@@ -110,8 +111,11 @@ public class ModifiedWorld : ModSystem
 		// world flags. Without it a typed "for the worthy" / "no traps" changed the generation but the world was not
 		// marked as that seed, "5162020" was not drunk and "don't dig up" not remix. Same flags as vanilla, without
 		// vanilla's re-randomized seed.
-		WorldGen.remixWorldGen |= WorldGen.tempRemixWorldGen;
-		WorldGen.tenthAnniversaryWorldGen |= WorldGen.tempTenthAnniversaryWorldGen;
+		// They are set, not added to: they can still be on from the last world (dedicated server).
+		WorldGen.remixWorldGen = WorldGen.tempRemixWorldGen;
+		WorldGen.tenthAnniversaryWorldGen = WorldGen.tempTenthAnniversaryWorldGen;
+		WorldGen.drunkWorldGen = false;
+		WorldGen.drunkWorldGenText = false;
 		int seed = Main.ActiveWorldFileData.Seed;
 		if (seed == 5162020 || WorldGen.everythingWorldGen)
 		{

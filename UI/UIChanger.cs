@@ -63,8 +63,9 @@ public class UIChanger
 					// Same behaviour as tModLoader's own world generation callback
 					Utils.ShowFancyErrorMessage(Language.GetTextValue("tModLoader.WorldGenError") + "\n" + exception, 0);
 				}
-			}) { Name = "WorldGen" };
+			}) { Name = "WorldGen", IsBackground = true };
 			Thread.Start();
+			Thread.Join(); // The task of CreateNewWorld ends with the generation, like in vanilla
 		}
 		else
 		{
@@ -108,10 +109,20 @@ public class UIChanger
 			self.Append(timer);
 			timer.VAlign = 0.7f;
 			timer.HAlign = 0.5f;
+			UITextPanel<string> logButton = StuckWatch.LogButton(26f);
 			timer.OnUpdate += _ =>
 			{
-				if (TimeRemaining() is { } text)
+				StuckWatch.Report? stuck = StuckWatch.Current;
+				if (stuck != null)
+					timer.SetText($"{stuck.Title}\n\n{stuck.Reason}");
+				else if (TimeRemaining() is { } text)
 					timer.SetText(text);
+				timer.VAlign = stuck != null ? 0.65f : 0.7f;
+				timer.Height.Pixels = stuck != null ? 110f : 0f; // Else the button is outside and gets no clicks
+				if (stuck == null)
+					logButton.Remove();
+				else if (logButton.Parent == null)
+					timer.Append(logButton);
 				timer.Recalculate();
 			};
 			timer.Recalculate();
@@ -218,14 +229,16 @@ public class UIChanger
 		UIImage eye = new(TextureAssets.InventoryTickOn)
 			{ HAlign = 0.5f, VAlign = 0.5f, ImageScale = 1.6f, IgnoresMouseInteraction = true, Color = EyeColor() };
 		button.Append(eye);
-		button.SetCurrentOption(WorldgenSettings.Instance.LiveViewer);
+		button.OnUpdate += _ => // Also changed in Big World Settings
+		{
+			eye.Color = EyeColor();
+			button.SetCurrentOption(WorldgenSettings.Instance.LiveViewer);
+		};
 		button.OnLeftClick += (_, _) =>
 		{
 			SoundEngine.PlaySound(SoundID.MenuTick);
 			WorldgenSettings.Instance.LiveViewer = !WorldgenSettings.Instance.LiveViewer;
 			WorldgenSettings.Instance.SaveChanges();
-			eye.Color = EyeColor();
-			button.SetCurrentOption(WorldgenSettings.Instance.LiveViewer);
 		};
 		button.OnMouseOver += (_, _) => Description.SetText(Language.GetTextValue("Mods.BigWorld.Viewer.Eye"));
 		button.OnMouseOut += self.ClearOptionDescription;

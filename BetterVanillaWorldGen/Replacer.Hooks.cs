@@ -23,7 +23,9 @@ public static partial class Replacer
 
 	public static void WorldgenReplace()
 	{
+		WorldgenUnreplace(); // If the last generation failed before its end
 		MapRelated.CheckBounds(false);
+		VanillaArrays.MakeRoom();
 		if (GameVersion.OverhaulActive)
 		{
 			OverhaulHooksApplied = true;

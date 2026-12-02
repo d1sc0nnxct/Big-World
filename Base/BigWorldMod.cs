@@ -49,7 +49,7 @@ public class BigWorldMod : Mod
 		On_UIWorldSelect.OnInitialize += UIChanger.DeleteAllButLast;
 #endif
 
-		IL_WorldGen.GenerateWorld += ModifiedWorld.OverrideWorldOptions;
+		TryEdit("WorldGen.GenerateWorld", () => IL_WorldGen.GenerateWorld += ModifiedWorld.OverrideWorldOptions);
 		On_WorldFile.CreateMetadata += DedServUi.DedServOptions;
 
 		On_UIWorldLoad.ctor += UIChanger.AddCancel;
@@ -67,9 +67,32 @@ public class BigWorldMod : Mod
 
 		IL_WorldGen.MakeDungeon += DrunkOptions.CrimruptionChest;
 
-		IL_WaterfallManager.FindWaterfalls += WaterfallFix.FixWaterfalls;
+		TryEdit("WaterfallManager.FindWaterfalls", () => IL_WaterfallManager.FindWaterfalls += WaterfallFix.FixWaterfalls);
 
 		HalloweenCommon.Setup();
+	}
+
+	/// <summary>Code that does not look like vanilla's any more, because of another mod, is not worth failing to load for</summary>
+	private void TryEdit(string name, Action edit)
+	{
+		try
+		{
+			edit();
+		}
+		catch (Exception exception)
+		{
+			Logger.Warn($"{name} was changed by another mod, Big World's edit is skipped", exception);
+		}
+	}
+
+	private readonly List<object[]> EarlyCalls = new();
+
+	/// <summary>Calls made before the options were loaded</summary>
+	public void RunEarlyCalls()
+	{
+		foreach (object[] args in EarlyCalls)
+			Call(args);
+		EarlyCalls.Clear();
 	}
 
 	public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -79,6 +102,12 @@ public class BigWorldMod : Mod
 
 	public override object? Call(params object[] args)
 	{
+		if (OptionHelper.OptionDict is null) // Another mod loading before this one
+		{
+			EarlyCalls.Add(args);
+			return null;
+		}
+
 		int argCount = args.Length;
 		if (argCount >= 1 && args[0] is string command)
 			switch (command)
@@ -100,38 +129,8 @@ public class BigWorldMod : Mod
 				{
 					if (args[1] is string modName && args[2] is string optionName)
 					{
-						bool hidden = argCount is 4 or 5 && (args[3] is true || args[4] is true);
-						Option? parent = null;
-						if (argCount is 4 or 5)
-						{
-							string? parentNames = null;
-							if (args[3] is string)
-								parentNames = args[3] as string;
-							else if (args[4] is string)
-								parentNames = args[4] as string;
-							if (parentNames != null)
-								parent = parentNames.Split('.').Aggregate(parent,
-									(current, parentName) =>
-										current is null
-											? OptionHelper.OptionDict[parentName]
-											: current.Children.Find(option => option.Name == parentName));
-						}
-
-						if (parent is null)
-							OptionHelper.OptionDict.Add(optionName, new Option
-							{
-								ModName = modName,
-								Name = optionName,
-								Hidden = hidden
-							});
-						else
-							parent.Children.Add(new Option
-							{
-								ModName = modName,
-								Name = optionName,
-								Hidden = hidden,
-								Parent = parent
-							});
+						OptionHelper.Register(modName, optionName, args.Skip(3).OfType<bool>().FirstOrDefault(),
+							args.Skip(3).OfType<string>().FirstOrDefault());
 					}
 				}
 					break;

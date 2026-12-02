@@ -28,6 +28,11 @@ public class EditableText<T> : FocusElement where T : IConvertible, IComparable
 	public override void Unfocus()
 	{
 		base.Unfocus();
+		if (CurrentContent == DisplayText) // Not edited: other mods' values can be out of the limits
+		{
+			CurrentContent = null;
+			return;
+		}
 
 		Type type = typeof(T);
 		Type[] types = { typeof(string), typeof(T).MakeByRefType() };

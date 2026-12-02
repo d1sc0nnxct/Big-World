@@ -171,6 +171,8 @@ public class PassControl : ModSystem
 		TimeSpan start = UIChanger.Stopwatch.Elapsed; // Does not run during pauses
 		State result = State.Done;
 		InPass = true;
+		StuckWatch.Enter(entry.Pass);
+		CalamityFixes.Forget();
 		try
 		{
 			entry.Pass.Apply(progress, entry.Configuration);
@@ -242,6 +244,7 @@ public class PassControl : ModSystem
 		if (!InPass || Thread.CurrentThread != UIChanger.WorldgenThread)
 			return;
 
+		CheckAbort();
 		while (Paused && !IgnorePause && !SkipRequested && Current >= SkipTo)
 		{
 			CheckAbort();
@@ -251,8 +254,7 @@ public class PassControl : ModSystem
 		Resume();
 		if (!SkipRequested && Current >= SkipTo)
 			return;
-		SkipRequested = false;
-		throw new SkipException();
+		throw new SkipException(); // Each time until the pass ends: it can catch exceptions
 	}
 
 	private static void Wait()

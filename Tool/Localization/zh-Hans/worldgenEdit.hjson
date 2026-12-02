@@ -40,6 +40,18 @@
       "ExposedGems": "墙上的宝石",
       "Chlorophyte": "叶绿矿密度",
       "ChlorophyteTooltip": "困难模式中叶绿矿生长的最大密度。"
+    },
+    "Caves": {
+      "Title": "洞穴（1 = 正常）"
+    },
+    "Blocks": {
+      "Title": "方块（1 = 正常）"
+    },
+    "Places": {
+      "Title": "地点（1 = 正常）"
+    },
+    "Plants": {
+      "Title": "植物与装饰（1 = 正常）"
     }
   },
   "TerrainPass": {},
@@ -124,7 +136,34 @@
     "StandardTrackCount": "普通矿车轨道数量",
     "StandardTrackLength": "普通矿车轨道长度",
     "LongTrackCount": "长矿车轨道数量",
-    "LongTrackLength": "长矿车轨道长度"
+    "LongTrackLength": "长矿车轨道长度",
+    "SmallHoles": "小洞",
+    "DirtLayerCaves": "土层洞穴",
+    "RockLayerCaves": "岩层洞穴",
+    "SurfaceCaves": "地表洞穴",
+    "Tunnels": "地表隧道",
+    "MountainCaves": "山洞",
+    "SpiderCaves": "蜘蛛洞",
+    "CaveWalls": "洞穴墙",
+    "RocksInDirt": "土中石块",
+    "DirtInRocks": "石中土块",
+    "Clay": "粘土",
+    "SandPatches": "沙块",
+    "Mud": "泥块",
+    "Silt": "泥沙",
+    "Hives": "蜂巢",
+    "Lakes": "湖泊",
+    "Oases": "绿洲",
+    "LivingTrees": "生命树",
+    "Altars": "恶魔祭坛与猩红祭坛",
+    "Hellforges": "地狱熔炉",
+    "Webs": "蛛网",
+    "Piles": "杂物堆",
+    "Trees": "树林",
+    "Sunflowers": "向日葵",
+    "Flowers": "花丛",
+    "Mushrooms": "蘑菇丛",
+    "Herbs": "草药"
   },
   "Values": {
     "True": "是",

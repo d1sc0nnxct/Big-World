@@ -1,25 +1,32 @@
-A fork of Advanced World Gen by Ishigh: variations on world generation, from tiny worlds to very large ones, that stay close to vanilla. Do not enable it together with Advanced World Gen. Worlds made with Advanced World Gen can be opened with this mod.
+(It's a)Big World.
 
-Click "Big World Settings" under the world sizes when you create a world:
- * Custom world sizes, with presets, a memory estimate and warnings before something that will not work
- * Every secret seed and its parts as options you can combine, plus new ones: Santa, Spooky, Evil, Random, Entropy, Opposite...
- * Beach, dungeon and temple sizes, ores, amounts of chests, traps, pots, statues and more
- * Import, export or randomize your settings
+A fork of Advanced World Gen by Ishigh1: do not enable both. 
+Worlds made with it can be opened.
 
-Live world generation viewer: press the eye button next to "Big World Settings" to see the world while it generates. You can zoom and drag it like the map, pause, skip, repeat or disable steps and see the remaining time.
+Custom world sizes, combinable seeds and a live view of world generation.
 
-Worldgen overhaul, optional, in the mod config: faster generation and several fixes, especially on large worlds. Very wide worlds need it. If a vanilla step is changed by another mod, that mod's changes are kept.
+This mod is built to be innately more compatible with other world gen mods.
 
-Worlds taller than Large get a taller underworld. This can be turned off in the mod config.
+Click "Big World Settings" when you create a world:
+ * World size, structures, ores and amounts
+ * Every secret seed and its parts as options, plus new ones
+ * Import, export, presets and random settings
 
-If a world does not generate with other mods:
- * A mod may not support the size, try one closer to vanilla
- * A seed option may not work with your mods
- * Try with the worldgen overhaul off (or on)
- * Report it with your client.log on GitHub
+The eye button next to it shows the world while it generates, with controls to pause, skip or repeat steps.
 
-Ratios of width and height far from vanilla can look weird. Wide worlds and large sizes need a lot of memory.
+In the mod config: a faster worldgen overhaul, needed for very wide worlds, and a taller underworld on tall worlds.
 
-Credits: Ishigh (Advanced World Gen), Exterminator (code), Math!EW! (icon), Ved-s (Russian translation), Kalluj (Chinese translation)
-Source code: https://github.com/d1sc0nnxct/Big-World
-Original mod: https://github.com/Ishigh1/AdvancedWorldGen
+If a world does not generate, try a size closer to vanilla or fewer seed options, then report it on GitHub with your client.log. Big worlds need a lot of memory.
+
+Made with AI
+because no one was doing anything.
+
+im using this icon because i didn't make a new one yet.
+no im not going to generate one.
+
+put your suggestions/bug reports here or in the github.
+
+Credits: Ishigh (original mod), Exterminator (code), Math!EW! (icon), Ved-s (Russian), Kalluj (Chinese)
+Source: https://github.com/d1sc0nnxct/Big-World
+Original Mod: https://steamcommunity.com/sharedfiles/filedetails/?id=2562968836
+Original Source: https://github.com/Ishigh1/AdvancedWorldGen

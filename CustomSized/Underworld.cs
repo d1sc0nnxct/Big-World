@@ -1,3 +1,7 @@
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
+
 namespace BigWorld.CustomSized;
 
 /// <summary>
@@ -11,8 +15,8 @@ namespace BigWorld.CustomSized;
 /// rooms. Each world saves its depth, so changing the setting never alters existing worlds.
 /// <para />
 /// When another mod replaces or hooks the vanilla underworld generation, the world keeps the vanilla 200 tiles so
-/// their underworld is not stretched under them. Mods that write <c>maxTilesY - 200</c> themselves still use the vanilla
-/// band.
+/// their underworld is not stretched under them. The fixed distances from the bottom that other mods and the vanilla
+/// gameplay write themselves (<c>maxTilesY - 200</c>) are moved with the underworld, see <see cref="ShiftConstants" />.
 /// </summary>
 public class Underworld : ModSystem
 {
@@ -21,6 +25,14 @@ public class Underworld : ModSystem
 
 	/// <summary>Constants at least this far from the bottom are the hell ceiling / overall height, smaller ones terrain</summary>
 	private const int CeilingDistance = 150;
+
+	/// <summary>
+	/// Distances from the bottom of the world in gameplay code and other mods: below Terrain they are the edge of the
+	/// world, up to Roof the floor of the underworld, up to Max its roof or a place above it
+	/// </summary>
+	private const int TerrainDistance = 60, RoofDistance = 175, MaxDistance = 500;
+
+	private const int VanillaMinDistance = 190, VanillaMaxDistance = 350;
 
 	/// <summary>Underworld height of the world being generated or played</summary>
 	public static int Depth = VanillaDepth;
@@ -33,6 +45,8 @@ public class Underworld : ModSystem
 	private static readonly FieldInfo? LegacyMethodField =
 		typeof(PassLegacy).GetField("_method", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 
+	private static readonly FieldInfo Height = typeof(Main).GetField(nameof(Main.maxTilesY))!;
+
 	private static MethodInfo? Getter;
 	private static bool Redirected;
 
@@ -44,6 +58,7 @@ public class Underworld : ModSystem
 			return;
 		Redirected = true;
 		RedirectVanillaCallers(Getter);
+		ShiftMods(Getter);
 	}
 
 	public static int DepthFor(int maxTilesY)
@@ -66,6 +81,19 @@ public class Underworld : ModSystem
 	public static int ScaleTerrain(int distance)
 	{
 		return distance * (Depth + VanillaDepth) / (2 * VanillaDepth);
+	}
+
+	/// <summary>A fixed distance from the bottom: the roof moves by the added height, the floor by a quarter of it
+	/// (the growth of the vanilla terrain 100 tiles from the bottom). Not a scale: what is built there keeps its size</summary>
+	public static int Shift(int distance)
+	{
+		return (int)Shift((double)distance);
+	}
+
+	public static double Shift(double distance)
+	{
+		int added = Depth - VanillaDepth;
+		return distance + (distance < RoofDistance ? added / 4 : added);
 	}
 
 	public override void Load()
@@ -166,6 +194,16 @@ public class Underworld : ModSystem
 		return null;
 	}
 
+	/// <summary>
+	/// Before a world is generated or loaded. Not in OnWorldUnload: a world that was only generated is not unloaded, and
+	/// LoadWorldData is not called for worlds without saved data. Clients receive the depth before the world is cleared.
+	/// </summary>
+	public override void ClearWorld()
+	{
+		if (Main.netMode != NetmodeID.MultiplayerClient)
+			Depth = VanillaDepth;
+	}
+
 	public override void OnWorldUnload()
 	{
 		Depth = VanillaDepth;
@@ -194,63 +232,256 @@ public class Underworld : ModSystem
 
 	/// <summary>
 	/// Finds the vanilla methods that call Main.UnderworldLayer by scanning their IL for that call, and makes them call
-	/// <see cref="Layer" />.
+	/// <see cref="Layer" />. Outside of world generation, their own distances (hell enemies, Wall of Flesh, background)
+	/// are moved too.
 	/// </summary>
 	private static void RedirectVanillaCallers(MethodInfo getter)
 	{
 		Stopwatch stopwatch = Stopwatch.StartNew();
-		int token = getter.MetadataToken;
-		byte[] pattern = { 0x28, (byte)token, (byte)(token >> 8), (byte)(token >> 16), (byte)(token >> 24) };
-		MethodInfo layer = typeof(Underworld).GetProperty(nameof(Layer))!.GetGetMethod()!;
-		System.Collections.Concurrent.ConcurrentBag<MethodInfo> callers = new();
-		System.Threading.Tasks.Parallel.ForEach(typeof(Main).Assembly.GetTypes(), type =>
-		{
-			if (type.ContainsGenericParameters)
-				return;
-			foreach (MethodInfo method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
-			                                              BindingFlags.Static | BindingFlags.Instance |
-			                                              BindingFlags.DeclaredOnly))
-			{
-				if (method == getter || method.ContainsGenericParameters || method.IsAbstract)
-					continue;
-				try
-				{
-					byte[]? il = method.GetMethodBody()?.GetILAsByteArray();
-					if (il != null && il.AsSpan().IndexOf(pattern) >= 0)
-						callers.Add(method);
-				}
-				catch
-				{
-					// Methods without a readable body are not callers
-				}
-			}
-		});
+		byte[] call = Instruction(0x28, getter.MetadataToken), height = Instruction(0x7E, Height.MetadataToken);
+		List<MethodBase> callers = Find(typeof(Main).Assembly, (method, il) =>
+			method != getter && (il.AsSpan().IndexOf(call) >= 0 ||
+			                     ShiftedVanilla(method) &&
+			                     HasDistance(il, height, VanillaMinDistance, VanillaMaxDistance)));
 		long scanned = stopwatch.ElapsedMilliseconds;
 
+		int count = HookAll(callers, (context, method) =>
+		{
+			if (ShiftedVanilla(method))
+				ShiftConstants(context, VanillaMinDistance, VanillaMaxDistance);
+			RedirectCalls(context, getter);
+		});
+
+		BigWorldMod.Instance.Logger.Info(
+			$"Taller underworld: {count} vanilla methods use the underworld height (scan {scanned} ms, edits {stopwatch.ElapsedMilliseconds - scanned} ms)");
+	}
+
+	private static byte[] Instruction(byte code, int token)
+	{
+		return new[] { code, (byte)token, (byte)(token >> 8), (byte)(token >> 16), (byte)(token >> 24) };
+	}
+
+	private static void RedirectCalls(ILContext il, MethodInfo getter)
+	{
+		MethodInfo layer = typeof(Underworld).GetProperty(nameof(Layer))!.GetGetMethod()!;
+		ILCursor cursor = new(il);
+		while (cursor.TryGotoNext(MoveType.Before, i => i.MatchCall(getter)))
+			cursor.Next!.Operand = il.Import(layer);
+	}
+
+	/// <summary>Vanilla generation is handled by <see cref="ScaleConstants" /> and the overhauled passes</summary>
+	private static bool ShiftedVanilla(MethodBase method)
+	{
+		string type = method.DeclaringType!.FullName!;
+		return method.Name == nameof(WorldGen.AddBuriedChest) ||
+		       !type.StartsWith("Terraria.WorldGen") && !type.StartsWith("Terraria.WorldBuilding") &&
+		       !type.StartsWith("Terraria.GameContent.Biomes") && !type.StartsWith("Terraria.GameContent.Generation");
+	}
+
+	/// <summary>
+	/// Moves the distances written in other mods, in generation and in gameplay, and redirects their calls of
+	/// Main.UnderworldLayer, which can be inlined too
+	/// </summary>
+	private static void ShiftMods(MethodInfo getter)
+	{
+		foreach (Mod mod in ModLoader.Mods)
+		{
+			if (mod is BigWorldMod || mod.Code == null || mod.Code == typeof(Main).Assembly)
+				continue;
+			Stopwatch stopwatch = Stopwatch.StartNew();
+			(int callToken, int heightToken) = Tokens(mod);
+			if (callToken == 0 && heightToken == 0)
+				continue;
+			byte[] call = Instruction(0x28, callToken), height = Instruction(0x7E, heightToken);
+			int count = HookAll(
+				Find(mod.Code, (_, il) => callToken != 0 && il.AsSpan().IndexOf(call) >= 0 ||
+				                          heightToken != 0 && HasDistance(il, height, TerrainDistance, MaxDistance)),
+				(context, _) =>
+				{
+					ShiftConstants(context, TerrainDistance, MaxDistance);
+					RedirectCalls(context, getter);
+				});
+			if (count > 0)
+				BigWorldMod.Instance.Logger.Info(
+					$"Taller underworld: {count} methods of {mod.Name} follow it ({stopwatch.ElapsedMilliseconds} ms)");
+		}
+	}
+
+	/// <summary>
+	/// What the IL of another mod calls Main.UnderworldLayer and Main.maxTilesY, 0 when not used. Read from the metadata:
+	/// resolving the tokens one by one fails for those of mods that are not enabled, and each failure is logged.
+	/// </summary>
+	private static (int call, int height) Tokens(Mod mod)
+	{
+		if (mod.GetFileBytes(mod.Name + ".dll") is not { } file)
+			return default;
+		using PEReader pe = new(new MemoryStream(file));
+		MetadataReader reader = pe.GetMetadataReader();
+		int call = 0, height = 0;
+		foreach (MemberReferenceHandle handle in reader.MemberReferences)
+		{
+			MemberReference member = reader.GetMemberReference(handle);
+			if (member.Parent.Kind != HandleKind.TypeReference)
+				continue;
+			TypeReference type = reader.GetTypeReference((TypeReferenceHandle)member.Parent);
+			if (!reader.StringComparer.Equals(type.Name, nameof(Main)) ||
+			    !reader.StringComparer.Equals(type.Namespace, nameof(Terraria)))
+				continue;
+			if (reader.StringComparer.Equals(member.Name, "get_" + nameof(Main.UnderworldLayer)))
+				call = MetadataTokens.GetToken(handle);
+			else if (reader.StringComparer.Equals(member.Name, nameof(Main.maxTilesY)))
+				height = MetadataTokens.GetToken(handle);
+		}
+
+		return (call, height);
+	}
+
+	private static List<MethodBase> Find(Assembly assembly, Func<MethodBase, byte[], bool> wanted)
+	{
+		Type?[] types;
+		try
+		{
+			types = assembly.GetTypes();
+		}
+		catch (ReflectionTypeLoadException exception)
+		{
+			types = exception.Types; // Types made for a mod that is not enabled are null
+		}
+
+		System.Collections.Concurrent.ConcurrentBag<MethodBase> found = new();
+		System.Threading.Tasks.Parallel.ForEach(types, type =>
+		{
+			if (type == null || type.ContainsGenericParameters)
+				return;
+			try
+			{
+				foreach (MethodInfo method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
+				                                              BindingFlags.Static | BindingFlags.Instance |
+				                                              BindingFlags.DeclaredOnly))
+				{
+					if (method.ContainsGenericParameters || method.IsAbstract)
+						continue;
+					try
+					{
+						byte[]? il = method.GetMethodBody()?.GetILAsByteArray();
+						if (il != null && wanted(method, il))
+							found.Add(method);
+					}
+					catch
+					{
+						// Methods without a readable body are not callers
+					}
+				}
+			}
+			catch
+			{
+				// The type uses a mod that is not enabled
+			}
+		});
+		return found.ToList();
+	}
+
+	/// <summary>If the IL can contain what <see cref="ShiftConstants" /> edits</summary>
+	private static bool HasDistance(byte[] il, byte[] height, int min, int max)
+	{
+		for (int i = 0; i + 10 <= il.Length; i++)
+		{
+			if (!il.AsSpan(i, height.Length).SequenceEqual(height))
+				continue;
+			bool possible = il[i + 5] switch
+			{
+				0x20 => BitConverter.ToInt32(il, i + 6) is var distance && distance >= min && distance <= max, // ldc.i4
+				0x1F => il[i + 6] >= min, // ldc.i4.s
+				0x6B or 0x6C => true, // conv.r4, conv.r8
+				>= 0x0A and <= 0x0D or 0x13 or 0xFE => true, // stloc
+				_ => false
+			};
+			if (possible)
+				return true;
+		}
+
+		return false;
+	}
+
+	private static int HookAll(List<MethodBase> methods, Action<ILContext, MethodBase> edit)
+	{
 		int count = 0;
-		foreach (MethodInfo method in callers)
+		foreach (MethodBase method in methods)
 		{
 			if (!Edited.Add(method))
 				continue;
 			try
 			{
-				Hooks.Add(new ILHook(method, context =>
-				{
-					ILCursor cursor = new(context);
-					while (cursor.TryGotoNext(MoveType.Before, i => i.MatchCall(getter)))
-						cursor.Next!.Operand = context.Import(layer);
-				}));
+				Hooks.Add(new ILHook(method, context => edit(context, method)));
 				count++;
 			}
 			catch (Exception exception)
 			{
 				BigWorldMod.Instance.Logger.Debug(
-					$"Taller underworld: {method.DeclaringType?.Name}.{method.Name} not redirected: {exception.Message}");
+					$"Taller underworld: {method.DeclaringType?.Name}.{method.Name} not edited: {exception.Message}");
 			}
 		}
 
-		BigWorldMod.Instance.Logger.Info(
-			$"Taller underworld: {count} vanilla methods read the underworld height (scan {scanned} ms, edits {stopwatch.ElapsedMilliseconds - scanned} ms)");
+		return count;
+	}
+
+	/// <summary>
+	/// Wraps the constant of each <c>Main.maxTilesY - C</c> (also read from a local, or as a float) in
+	/// <see cref="Shift(int)" />. Distances smaller than the roof only where the method also reads the underworld height.
+	/// </summary>
+	private static void ShiftConstants(ILContext il, int min, int max)
+	{
+		HashSet<int> heights = new(), others = new();
+		foreach (Instruction instruction in il.Instrs)
+			if (instruction.MatchStloc(out int stored))
+				(instruction.Previous?.MatchLdsfld<Main>(nameof(Main.maxTilesY)) == true ? heights : others).Add(stored);
+			else if (instruction.MatchLdloca(out int referenced))
+				others.Add(referenced);
+		heights.ExceptWith(others);
+
+		if (min < RoofDistance && !il.Instrs.Any(i => i.MatchCall<Main>("get_" + nameof(Main.UnderworldLayer))))
+			min = RoofDistance;
+
+		MethodInfo shift = typeof(Underworld).GetMethod(nameof(Shift), new[] { typeof(int) })!;
+		MethodInfo shiftDouble = typeof(Underworld).GetMethod(nameof(Shift), new[] { typeof(double) })!;
+		ILCursor cursor = new(il);
+		foreach (Instruction instruction in il.Instrs.ToArray())
+		{
+			if (!instruction.MatchLdsfld<Main>(nameof(Main.maxTilesY)) &&
+			    !(instruction.MatchLdloc(out int loaded) && heights.Contains(loaded)))
+				continue;
+			Instruction? constant = instruction.Next;
+			if (constant != null && (constant.MatchConvR4() || constant.MatchConvR8()))
+				constant = constant.Next;
+			if (constant?.Next?.MatchSub() != true)
+				continue;
+
+			bool isFloat = false;
+			double distance;
+			if (constant.MatchLdcI4(out int whole))
+				distance = whole;
+			else if (constant.MatchLdcR8(out distance))
+				isFloat = true;
+			else if (constant.MatchLdcR4(out float single))
+				distance = single;
+			else
+				continue;
+			if (distance < min || distance > max)
+				continue;
+
+			cursor.Goto(constant, MoveType.After);
+			if (whole != 0)
+			{
+				cursor.EmitCall(shift);
+				continue;
+			}
+
+			if (!isFloat)
+				cursor.EmitConvR8();
+			cursor.EmitCall(shiftDouble);
+			if (!isFloat)
+				cursor.EmitConvR4();
+		}
 	}
 
 	private static void Edit(MethodBase? method, bool hell)

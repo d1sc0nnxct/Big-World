@@ -31,6 +31,10 @@ public static class HookMerge
 			return null;
 		}
 
+		if (editors.Count > 0)
+			BigWorldMod.Instance.Logger.Warn(
+				$"{description} is IL-edited by {string.Join(", ", editors)}, their changes are lost: \"Let other world generation mods win\" is off");
+
 		HashSet<string> detours = ModCompatibility.ForeignHookOwners(method);
 		if (detours.Count > 0)
 			BigWorldMod.Instance.Logger.Info(
