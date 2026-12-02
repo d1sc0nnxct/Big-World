@@ -1,65 +1,9 @@
-CustomSizes: {
-	SizeX: Ширина :
-	SizeY: Высота :
-	TempleMultiplier: Множитель размера Храма джунглей :
-	DungeonMultiplier: Множитель размера Данжа :
-	BeachMultiplier: Множитель размера пляжа :
-	// ScaledBeaches: Scale beaches with the world size
-	// EditTerrainPass: Edit the terrain during generation
-	// TerrainType: Terrain type
-	// TempleMultiplierTooltip: 1 is the normal size, 2 is twice as big.
-	// DungeonMultiplierTooltip: 1 is the normal size, 2 is twice as big.
-	// DungeonBrickColor: Dungeon brick
-	// BeachMultiplierTooltip: 1 is the normal size. Oceans get deeper along with it.
-	// EditTerrainPassTooltip: Pauses the generation to let you change the terrain.
-	// Copper: Copper tier
-	// Iron: Iron tier
-	// Silver: Silver tier
-	// Gold: Gold tier
-	// Cobalt: Cobalt tier
-	// Mythril: Mythril tier
-	// Adamantite: Adamantite tier
-}
-
-Overhauled: {
-	// Evil.Title: Evil biomes
-
-	SkyIslands: {
-		// Title: Sky islands
-		// Size: Island and lake size
-		// SizeTooltip: 1 is the normal size, 2 is twice as big.
-	}
-
-	// Desert.Title: Desert
-
-	Amounts: {
-		// Title: Amounts (1 = normal)
-		// AltarOres: Ores from smashing altars
-		// Gems: Gems in stone
-		// ExposedGems: Gems on walls
-		// Chlorophyte: Chlorophyte density
-		// ChlorophyteTooltip: How dense chlorophyte can grow in hardmode.
-	}
-}
-
-TerrainPass: {
-}
-
-Vanilla: {
-	"Passes['Micro_Biomes']": {
-		CorruptionPitCount: {
-			// Min: Minimum number of corruption pits in a biome
-			// Max: Maximum number of corruption pits in a biome
-			// ScaleWith: Scale the number of corruption pits with :
-		}
-	}
-}
-
-// Configs.WorldgenSettings.DisplayName: Big World Settings
-
-Items: {
-	CorruptionOrb: {
-		// DisplayName: Corruption Orb
-		// Tooltip: ""
-	}
+﻿{
+  "CustomSizes": {
+    "SizeX": "Ширина :",
+    "SizeY": "Высота :",
+    "TempleMultiplier": "Множитель размера Храма джунглей :",
+    "DungeonMultiplier": "Множитель размера Данжа :",
+    "BeachMultiplier": "Множитель размера пляжа :"
+  }
 }

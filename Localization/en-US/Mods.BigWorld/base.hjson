@@ -1,107 +1,69 @@
-Exceptions.RockUnderHell: Not high enough world !
-
-Config: {
-	FasterWorldgen: {
-		Label: Overhauled Worldgen
-		Tooltip:
-			'''
-			Tweaks the worldgen so it is faster and more adapted to custom sized worlds.
-			Worlds smaller than 4200 x ... can't be generated without it.
-			'''
-	}
-
-	SaveOnFail: {
-		Label: Save on failed worldgen
-		Tooltip: If the worldgen fails or is aborted, saves it anyway.
-	}
-
-	ZenithEnabler: {
-		Label: Enable other options with Zenith
-		Tooltip: Enables Drunk, Don't Starve, For The Worthy, No Traps and Remix options when enabling Zenith.
-	}
-
-	AccurateTimePrediction: {
-		Label: Accurate worldgen time prediction
-		Tooltip:
-			'''
-			Times every generation pass (including other mods' passes) to improve the remaining time estimate of future worlds, and writes the slowest passes (with the mod that owns each) to the log.
-			This hooks every pass, so it is off by default.
-			'''
-	}
-
-	YieldToOtherMods: {
-		Label: Let other world generation mods win
-		Tooltip:
-			'''
-			When another mod hooks a vanilla generation step (dungeon, sky islands, temple...), its hooks run around the overhauled step. When it edits the step's code (IL edit), the overhauled worldgen keeps the vanilla step so the other mod's changes are not lost.
-			The decisions are written to the log (client.log / server.log).
-			Disable to always use the overhauled steps, like older versions.
-			'''
-	}
-
-	KeepVanillaPasses: {
-		Label: Never overhaul these passes
-		Tooltip: Names of generation passes (for example Dungeon, Jungle Temple, Floating Island Houses) that the overhauled worldgen must leave vanilla.
-	}
-
-	TallerUnderworld: {
-		Label: Taller underworld on tall worlds
-		Tooltip:
-			'''
-			On worlds taller than Large, the underworld grows with the world height (300 tiles at 3600, 400 at 4800...) instead of staying 200 tiles tall. Vanilla sizes are unchanged.
-			Only applies to new worlds; each world keeps the height it was generated with.
-			'''
-	}
-
-	LiveViewer: {
-		Label: Live world generation viewer
-		Tooltip: Shows the world while it generates, with the list of generation steps and controls. Same as the eye button of the world creation menu. Not used when World Gen Previewer is enabled.
-	}
-
-	Headers: {
-		Generation: World generation
-		Compatibility: Other mods
-		Progress: Generation screen and troubleshooting
-	}
-
-	ViewerSpeed: {
-		Label: Live viewer update speed
-		Tooltip: How much processor time the viewer uses to read the world. Higher updates faster and slows the generation a little.
-	}
-
-	HiddenWarnings: {
-		Label: Hidden warnings
-		Tooltip: Warnings you chose not to see again. Remove one to see it again.
-	}
-}
-
-WorldGenMessage: {
-	Evil: Removing the purity
-	Random: Randomizing tiles
-	SnowReplace: Making the world cooler
-	Opposite: Turning the world around
-}
-
-InvalidSizes: {
-	TooBigFromRAM: A world with a size of {0} x {1} is too big for this computer.
-	OverhauledMinX: The world is known to not be able to generate under x={0}.
-	OverhauledMinY: The world is known to not be able to generate under y={0}.
-	NormalMinX:
-		'''
-		You need to enable the overhauled worldgen in the mod settings 
-		to be able to generate a world under x={0}.
-		'''
-	ComfortNormalMaxX:
-		'''
-		The worldgen will be slow to generate a big world and might crash, 
-		you should enable the overhauled worldgen in the mod settings.
-		'''
-	NormalMaxX:
-		'''
-		The worldgen will crash if you try generate a such big world, 
-		you have to enable the overhauled worldgen in the mod settings to produce a such world.
-		'''
-	LowMemory: This world needs about {0} GB of memory and about {1} GB is free. Generation will be slower and may run out of memory: close other programs or choose a smaller size.
-	ClamityMinX: Calamity isn't designed to generate small worlds
-	ClamityMaxX: Calamity isn't designed to generate XL worlds
+{
+  "Exceptions": {
+    "RockUnderHell": "Not high enough world !"
+  },
+  "Config": {
+    "FasterWorldgen": {
+      "Label": "Overhauled Worldgen",
+      "Tooltip": "Tweaks the worldgen so it is faster and more adapted to custom sized worlds.\nWorlds smaller than 4200 x ... can't be generated without it."
+    },
+    "SaveOnFail": {
+      "Label": "Save on failed worldgen",
+      "Tooltip": "If the worldgen fails or is aborted, saves it anyway."
+    },
+    "ZenithEnabler": {
+      "Label": "Enable other options with Zenith",
+      "Tooltip": "Enables Drunk, Don't Starve, For The Worthy, No Traps and Remix options when enabling Zenith."
+    },
+    "AccurateTimePrediction": {
+      "Label": "Accurate worldgen time prediction",
+      "Tooltip": "Times every generation pass (including other mods' passes) to improve the remaining time estimate of future worlds, and writes the slowest passes (with the mod that owns each) to the log.\nThis hooks every pass, so it is off by default."
+    },
+    "YieldToOtherMods": {
+      "Label": "Let other world generation mods win",
+      "Tooltip": "When another mod hooks a vanilla generation step (dungeon, sky islands, temple...), its hooks run around the overhauled step. When it edits the step's code (IL edit), the overhauled worldgen keeps the vanilla step so the other mod's changes are not lost.\nThe decisions are written to the log (client.log / server.log).\nDisable to always use the overhauled steps, like older versions."
+    },
+    "KeepVanillaPasses": {
+      "Label": "Never overhaul these passes",
+      "Tooltip": "Names of generation passes (for example Dungeon, Jungle Temple, Floating Island Houses) that the overhauled worldgen must leave vanilla."
+    },
+    "TallerUnderworld": {
+      "Label": "Taller underworld on tall worlds",
+      "Tooltip": "On worlds taller than Large, the underworld grows with the world height (300 tiles at 3600, 400 at 4800...) instead of staying 200 tiles tall. Vanilla sizes are unchanged.\nOnly applies to new worlds; each world keeps the height it was generated with."
+    },
+    "LiveViewer": {
+      "Label": "Live world generation viewer",
+      "Tooltip": "Shows the world while it generates, with the list of generation steps and controls. Same as the eye button of the world creation menu. Not used when World Gen Previewer is enabled."
+    },
+    "Headers": {
+      "Generation": "World generation",
+      "Compatibility": "Other mods",
+      "Progress": "Generation screen and troubleshooting"
+    },
+    "ViewerSpeed": {
+      "Label": "Live viewer update speed",
+      "Tooltip": "How much processor time the viewer uses to read the world. Higher updates faster and slows the generation a little."
+    },
+    "HiddenWarnings": {
+      "Label": "Hidden warnings",
+      "Tooltip": "Warnings you chose not to see again. Remove one to see it again."
+    }
+  },
+  "WorldGenMessage": {
+    "Evil": "Removing the purity",
+    "Random": "Randomizing tiles",
+    "SnowReplace": "Making the world cooler",
+    "Opposite": "Turning the world around"
+  },
+  "InvalidSizes": {
+    "TooBigFromRAM": "A world with a size of {0} x {1} is too big for this computer.",
+    "OverhauledMinX": "The world is known to not be able to generate under x={0}.",
+    "OverhauledMinY": "The world is known to not be able to generate under y={0}.",
+    "NormalMinX": "You need to enable the overhauled worldgen in the mod settings \nto be able to generate a world under x={0}.",
+    "ComfortNormalMaxX": "The worldgen will be slow to generate a big world and might crash, \nyou should enable the overhauled worldgen in the mod settings.",
+    "NormalMaxX": "The worldgen will crash if you try generate a such big world, \nyou have to enable the overhauled worldgen in the mod settings to produce a such world.",
+    "LowMemory": "This world needs about {0} GB of memory and about {1} GB is free. Generation will be slower and may run out of memory: close other programs or choose a smaller size.",
+    "ClamityMinX": "Calamity isn't designed to generate small worlds",
+    "ClamityMaxX": "Calamity isn't designed to generate XL worlds"
+  }
 }

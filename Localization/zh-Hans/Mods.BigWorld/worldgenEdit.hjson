@@ -1,65 +1,23 @@
-CustomSizes: {
-	SizeX: 水平尺寸:
-	SizeY: 垂直尺寸:
-	TempleMultiplier: 神庙规模倍增:
-	DungeonMultiplier: 地牢大小倍增:
-	BeachMultiplier: 海洋沙滩大小倍增:
-	ScaledBeaches: 用世界大小来平衡海滩大小
-	EditTerrainPass: 在世界创建期间启用另一个自定义
-	TerrainType: 地形类型
-	// TempleMultiplierTooltip: 1 is the normal size, 2 is twice as big.
-	// DungeonMultiplierTooltip: 1 is the normal size, 2 is twice as big.
-	// DungeonBrickColor: Dungeon brick
-	// BeachMultiplierTooltip: 1 is the normal size. Oceans get deeper along with it.
-	// EditTerrainPassTooltip: Pauses the generation to let you change the terrain.
-	// Copper: Copper tier
-	// Iron: Iron tier
-	// Silver: Silver tier
-	// Gold: Gold tier
-	// Cobalt: Cobalt tier
-	// Mythril: Mythril tier
-	// Adamantite: Adamantite tier
-}
-
-Overhauled: {
-	// Evil.Title: Evil biomes
-
-	SkyIslands: {
-		// Title: Sky islands
-		// Size: Island and lake size
-		// SizeTooltip: 1 is the normal size, 2 is twice as big.
-	}
-
-	// Desert.Title: Desert
-
-	Amounts: {
-		// Title: Amounts (1 = normal)
-		// AltarOres: Ores from smashing altars
-		// Gems: Gems in stone
-		// ExposedGems: Gems on walls
-		// Chlorophyte: Chlorophyte density
-		// ChlorophyteTooltip: How dense chlorophyte can grow in hardmode.
-	}
-}
-
-TerrainPass: {
-}
-
-Vanilla: {
-	"Passes['Micro_Biomes']": {
-		CorruptionPitCount: {
-			Min: 生物群落中邪恶的最小数量
-			Max: 在一个生物群落中邪恶的最大数目
-			ScaleWith: 邪恶的数目:
-		}
-	}
-}
-
-// Configs.WorldgenSettings.DisplayName: Big World Settings
-
-Items: {
-	CorruptionOrb: {
-		// DisplayName: Corruption Orb
-		// Tooltip: ""
-	}
+{
+  "CustomSizes": {
+    "SizeX": "水平尺寸:",
+    "SizeY": "垂直尺寸:",
+    "TempleMultiplier": "神庙规模倍增:",
+    "DungeonMultiplier": "地牢大小倍增:",
+    "BeachMultiplier": "海洋沙滩大小倍增:",
+    "ScaledBeaches": "用世界大小来平衡海滩大小",
+    "EditTerrainPass": "在世界创建期间启用另一个自定义",
+    "TerrainType": "地形类型"
+  },
+  "Overhauled": {},
+  "TerrainPass": {},
+  "Vanilla": {
+    "Passes['Micro_Biomes']": {
+      "CorruptionPitCount": {
+        "Min": "生物群落中邪恶的最小数量",
+        "Max": "在一个生物群落中邪恶的最大数目",
+        "ScaleWith": "邪恶的数目:"
+      }
+    }
+  }
 }

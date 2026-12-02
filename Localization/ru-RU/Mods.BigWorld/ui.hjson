@@ -1,78 +1,33 @@
-Abort: Отмена
-CopySettings: Скопировать настройки
-// CopiedSettings: Settings copied
-CustomSize: Кастомный размер
-CustomSizedWorld: "{0}x{1}"
-
-DedServ: {
-	Import: i <options> : Импорт опций
-	InvalidId: Неправильное число
-	InvalidImport: Неверный импорт
-	InvalidInput: Ввод не распознан
-	Selected: (выбрано)
-	ShowHidden: h : Показывать скрытые опции
-	Validate: y : Проверить правильность
+﻿{
+  "Import": "Импортировать из буфера обмена",
+  "Export": "Экспортировать в буфер обмена",
+  "NoneSelected": {
+    "Description": "Выберите опции создания мира."
+  },
+  "ShowHidden": {
+    "Description": "Показывать минорные и/или нестабильные опции."
+  },
+  "HideHidden": {
+    "Description": "Скрывать минорные и/или нестабильные опции."
+  },
+  "DedServ": {
+    "Selected": "(выбрано)",
+    "ShowHidden": "h : Показывать скрытые опции",
+    "Import": "i <options> : Импорт опций",
+    "Validate": "y : Проверить правильность",
+    "InvalidId": "Неправильное число",
+    "InvalidImport": "Неверный импорт",
+    "InvalidInput": "Ввод не распознан"
+  },
+  "Warning": "Внимание",
+  "CustomSize": "Кастомный размер",
+  "Abort": "Отмена",
+  "NoOptions": "Мир без опций",
+  "CopySettings": "Скопировать настройки",
+  "OptionButton": "Выберите настройки генерации мира",
+  "DownLevel": "Настройка опций сида",
+  "CustomSizedWorld": "{0}x{1}",
+  "UI": {
+    "Config": "Сброс к настройкам мира Terraria"
+  }
 }
-
-// DeleteWorlds: Delete all but last worlds
-DownLevel: Настройка опций сида
-Export: Экспортировать в буфер обмена
-HideHidden.Description: Скрывать минорные и/или нестабильные опции.
-Import: Импортировать из буфера обмена
-NoOptions: Мир без опций
-NoneSelected.Description: Выберите опции создания мира.
-OptionButton: Выберите настройки генерации мира
-// Randomize: Randomize the options
-// Presets: Presets
-ShowHidden.Description: Показывать минорные и/или нестабильные опции.
-// Timer: Time remaining : {0}
-// VanillaConfig: Vanilla structures and biomes...
-// OverhauledConfig: Biomes, sky islands and amounts...
-// OverhauledDisabled: Enable overhauled worldgen to have more options
-Warning: Внимание
-
-Settings: {
-	// Open: Big World Settings
-	// SeedsTitle: Seeds
-	// SizeTitle: World Settings
-	// OverhauledTitle: Biomes and amounts
-	// VanillaTitle: Vanilla structures
-	// Reset: Reset to defaults
-	// Memory: Needs about {0} GB of memory, about {1} GB is free
-
-	Sections: {
-		// Size: World size
-		// Structures: Structures
-		// Terrain: Terrain
-		// Ores: Ores
-		// More: More settings
-	}
-}
-
-Viewer: {
-	// Eye: Shows the world, its generation steps and controls while it generates
-	// Pause: Pause
-	// Pausing: Pausing...
-	// Resume: Resume
-	// Skip: Skip step
-	// Repeat: Repeat last step
-	// PauseEachOn: Pause after each: on
-	// PauseEachOff: Pause after each: off
-	// PauseLastOn: Pause after last: on
-	// PauseLastOff: Pause after last: off
-	// Speed: Map speed: {0} {1}/{2}
-	// Speed1: Slow
-	// Speed2: Normal
-	// Speed3: Fast
-	// Speed4: Faster
-	// Speed5: Extreme
-	// Speed6: Max
-	// Skipped: skipped
-	/* Completed:
-		'''
-		World Generation Completed in:
-		{0}!
-		''' */
-}
-
-// HideWarning: Don't show again

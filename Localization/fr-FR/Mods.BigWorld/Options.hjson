@@ -1,234 +1,137 @@
-Celebrationmk10: {
-	$parentVal: Celebration Mk 10
-
-	BeachSpawn: {
-		$parentVal: Apparition à la plage
-
-		Conflicts: {
-		}
-
-		Description: Faît apparaître le joueur et les PNJ à la plage
-	}
-
-	Conflicts: {
-	}
-
-	Description: La graine secrète du dixième anniversaire.
-
-	Painted: {
-		$parentVal: Peint
-
-		Conflicts: {
-		}
-
-		Description: Peint le monde entier avec les couleurs de Celebrationmk10
-	}
-}
-
-Drunk: {
-	$parentVal: Ivre
-
-	BothOres: {
-		$parentVal: Tous les minerais
-
-		Conflicts: {
-		}
-
-		Description: Fait en sourte que tous les types de minerais sont générés
-	}
-
-	Conflicts: {
-	}
-
-	Crimruption: {
-		$parentVal: Carmruption
-
-		Conflicts: {
-		}
-
-		Description: Le Carmin et la Corruption sont tous eux générés.
-	}
-
-	Description: La graine secrète du neuvième anniversaire.
-
-	MiddleLavaOcean: {
-		$parentVal: Océan de lave
-
-		Conflicts: {
-		}
-
-		Description: Crée un océan de lave au milieu de l'Enfer
-	}
-
-	UndergroundDungeon: {
-		$parentVal: Underground Dungeon
-
-		Conflicts: {
-		}
-
-		Description: The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world.
-	}
-}
-
-Entropy: {
-	$parentVal: Entropie
-
-	Conflicts: {
-	}
-
-	Description: A monde où chaque aube et crépuscule, une partie du monde a un type de blocs et murs randomisé.
-}
-
-Evil: {
-	$parentVal: Maléfique
-
-	Conflicts: {
-		NotTheBees.JungleWorld: Not The Bees ne laisse pas beaucoup de bloc corruptibles.
-		Random: Maléfique ne laisse que peu de blocs à randomiser.
-	}
-
-	Description: Transforme chaque bloc en un bloc démoniaque.
-}
-
-ForTheWorthy: {
-	$parentVal: For The Worthy
-
-	Conflicts: {
-	}
-
-	Description: La graine secrète "for the worthy".
-}
-
-NoTraps: {
-	// $parentVal: No Traps
-
-	Conflicts: {
-	}
-
-	// Description: No Traps seed, which despite its name adds traps: many more traps and statues, Dead Man's Chests, TNT barrels and boulder variants, with wires hidden until Skeletron is defeated.
-
-	ExtraStatues: {
-		// $parentVal: Extra Statues
-
-		Conflicts: {
-		}
-
-		// Description: 15 times more statues (3 times with Celebration or Not the Bees), as in a No Traps world. Works without No Traps too, to get the statues without the traps.
-	}
-}
-
-NotTheBees: {
-	$parentVal: Not The Bees
-
-	Conflicts: {
-	}
-
-	Description: La graine secrète "Not The Bees".
-
-	JungleWorld: {
-		$parentVal: Monde Jungle
-
-		Conflicts: {
-			Evil: Not The Bees ne laisse pas beaucoup de bloc corruptibles.
-			Random: Not The Bees ne laisse que peu de blocs à randomiser.
-			Santa: Noël n'aura pas beaucoup d'effets avec Not The Bees.
-		}
-
-		Description: Le monde entier est une jungle.
-	}
-}
-
-Opposite: {
-	$parentVal: Opposite
-
-	Conflicts: {
-	}
-
-	Description: Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot.
-}
-
-Random: {
-	$parentVal: Aléatoire
-
-	Conflicts: {
-		Evil: Maléfique ne laisse que peu de blocs à randomiser.
-		NotTheBees.JungleWorld: Not The Bees ne laisse que peu de blocs à randomiser.
-		Santa: Noël ne laisse que peu de blocs Ã  randomiser.
-	}
-
-	Description: Un monde où chaque type de bloc et mur est randomisé.
-
-	Painted: {
-		$parentVal: Peint
-
-		Conflicts: {
-		}
-
-		Description: A monde où chaque type de bloc et mur est peint.
-	}
-}
-
-Remix: {
-	// $parentVal: Remix
-
-	Conflicts: {
-	}
-
-	// Description: Don't Dig Up seed: the world is turned upside down. You start in the Underworld and dig up toward a low gravity surface, NPC happiness is off and night bosses can come at any time.
-}
-
-Santa: {
-	$parentVal: Noël
-
-	Conflicts: {
-		NotTheBees.JungleWorld: Noël n'aura pas beaucoup d'effets avec Not The Bees.
-		Random: Noël ne laisse que peu de blocs Ã  randomiser.
-	}
-
-	Description: Un monde sur le thème de Noël.
-}
-
-SortedWorld: {
-	// $parentVal: Sorted World
-
-	Conflicts: {
-	}
-
-	// Description: Sorts world by height
-}
-
-Spooky: {
-	$parentVal: Sinistre
-
-	Conflicts: {
-	}
-
-	Description: Un monde sur le thème d'Halloween.
-}
-
-TheConstant: {
-	$parentVal: Le Constant
-
-	Conflicts: {
-	}
-
-	Description: La graine secrète de Don't Starve.
-}
-
-Zenith: {
-	// $parentVal: Zenith
-
-	Conflicts: {
-	}
-
-	// Description: Get Fixed Boi seed: all the other special seeds at once (Drunk, For the Worthy, Not the Bees, Don't Dig Up, The Constant, No Traps, Celebration), with Mechdusa replacing the mechanical bosses. Meant for players who already beat the game.
-
-	StarGame: {
-		// $parentVal: Star Game
-
-		Conflicts: {
-		}
-
-		// Description: Enables the star mini-game
-	}
+{
+    "Celebrationmk10": {
+        "$parentVal": "Celebration Mk 10",
+        "BeachSpawn": {
+            "$parentVal": "Apparition à la plage",
+            "Conflicts": {},
+            "Description": "Faît apparaître le joueur et les PNJ à la plage"
+        },
+        "Conflicts": {},
+        "Description": "La graine secrète du dixième anniversaire.",
+        "Painted": {
+            "$parentVal": "Peint",
+            "Conflicts": {},
+            "Description": "Peint le monde entier avec les couleurs de Celebrationmk10"
+        }
+    },
+    "Drunk": {
+        "$parentVal": "Ivre",
+        "BothOres": {
+            "$parentVal": "Tous les minerais",
+            "Conflicts": {},
+            "Description": "Fait en sourte que tous les types de minerais sont générés"
+        },
+        "Conflicts": {},
+        "Crimruption": {
+            "$parentVal": "Carmruption",
+            "Conflicts": {},
+            "Description": "Le Carmin et la Corruption sont tous eux générés."
+        },
+        "Description": "La graine secrète du neuvième anniversaire.",
+        "MiddleLavaOcean": {
+            "$parentVal": "Océan de lave",
+            "Conflicts": {},
+            "Description": "Crée un océan de lave au milieu de l'Enfer"
+        },
+        "UndergroundDungeon": {
+            "$parentVal": "Underground Dungeon",
+            "Conflicts": {},
+            "Description": "The Dungeon is buried under a dead Living Tree, with no surface entrance. Turn it off to keep the normal surface Dungeon in a drunk world."
+        }
+    },
+    "Entropy": {
+        "$parentVal": "Entropie",
+        "Conflicts": {},
+        "Description": "A monde où chaque aube et crépuscule, une partie du monde a un type de blocs et murs randomisé."
+    },
+    "Evil": {
+        "$parentVal": "Maléfique",
+        "Conflicts": {
+            "NotTheBees": {
+                "JungleWorld": {
+                    "$parentVal": "Not The Bees ne laisse pas beaucoup de bloc corruptibles."
+                }
+            },
+            "Random": {
+                "$parentVal": "Maléfique ne laisse que peu de blocs à randomiser."
+            }
+        },
+        "Description": "Transforme chaque bloc en un bloc démoniaque."
+    },
+    "ForTheWorthy": {
+        "$parentVal": "For The Worthy",
+        "Conflicts": {},
+        "Description": "La graine secrète \"for the worthy\"."
+    },
+    "NotTheBees": {
+        "$parentVal": "Not The Bees",
+        "Conflicts": {},
+        "Description": "La graine secrète \"Not The Bees\".",
+        "JungleWorld": {
+            "$parentVal": "Monde Jungle",
+            "Conflicts": {
+                "Evil": {
+                    "$parentVal": "Not The Bees ne laisse pas beaucoup de bloc corruptibles."
+                },
+                "Random": {
+                    "$parentVal": "Not The Bees ne laisse que peu de blocs à randomiser."
+                },
+                "Santa": {
+                    "$parentVal": "Noël n'aura pas beaucoup d'effets avec Not The Bees."
+                }
+            },
+            "Description": "Le monde entier est une jungle."
+        }
+    },
+    "Opposite": {
+        "$parentVal": "Opposite",
+        "Conflicts": {},
+        "Description": "Swaps biomes for their opposite: sand and snow, Corruption and Crimson, Jungle and Glowing Mushroom (leaving small jungle patches underground), and sky islands made of underworld blocks with lava lakes and Shadow Chest loot."
+    },
+    "Random": {
+        "$parentVal": "Aléatoire",
+        "Conflicts": {
+            "Evil": {
+                "$parentVal": "Maléfique ne laisse que peu de blocs à randomiser."
+            },
+            "NotTheBees": {
+                "JungleWorld": {
+                    "$parentVal": "Not The Bees ne laisse que peu de blocs à randomiser."
+                }
+            },
+            "Santa": {
+                "$parentVal": "Noël ne laisse que peu de blocs Ã  randomiser."
+            }
+        },
+        "Description": "Un monde où chaque type de bloc et mur est randomisé.",
+        "Painted": {
+            "$parentVal": "Peint",
+            "Conflicts": {},
+            "Description": "A monde où chaque type de bloc et mur est peint."
+        }
+    },
+    "Santa": {
+        "$parentVal": "Noël",
+        "Conflicts": {
+            "NotTheBees": {
+                "JungleWorld": {
+                    "$parentVal": "Noël n'aura pas beaucoup d'effets avec Not The Bees."
+                }
+            },
+            "Random": {
+                "$parentVal": "Noël ne laisse que peu de blocs Ã  randomiser."
+            }
+        },
+        "Description": "Un monde sur le thème de Noël."
+    },
+    "Spooky": {
+        "$parentVal": "Sinistre",
+        "Conflicts": {},
+        "Description": "Un monde sur le thème d'Halloween."
+    },
+    "TheConstant": {
+        "$parentVal": "Le Constant",
+        "Conflicts": {},
+        "Description": "La graine secrète de Don't Starve."
+    }
 }

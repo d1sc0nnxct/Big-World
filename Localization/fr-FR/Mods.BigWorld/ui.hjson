@@ -1,78 +1,30 @@
-Abort: Avorter
-CopySettings: Copier les options
-// CopiedSettings: Settings copied
-CustomSize: Choisir la taille
-CustomSizedWorld: "{0}x{1}"
-
-DedServ: {
-	Import: i <options> : Importe les options
-	InvalidId: Nombre invalide
-	InvalidImport: Import invalide
-	InvalidInput: Commande invalide
-	Selected: (selectioné)
-	ShowHidden: h : Montre les options cachées
-	Validate: y : Valider
+{
+  "Import": "Importer depuis le presse-papier",
+  "Export": "Exporter vers le presse-papier",
+  "NoneSelected": {
+    "Description": "Choisissez vos options."
+  },
+  "ShowHidden": {
+    "Description": "Montre les options mineures et/ou instables."
+  },
+  "HideHidden": {
+    "Description": "Cache les options mineures et/ou instables."
+  },
+  "DedServ": {
+    "Selected": "(selectioné)",
+    "ShowHidden": "h : Montre les options cachées",
+    "Import": "i <options> : Importe les options",
+    "Validate": "y : Valider",
+    "InvalidId": "Nombre invalide",
+    "InvalidImport": "Import invalide",
+    "InvalidInput": "Commande invalide"
+  },
+  "Warning": "Attention",
+  "CustomSize": "Choisir la taille",
+  "Abort": "Avorter",
+  "NoOptions": "Monde sans options",
+  "CopySettings": "Copier les options",
+  "OptionButton": "Choisissez vos options pour générer le monde",
+  "DownLevel": "Modifiez quelles parties de cette option vont être utilisées",
+  "CustomSizedWorld": "{0}x{1}"
 }
-
-// DeleteWorlds: Delete all but last worlds
-DownLevel: Modifiez quelles parties de cette option vont être utilisées
-Export: Exporter vers le presse-papier
-HideHidden.Description: Cache les options mineures et/ou instables.
-Import: Importer depuis le presse-papier
-NoOptions: Monde sans options
-NoneSelected.Description: Choisissez vos options.
-OptionButton: Choisissez vos options pour générer le monde
-// Randomize: Randomize the options
-// Presets: Presets
-ShowHidden.Description: Montre les options mineures et/ou instables.
-// Timer: Time remaining : {0}
-// VanillaConfig: Vanilla structures and biomes...
-// OverhauledConfig: Biomes, sky islands and amounts...
-// OverhauledDisabled: Enable overhauled worldgen to have more options
-Warning: Attention
-
-Settings: {
-	// Open: Big World Settings
-	// SeedsTitle: Seeds
-	// SizeTitle: World Settings
-	// OverhauledTitle: Biomes and amounts
-	// VanillaTitle: Vanilla structures
-	// Reset: Reset to defaults
-	// Memory: Needs about {0} GB of memory, about {1} GB is free
-
-	Sections: {
-		// Size: World size
-		// Structures: Structures
-		// Terrain: Terrain
-		// Ores: Ores
-		// More: More settings
-	}
-}
-
-Viewer: {
-	// Eye: Shows the world, its generation steps and controls while it generates
-	// Pause: Pause
-	// Pausing: Pausing...
-	// Resume: Resume
-	// Skip: Skip step
-	// Repeat: Repeat last step
-	// PauseEachOn: Pause after each: on
-	// PauseEachOff: Pause after each: off
-	// PauseLastOn: Pause after last: on
-	// PauseLastOff: Pause after last: off
-	// Speed: Map speed: {0} {1}/{2}
-	// Speed1: Slow
-	// Speed2: Normal
-	// Speed3: Fast
-	// Speed4: Faster
-	// Speed5: Extreme
-	// Speed6: Max
-	// Skipped: skipped
-	/* Completed:
-		'''
-		World Generation Completed in:
-		{0}!
-		''' */
-}
-
-// HideWarning: Don't show again

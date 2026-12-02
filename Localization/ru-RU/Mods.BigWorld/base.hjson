@@ -1,103 +1,27 @@
-Exceptions.RockUnderHell: Недостаточная высота мира!
-
-Config: {
-	FasterWorldgen: {
-		Label: Улучшенная генерация
-		Tooltip:
-			'''
-			Ускоряет генерацию и адаптирует её к кастомным размерам миров.
-			Требуется для генерации миров размером меньше 4200 x ... .
-			'''
-	}
-
-	SaveOnFail: {
-		Label: Сохранение при ошибке генерации
-		Tooltip: Если генерация была отменена или мир не смог сгенерироваться, он всеравно будет сохранён.
-	}
-
-	ZenithEnabler: {
-		// Label: Enable other options with Zenith
-		// Tooltip: Enables Drunk, Don't Starve, For The Worthy, No Traps and Remix options when enabling Zenith.
-	}
-
-	AccurateTimePrediction: {
-		// Label: Accurate worldgen time prediction
-		/* Tooltip:
-			'''
-			Times every generation pass (including other mods' passes) to improve the remaining time estimate of future worlds, and writes the slowest passes (with the mod that owns each) to the log.
-			This hooks every pass, so it is off by default.
-			''' */
-	}
-
-	YieldToOtherMods: {
-		// Label: Let other world generation mods win
-		/* Tooltip:
-			'''
-			When another mod hooks a vanilla generation step (dungeon, sky islands, temple...), its hooks run around the overhauled step. When it edits the step's code (IL edit), the overhauled worldgen keeps the vanilla step so the other mod's changes are not lost.
-			The decisions are written to the log (client.log / server.log).
-			Disable to always use the overhauled steps, like older versions.
-			''' */
-	}
-
-	KeepVanillaPasses: {
-		// Label: Never overhaul these passes
-		// Tooltip: Names of generation passes (for example Dungeon, Jungle Temple, Floating Island Houses) that the overhauled worldgen must leave vanilla.
-	}
-
-	TallerUnderworld: {
-		// Label: Taller underworld on tall worlds
-		/* Tooltip:
-			'''
-			On worlds taller than Large, the underworld grows with the world height (300 tiles at 3600, 400 at 4800...) instead of staying 200 tiles tall. Vanilla sizes are unchanged.
-			Only applies to new worlds; each world keeps the height it was generated with.
-			''' */
-	}
-
-	LiveViewer: {
-		// Label: Live world generation viewer
-		// Tooltip: Shows the world while it generates, with the list of generation steps and controls. Same as the eye button of the world creation menu. Not used when World Gen Previewer is enabled.
-	}
-
-	Headers: {
-		// Generation: World generation
-		// Compatibility: Other mods
-		// Progress: Generation screen and troubleshooting
-	}
-
-	ViewerSpeed: {
-		// Label: Live viewer update speed
-		// Tooltip: How much processor time the viewer uses to read the world. Higher updates faster and slows the generation a little.
-	}
-
-	HiddenWarnings: {
-		// Label: Hidden warnings
-		// Tooltip: Warnings you chose not to see again. Remove one to see it again.
-	}
-}
-
-WorldGenMessage: {
-	Evil: Добавление нечисти
-	Random: Блоки становятся более случайными
-	SnowReplace: Охлаждение мира
-	// Opposite: Turning the world around
-}
-
-InvalidSizes: {
-	TooBigFromRAM: Обьёма оперативной памяти недостаточно для мира размером {0} x {1}.
-	OverhauledMinX: Мир не будет генерироваться при X меньше {0}.
-	OverhauledMinY: Мир не будет генерироваться при Y меньше {0}.
-	NormalMinX: Необходимо включить улучшенную генерацию в настройках мода для генерации мира меньше x={0}.
-	ComfortNormalMaxX:
-		'''
-		Большой мир будет генерироваться долго,
-		возможно следует включть улучшенную генерацию в настройках мода.
-		'''
-	/* NormalMaxX:
-		'''
-		The worldgen will crash if you try generate a such big world, 
-		you have to enable the overhauled worldgen in the mod settings to produce a such world.
-		''' */
-	// LowMemory: This world needs about {0} GB of memory and about {1} GB is free. Generation will be slower and may run out of memory: close other programs or choose a smaller size.
-	// ClamityMinX: Calamity isn't designed to generate small worlds
-	// ClamityMaxX: Calamity isn't designed to generate XL worlds
+{
+  "Exceptions": {
+    "RockUnderHell": "Недостаточная высота мира!"
+  },
+  "Config": {
+    "FasterWorldgen": {
+      "Label": "Улучшенная генерация",
+      "Tooltip": "Ускоряет генерацию и адаптирует её к кастомным размерам миров.\nТребуется для генерации миров размером меньше 4200 x ... ."
+    },
+    "SaveOnFail": {
+      "Label": "Сохранение при ошибке генерации",
+      "Tooltip": "Если генерация была отменена или мир не смог сгенерироваться, он всеравно будет сохранён."
+    }
+  },
+  "WorldGenMessage": {
+    "Evil": "Добавление нечисти",
+    "Random": "Блоки становятся более случайными",
+    "SnowReplace": "Охлаждение мира"
+  },
+  "InvalidSizes": {
+    "TooBigFromRAM": "Обьёма оперативной памяти недостаточно для мира размером {0} x {1}.",
+    "OverhauledMinX": "Мир не будет генерироваться при X меньше {0}.",
+    "OverhauledMinY": "Мир не будет генерироваться при Y меньше {0}.",
+    "NormalMinX": "Необходимо включить улучшенную генерацию в настройках мода для генерации мира меньше x={0}.",
+    "ComfortNormalMaxX": "Большой мир будет генерироваться долго,\nвозможно следует включть улучшенную генерацию в настройках мода."
+  }
 }
