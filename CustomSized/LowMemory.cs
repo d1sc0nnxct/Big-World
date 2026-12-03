@@ -1,3 +1,5 @@
+using Terraria.ModLoader.IO;
+using System.IO.Compression;
 using System.Runtime;
 using Terraria.IO;
 
@@ -10,7 +12,9 @@ namespace BigWorld.CustomSized;
 /// memory too (3 to 5 times the file size at once, and a file over 2 GB cannot be saved at all). Worlds bigger than
 /// vanilla are written straight to "world.wld.tmp", validated from the disk, and only then put in place: the previous
 /// file is never touched until the new one is known good.</item>
-/// <item>Loading: the world file is read from the disk as it goes instead of entirely into memory first.</item>
+/// <item>Loading: the world file is read from the disk as it goes instead of entirely into memory first. Mod data
+/// (.twld) is unpacked as it is read: unpacked whole first, over 2 GB (mods saving data for every tile of a huge world)
+/// could not be loaded at all.</item>
 /// <item>When the memory gets low during the generation: a full compacting garbage collection, also in the middle of a
 /// pass (<see cref="Check" />).</item>
 /// </list>
@@ -26,6 +30,9 @@ public class LowMemory : ModSystem
 	private const int PauseMilliseconds = 10_000;
 
 	private static long CleanedAt, CleanedTime;
+
+	/// <summary>Doubled after each cleanup that freed little: the memory is in use, collecting again only costs time</summary>
+	private static long Pause = PauseMilliseconds;
 	private static int Checking;
 
 	private static readonly List<IDisposable> Hooks = new();
@@ -38,6 +45,10 @@ public class LowMemory : ModSystem
 		MethodInfo? save = WorldFileType.GetMethod("InternalSaveWorld", BindingFlags.Static | BindingFlags.NonPublic);
 		if (save != null)
 			Hooks.Add(new ILHook(save, SaveEdit));
+
+		MethodInfo? fromStream = typeof(TagIO).GetMethod(nameof(TagIO.FromStream), new[] { typeof(Stream), typeof(bool) });
+		if (fromStream != null)
+			Hooks.Add(new Hook(fromStream, StreamingTags));
 
 		MethodInfo? load = WorldFileType.GetMethod(nameof(WorldFile.LoadWorld), new[] { typeof(bool) });
 		if (load != null)
@@ -63,6 +74,7 @@ public class LowMemory : ModSystem
 	public override void PreWorldGen()
 	{
 		CleanedAt = -WorthBytes;
+		Pause = PauseMilliseconds;
 		GC.Collect(); // FreeBytes is as of the last collection
 	}
 
@@ -77,19 +89,29 @@ public class LowMemory : ModSystem
 			long free = KnownLimits.FreeBytes() -
 			            Math.Max(0, GC.GetTotalMemory(false) - GC.GetGCMemoryInfo().HeapSizeBytes);
 			if (free >= LowBytes || GC.GetTotalAllocatedBytes() - CleanedAt < WorthBytes ||
-			    Environment.TickCount64 - CleanedTime < PauseMilliseconds)
+			    Environment.TickCount64 - CleanedTime < Pause)
 				return;
 			GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
 			GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
 			CleanedAt = GC.GetTotalAllocatedBytes();
 			CleanedTime = Environment.TickCount64;
+			long after = KnownLimits.FreeBytes();
+			Pause = after - free < WorthBytes ? Math.Min(Pause * 2, 600_000) : PauseMilliseconds;
 			BigWorldMod.Instance.Logger.Info(
-				$"Low memory: cleaned up, {free >> 20} MB free before, {KnownLimits.FreeBytes() >> 20} MB after");
+				$"Low memory: cleaned up, {free >> 20} MB free before, {after >> 20} MB after");
 		}
 		finally
 		{
 			Checking = 0;
 		}
+	}
+
+	/// <summary>Big files are unpacked as they are read instead of into memory first (at most 2 GB)</summary>
+	private static TagCompound StreamingTags(Func<Stream, bool, TagCompound> orig, Stream stream, bool compressed)
+	{
+		if (!compressed || !stream.CanSeek || stream.Length - stream.Position < 16 << 20)
+			return orig(stream, compressed);
+		return TagIO.Read(new BigEndianReader(new BufferedStream(new GZipStream(stream, CompressionMode.Decompress), 1 << 20)));
 	}
 
 	/// <summary>At the start of the vanilla method, so that other mods' hooks on it still run</summary>

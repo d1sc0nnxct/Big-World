@@ -27,6 +27,14 @@
       "Label": "Point d'apparition plus plat",
       "Tooltip": "La surface autour du point d'apparition est aplanie à sa hauteur moyenne juste\naprès la création du terrain, puis rejoint en douceur les collines autour."
     },
+    "Multithreaded": {
+      "Label": "Génération multithread (expérimental)",
+      "Tooltip": "Utilise tous les cœurs du processeur pour certaines étapes (les liquides pour l'instant). RISQUÉ : expérimental,\npeut poser problème avec certains mods, et une graine ne donne plus le même monde que sans."
+    },
+    "NearPlayerUpdates": {
+      "Label": "Mises à jour complètes du monde seulement près des joueurs",
+      "Tooltip": "Sur les mondes plus grands que Grand, le monde met à jour autant de blocs au hasard par tick qu'un monde Grand\n(herbe, corruption et sacré qui s'étendent, arbres, plantes...), et autant que le jeu de base autour des joueurs,\nde leurs lits et du point d'apparition. Loin d'eux, tout pousse et s'étend plus lentement. Sans cela les mondes énormes ralentissaient beaucoup."
+    },
     "ZenithEnabler": {
       "Label": "Activer d’autres options avec Zénith",
       "Tooltip": "Active les options Ivre, Don't Starve, For The Worthy, No Traps et Remix avec\nZénith."
@@ -60,6 +68,7 @@
       "Tooltip": "Montre le monde pendant sa génération, avec la liste des étapes et des\ncommandes. Comme le bouton œil du menu de création de monde. Non utilisé quand\nWorld Gen Previewer est activé."
     },
     "Headers": {
+      "InGame": "En jeu",
       "Generation": "Génération du monde",
       "Compatibility": "Autres mods",
       "Progress": "Écran de génération et dépannage"

@@ -10,6 +10,9 @@ public class OtherModsFixes : ModSystem
 
 	public override void PostSetupContent()
 	{
+		// Its terrain and biomes first (IL), then the remaining edge (Hook, which calls the edited method)
+		if (ModLoader.TryGetMod("Remnants", out Mod remnants))
+			EditEdges(remnants);
 		Add("Remnants", "Remnants.Content.World.Terrain", "ApplyPass", method => new Hook(method, FillEdges));
 		Add("Remnants", "Remnants.Content.World.BiomeMap+BiomeMapPopulation", "ApplyPass",
 			method => new ILHook(method, TallerCells));
@@ -25,6 +28,16 @@ public class OtherModsFixes : ModSystem
 		Add("Stellamod", "Stellamod.WorldG.StellaWorld", "SmoothenSurface", method => new Hook(method, SmoothIfAny));
 		Add("StarlightRiver", "StarlightRiver.Core.StarlightWorld", "PermafrostGen", method => new Hook(method, CountArenaTries));
 		Add("StarlightRiver", "StarlightRiver.Helpers.WorldGenHelper", "IsRectangleSafe", method => new Hook(method, ArenaOverStructures));
+		Add("StarlightRiver", "StarlightRiver.Core.StarlightWorld", "DungeonGen", method => new Hook(method, CageWithoutChain));
+		Add("SpiritReforged", "SpiritReforged.SpiritReforgedMod", "Call", method => new Hook(method, OldSavannaCall));
+		Add("StarlightRiver", "StarlightRiver.Core.StarlightWorld", "GenPillar", method => new Hook(method, PillarInWorld));
+		Add("SpiritMod", "SpiritMod.World.BriarGeneration", "FindSurfaceAt", method => new Hook(method, BriarSurface));
+		Add("SpiritMod", "SpiritMod.World.BriarGeneration", "GrowTreeCustom", method => new Hook(method, BriarTreeInWorld));
+		Add("SOTS", "SOTS.WorldgenHelpers.AbandonedVillageWorldgenHelper", "FlattenEvilBiome", method => new Hook(method, FlattenFoundBiome));
+		Add("SOTS", "SOTS.WorldgenHelpers.GemStructureWorldgenHelper", "PlaceAndGenerateAmber", method => new ILHook(method, AmberInTallWorlds));
+		Add("ThoriumMod", "ThoriumMod.Tiles.BirdFeederGlobalItem", "On_WorldGen_KillTile_ShouldDropSeeds",
+			method => new Hook(method, SeedsWithoutPlayers));
+		Add("SOTS", "SOTS.Common.Systems.ImportantTilesWorld", "ResetTileLocations", method => new Hook(method, ScanSafely));
 		On_WorldGen.Check3x2 += GuardCheck3x2;
 		if (typeof(TileLoader).GetMethod(nameof(TileLoader.CheckModTile)) is { } checkModTile)
 			Hooks.Add(new Hook(checkModTile, GuardCheckModTile));
@@ -68,7 +81,7 @@ public class OtherModsFixes : ModSystem
 	private static void FillEdges(ApplyPass orig, GenPass self, GenerationProgress progress, GameConfiguration configuration)
 	{
 		orig(self, progress, configuration);
-		const int margin = 40;
+		int margin = TerrainEdge;
 		int last = Main.maxTilesX - 1;
 		for (int x = 0; x < margin; x++)
 		for (int y = 0; y < Main.maxTilesY; y++)
@@ -80,6 +93,91 @@ public class OtherModsFixes : ModSystem
 			if (x < 10)
 				left.LiquidAmount = right.LiquidAmount = 0;
 		}
+	}
+
+	private const int Edge = 10;
+
+	/// <summary>Every method of its world generation with "Main.maxTilesX - 40" in it</summary>
+	private void EditEdges(Mod remnants)
+	{
+		FieldInfo width = typeof(Main).GetField(nameof(Main.maxTilesX))!;
+		List<MethodBase> methods = Underworld.Find(remnants.Code, (method, il) =>
+		{
+			if (method.DeclaringType?.Namespace?.StartsWith("Remnants.Content.World") != true)
+				return false;
+			for (int i = 0; i + 8 <= il.Length; i++)
+				if (il[i] == 0x7E && il[i + 5] == 0x1F && il[i + 6] == 40 && il[i + 7] == 0x59) // ldsfld, ldc.i4.s 40, sub
+					try
+					{
+						if (method.Module.ResolveField(BitConverter.ToInt32(il, i + 1)) == width)
+							return true;
+					}
+					catch
+					{
+						// Not a field token: the bytes were the middle of another instruction
+					}
+
+			return false;
+		});
+		int count = 0;
+		List<string> names = new();
+		foreach (MethodBase method in methods)
+			try
+			{
+				int edited = 0;
+				ILHook hook = new(method, il => edited = UseEdges(il));
+				if (edited == 0)
+				{
+					hook.Dispose();
+					continue;
+				}
+
+				Hooks.Add(hook);
+				count++;
+				names.Add($"{method.DeclaringType?.Name}.{method.Name}");
+				if (method.DeclaringType?.Name == "Terrain")
+					TerrainEdge = Edge;
+			}
+			catch (Exception exception)
+			{
+				Mod.Logger.Debug($"Remnants edges: {method.DeclaringType?.Name}.{method.Name} not edited: {exception.Message}");
+			}
+
+		Mod.Logger.Info($"Remnants edges: {count} methods go to {Edge} tiles from the edges instead of 40 ({string.Join(", ", names)})");
+	}
+
+	/// <summary>How far from the edges its terrain goes: 40 unless <see cref="UseEdges" /> could edit it</summary>
+	private static int TerrainEdge = 40;
+
+	/// <summary>
+	/// It stops its terrain, biomes, grass and plants 40 tiles from both edges, where the game does not let players go: left
+	/// empty, then filled with plain terrain, that space showed on the map. They go to 10 tiles from the edges instead
+	/// (closer, liquids and framing read outside the world). Only the loops across the width: "Main.maxTilesX - 40" and the
+	/// 40 their counter starts from.
+	/// </summary>
+	private static int UseEdges(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		List<VariableDefinition> counters = new();
+		int edited = 0;
+		while (cursor.TryGotoNext(i => i.MatchLdsfld(typeof(Main), nameof(Main.maxTilesX)), i => i.MatchLdcI4(40), i => i.MatchSub()))
+		{
+			if (cursor.Prev != null && cursor.Prev.MatchLdloc(out int counter))
+				counters.Add(il.Body.Variables[counter]);
+			cursor.Index++;
+			cursor.Next!.OpCode = OpCodes.Ldc_I4;
+			cursor.Next.Operand = Edge;
+			edited++;
+		}
+
+		cursor.Index = 0;
+		while (cursor.TryGotoNext(i => i.MatchLdcI4(40), i => i.MatchStloc(out int local) && counters.Contains(il.Body.Variables[local])))
+		{
+			cursor.Next!.OpCode = OpCodes.Ldc_I4;
+			cursor.Next.Operand = Edge;
+		}
+
+		return edited;
 	}
 
 	/// <summary>The last 4 cells (of 50 tiles) of the height of its biome map are the underworld</summary>
@@ -210,6 +308,165 @@ public class OtherModsFixes : ModSystem
 				Sets[key] = set = factory.CreateBoolSet(value, types);
 			return set;
 		}
+	}
+
+	/// <summary>
+	/// Starlight River hangs its cage at the dungeon entrance with a chain up to the first solid block. With nothing above
+	/// (Remnants' dungeon), the chain went out of the world ("Starlight River Dungeon Cage": IndexOutOfRangeException).
+	/// The cage stays, without its chain.
+	/// </summary>
+	private static void CageWithoutChain(GenMethod orig, ModSystem self, GenerationProgress progress, GameConfiguration configuration)
+	{
+		try
+		{
+			orig(self, progress, configuration);
+		}
+		catch (IndexOutOfRangeException)
+		{
+			int x = Main.dungeonX + (Main.dungeonX > Main.maxTilesX / 2 ? 38 : -38);
+			if (x < 0 || x >= Main.maxTilesX)
+				throw;
+			for (int y = 0; y < Main.maxTilesY && Main.tile[x, y].HasTile && Main.tile[x, y].TileType == TileID.Chain; y++)
+				Main.tile[x, y].ClearTile();
+			BigWorldMod.Instance.Logger.Info("Starlight River's dungeon cage has nothing above it to hang from: no chain");
+		}
+	}
+
+	/// <summary>
+	/// RoA asks Spirit Reforged for "GetSavannaArea", now "GetSavannaAreas" (a list): the answer was null, which RoA's
+	/// dryad entrance does not expect. The first savanna, or none.
+	/// </summary>
+	private static object? OldSavannaCall(Func<Mod, object[], object?> orig, Mod self, object[] arguments)
+	{
+		if (arguments is not ["GetSavannaArea"])
+			return orig(self, arguments);
+		return orig(self, new object[] { "GetSavannaAreas" }) is List<Rectangle> { Count: > 0 } areas ? areas[0] : Rectangle.Empty;
+	}
+
+	/// <summary>
+	/// Starlight River's vitric ruins check the floor and ceiling of a pillar in its middle only: a side without one placed
+	/// tiles above the world ("Starlight River Vitric Desert": IndexOutOfRangeException). That pillar fails, it tries another.
+	/// </summary>
+	private static bool PillarInWorld(Func<int, int, bool> orig, int x, int y)
+	{
+		try
+		{
+			return orig(x, y);
+		}
+		catch (IndexOutOfRangeException)
+		{
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// SpiritMod's briar looks up from the surface for empty tiles, without stopping at the top of the world: above it,
+	/// GetTileSafely gives the tile at 0, 0, which never ended the search when it was not empty ("Briar" running forever).
+	/// The same search, stopping at the top.
+	/// </summary>
+	private static int BriarSurface(Func<int, int, bool, int> orig, int x, int checkAmt, bool ignoreTrees)
+	{
+		int y = (int)Main.worldSurface, empty = 0;
+		for (; y > 0; y--)
+		{
+			Tile tile = Framing.GetTileSafely(x, y);
+			if (!tile.HasTile && tile.WallType == 0 || ignoreTrees && tile.TileType is TileID.LivingWood or TileID.LeafBlock or TileID.Trees)
+			{
+				if (++empty >= checkAmt)
+					break;
+			}
+			else
+			{
+				empty = 0;
+			}
+		}
+
+		return y + checkAmt;
+	}
+
+	/// <summary>A briar tree growing out of the world ("Briar Grass": IndexOutOfRangeException) is not grown</summary>
+	private static bool BriarTreeInWorld(Func<int, int, int, int, bool> orig, int i, int y, int minHeight, int maxHeight)
+	{
+		try
+		{
+			return orig(i, y, minHeight, maxHeight);
+		}
+		catch (IndexOutOfRangeException)
+		{
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// SOTS scans the whole world for its tiles on a thread of its own: when the world changes during the scan (another
+	/// mod loading a world of its own), the error closed the game or the server.
+	/// </summary>
+	private static void ScanSafely(Action<object> orig, object state)
+	{
+		try
+		{
+			orig(state);
+		}
+		catch (Exception exception) when (exception is IndexOutOfRangeException or NullReferenceException)
+		{
+			BigWorldMod.Instance.Logger.Warn("SOTS's scan of important tiles failed (the world changed during it)", exception);
+		}
+	}
+
+	private delegate bool SeedsHook(On_WorldGen.orig_KillTile_ShouldDropSeeds orig, int x, int y);
+
+	/// <summary>
+	/// Thorium's bird feeder reads the closest player when a tile breaks: on a server without players (one creating its
+	/// world), that player has no mod data and it failed, a mod step or the whole generation (a mod breaking tiles after it).
+	/// Without players, the game decides alone.
+	/// </summary>
+	private static bool SeedsWithoutPlayers(SeedsHook thorium, On_WorldGen.orig_KillTile_ShouldDropSeeds orig, int x, int y)
+	{
+		return Main.dedServ && !Main.player.Any(player => player is { active: true })
+			? orig(x, y)
+			: thorium(orig, x, y);
+	}
+
+	/// <summary>
+	/// SOTS flattens the evil biome it found for its village: with none found (Remnants' evil biomes), -1 failed the whole
+	/// "SOTS: Structures" step. Nothing is flattened, its other structures are made.
+	/// </summary>
+	private static void FlattenFoundBiome(Action<int> orig, int oneToFlatten)
+	{
+		if (oneToFlatten >= 0)
+			orig(oneToFlatten);
+	}
+
+	/// <summary>
+	/// SOTS looks for its amber vault in the 1600 first tiles of the ocean side, then moves the place until it is in the
+	/// world: found nowhere (a taller world, deeper ocean), the height stays 0 and it moved forever ("SOTS: GemStructures").
+	/// It looks in the same share of the height, and without a place there is no vault.
+	/// </summary>
+	private static void AmberInTallWorlds(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		while (cursor.TryGotoNext(MoveType.After, i => i.MatchLdcI4(1600)))
+			cursor.EmitDelegate((int depth) => (int)((long)depth * Main.maxTilesY / 2400));
+
+		cursor.Index = 0;
+		int x = 0, y = 0;
+		if (!cursor.TryGotoNext(i => i.MatchLdloc(out x), i => i.MatchLdloc(out y), i => i.MatchLdcI4(50),
+			    i => i.Operand is MethodReference { Name: nameof(WorldGen.InWorld) }))
+		{
+			BigWorldMod.Instance.Logger.Info("SOTS changed, its amber vault is not checked");
+			return;
+		}
+
+		Instruction condition = cursor.Next!;
+		ILCursor start = new(il);
+		if (!start.TryGotoNext(i => (i.OpCode == OpCodes.Br || i.OpCode == OpCodes.Br_S) && i.Operand == condition))
+			return;
+		ILLabel found = start.DefineLabel();
+		start.Emit(OpCodes.Ldloc, il.Body.Variables[y]);
+		start.EmitDelegate((int height) => height > 50);
+		start.EmitBrtrue(found);
+		start.EmitRet();
+		start.MarkLabel(found);
 	}
 
 	[ThreadStatic] private static int ArenaTries;

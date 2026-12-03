@@ -60,7 +60,10 @@ public class GenerationScreen : ModSystem
 
 	private static void Reset(On_UIWorldLoad.orig_ctor orig, UIWorldLoad self)
 	{
-		Generating = false;
+		// The screen can be made again while a world generates (the menu rebuilt, when the game reloads its texts): the live
+		// viewer then starts again instead of stopping for good
+		if (BigWorldMod.Instance.UIChanger.WorldgenThread is not { IsAlive: true })
+			Generating = false;
 		Active = ViewerEnabled;
 		orig(self);
 	}

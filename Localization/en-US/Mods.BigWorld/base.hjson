@@ -27,6 +27,14 @@
       "Label": "Flatter spawn area",
       "Tooltip": "The surface around spawn is leveled to its middle height right after the terrain\nis made, then joins the hills around it smoothly."
     },
+    "Multithreaded": {
+      "Label": "Multithreaded generation (experimental)",
+      "Tooltip": "Uses every CPU core for some steps (liquids so far). RISKY: experimental, may break with\nsome mods, and a seed no longer gives the same world as without it."
+    },
+    "NearPlayerUpdates": {
+      "Label": "Full world updates only near players",
+      "Tooltip": "On worlds bigger than Large, the world updates as many random tiles per tick as a Large world\n(grass, evil and hallow spreading, trees, herbs...), and as many as vanilla around players, their beds\nand spawn. Far from them things grow and spread more slowly. Huge worlds were very laggy without it."
+    },
     "ZenithEnabler": {
       "Label": "Enable other options with Zenith",
       "Tooltip": "Enables Drunk, Don't Starve, For The Worthy, No Traps and Remix options when\nenabling Zenith."
@@ -60,6 +68,7 @@
       "Tooltip": "Shows the world while it generates, with the list of generation steps and\ncontrols. Same as the eye button of the world creation menu. Not used when World\nGen Previewer is enabled."
     },
     "Headers": {
+      "InGame": "In game",
       "Generation": "World generation",
       "Compatibility": "Other mods",
       "Progress": "Generation screen and troubleshooting"

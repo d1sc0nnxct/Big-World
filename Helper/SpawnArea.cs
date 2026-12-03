@@ -6,28 +6,6 @@ public static class SpawnArea
 	/// <summary>Half the width kept free around spawn: 210 tiles on Large worlds</summary>
 	public static int Distance => Math.Max(150, Main.maxTilesX / 40);
 
-	private static Rectangle? Kept;
-	private static StructureMap? KeptIn;
-
-	private static readonly FieldInfo? Lock = typeof(StructureMap).GetField("_lock", BindingFlags.Instance | BindingFlags.NonPublic);
-	private static readonly FieldInfo? Protected =
-		typeof(StructureMap).GetField("_protectedStructures", BindingFlags.Instance | BindingFlags.NonPublic);
-
-	/// <summary>
-	/// When the generation makes no progress: a mod may retry forever a place that is only refused because of the spawn
-	/// area, which is then no longer kept free
-	/// </summary>
-	public static void Release()
-	{
-		if (Kept is not { } area || KeptIn is not { } map || !ReferenceEquals(map, GenVars.structures) ||
-		    Lock?.GetValue(map) is not { } mapLock || Protected?.GetValue(map) is not List<Rectangle> list)
-			return;
-		lock (mapLock)
-			list.Remove(area);
-		Kept = null;
-		BigWorldMod.Instance.Logger.Info("A step could not place what it wanted: the area around spawn is no longer kept free");
-	}
-
 	public static void AfterTerrain(GenPass pass)
 	{
 		if (pass.Name != "Terrain" || WorldGen.remixWorldGen)
@@ -49,8 +27,7 @@ public static class SpawnArea
 
 			top = Math.Max(top - 15, 0);
 			Rectangle area = new(center - Distance, top, 2 * Distance, (int)Main.rockLayer - top);
-			GenVars.structures.AddProtectedStructure(area);
-			(Kept, KeptIn) = (area, GenVars.structures);
+			StructureGuard.Protect(area);
 		}
 	}
 

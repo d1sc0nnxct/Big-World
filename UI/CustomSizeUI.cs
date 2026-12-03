@@ -46,6 +46,7 @@ public class CustomSizeUI : SettingsScreen
 		Add(new ConfigList(nameof(WorldgenSettings.ProtectStructures)));
 		Add(new ConfigList(nameof(WorldgenSettings.FartherFromSpawn)));
 		Add(new ConfigList(nameof(WorldgenSettings.FlatterSpawn)));
+		Add(new ConfigList(nameof(WorldgenSettings.Multithreaded)));
 		Add(new ConfigList(nameof(WorldgenSettings.ZenithEnabler)));
 
 		AddSection(Text("Sections.Size"));
@@ -110,7 +111,7 @@ public class CustomSizeUI : SettingsScreen
 			() => Open(BigWorldMod.Instance.UIChanger.OverhauledWorldGenConfigurator));
 		AddButton(Language.GetTextValue("Mods.BigWorld.VanillaConfig"),
 			() => Open(BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator));
-		AddButton(Language.GetTextValue("Mods.BigWorld.ModdedConfig"), () => Open(new ModdedStepsConfigurator()));
+		AddButton(Language.GetTextValue("Mods.BigWorld.ModAmountsConfig"), () => Open(new ModAmountsConfigurator()));
 	}
 
 	private static void Reload()

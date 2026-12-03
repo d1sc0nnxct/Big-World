@@ -348,7 +348,7 @@ public class Underworld : ModSystem
 		return (call, height);
 	}
 
-	private static List<MethodBase> Find(Assembly assembly, Func<MethodBase, byte[], bool> wanted)
+	internal static List<MethodBase> Find(Assembly assembly, Func<MethodBase, byte[], bool> wanted)
 	{
 		Type?[] types;
 		try

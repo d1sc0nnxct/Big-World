@@ -118,8 +118,6 @@ public class StuckWatch : ModSystem
 		}
 
 		double seconds = Since.Elapsed.TotalSeconds;
-		if (seconds >= 30)
-			SpawnArea.Release();
 		if (seconds < StuckSeconds)
 			return;
 		if (Sample is { } sample)
@@ -151,7 +149,11 @@ public class StuckWatch : ModSystem
 		else if ((thread.ThreadState & System.Threading.ThreadState.WaitSleepJoin) != 0)
 			reason = Text("Waiting");
 		else if (Where(owner) is { } where)
+		{
 			reason = Text("Random", where);
+			// Maybe only refused because of what Big World protects (slow steps of huge worlds are not released)
+			StructureGuard.Release();
+		}
 		else
 			reason = Text("Working");
 		reason = Text("Pass", name, owner) + " " + reason;

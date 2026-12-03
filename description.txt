@@ -23,7 +23,7 @@ because no one was doing anything.
 
 put your suggestions/bug reports here or in the github.
 
-Credits: Ishigh (original mod), Exterminator (code), Ved-s (Russian), Kalluj (Chinese)
+Credits: Ishigh1 (original mod), Exterminator (code), Ved-s (Russian), Kalluj (Chinese)
 Source: https://github.com/d1sc0nnxct/Big-World
 Original Mod: https://steamcommunity.com/sharedfiles/filedetails/?id=2562968836
 Original Source: https://github.com/Ishigh1/AdvancedWorldGen

@@ -15,19 +15,70 @@ public static class StructureGuard
 	private const float MaxShare = 0.03f;
 
 	private static readonly List<(Rectangle Area, string Owner)> Protected = new();
+	private static readonly List<Rectangle> Added = new(); // Everything Big World protected (with the spawn area)
 	private static StructureMap? Map;
+	private static bool Released;
+
+	private static readonly FieldInfo? Lock = typeof(StructureMap).GetField("_lock", BindingFlags.Instance | BindingFlags.NonPublic);
+	private static readonly FieldInfo? ProtectedList =
+		typeof(StructureMap).GetField("_protectedStructures", BindingFlags.Instance | BindingFlags.NonPublic);
+
+	/// <summary>A new world: a new map</summary>
+	private static void Use(StructureMap map)
+	{
+		if (ReferenceEquals(Map, map))
+			return;
+		Map = map;
+		lock (Added)
+		{
+			Protected.Clear();
+			Added.Clear();
+			Released = false;
+		}
+	}
+
+	public static void Protect(Rectangle area)
+	{
+		Use(GenVars.structures);
+		lock (Added)
+		{
+			if (Released)
+				return;
+			Map!.AddProtectedStructure(area);
+			Added.Add(area);
+		}
+	}
+
+	/// <summary>
+	/// When the generation makes no progress: a mod may retry forever places refused only because of what Big World
+	/// protected (some always try near spawn), which is then no longer protected, for the rest of the world
+	/// </summary>
+	public static void Release()
+	{
+		lock (Added)
+		{
+			if (Released || Map == null || !ReferenceEquals(Map, GenVars.structures) || Added.Count == 0 ||
+			    Lock?.GetValue(Map) is not { } mapLock || ProtectedList?.GetValue(Map) is not List<Rectangle> list)
+				return;
+			lock (mapLock)
+				foreach (Rectangle area in Added)
+					list.Remove(area);
+			Added.Clear();
+			Protected.Clear();
+			Released = true;
+			FastStructureMap.Version++;
+		}
+
+		BigWorldMod.Instance.Logger.Info(
+			"A step could not place what it wanted: the spawn area and the structures protected by Big World are no longer protected");
+	}
 
 	public static int[]? Before(GenPass pass)
 	{
 		if (!WorldgenSettings.Instance.ProtectStructures || GenVars.structures == null || !Other(pass))
 			return null;
-		if (!ReferenceEquals(Map, GenVars.structures))
-		{
-			Map = GenVars.structures;
-			Protected.Clear();
-		}
-
-		return Hashes();
+		Use(GenVars.structures);
+		return Released ? null : Hashes();
 	}
 
 	public static void After(GenPass pass, int[]? before)
@@ -84,7 +135,7 @@ public static class StructureGuard
 			return;
 		foreach (Rectangle area in structures)
 		{
-			Map!.AddProtectedStructure(area);
+			Protect(area);
 			Protected.Add((area, owner));
 		}
 

@@ -67,8 +67,8 @@ run `python setup.py` from `Tool/` to regenerate them.
 * **Underworld height in other mods**: Remnants' terrain, biome map and labs, The Depths' tunnels and buildings, Starlight
   River's hell and lava artifacts, RoA's statue and floor distances in methods without a longer one now follow the taller
   underworld. Edits that change nothing are no longer left as hooks (hooks stop inlining).
-* **"Other mods' steps..."** (More settings): how many times each generation step of other mods runs, 0 to turn it
-  off, more to run it again. Listed from the last world generated, saved in `ModConfigs/BigWorld_ModdedSteps.json`.
+* **"Other mods' structures and amounts..."** (More settings): how many of each structure or biome of other
+  mods are made, like the vanilla amounts. Saved in `ModConfigs/BigWorld_ModAmounts.json`.
 * **"Keep structures and biomes away from spawn"** (on by default): the area around spawn is kept free of the
   desert, structures, sky islands and evil biomes.
 * **"Flatter spawn area"** (on by default): the surface around spawn is leveled after the terrain is made.
@@ -76,6 +76,25 @@ run `python setup.py` from `Tool/` to regenerate them.
   vanilla and most mods avoid; a step that still changes it is logged.
 * **"Spread biomes evenly on big worlds"** (new config, on by default): evil biomes and mushroom patches on worlds wider than Large; each gets an equal share of the
   width and goes somewhere in it, instead of anywhere (they could bunch up and leave long stretches without any).
+* **Remnants leaving the 40 tiles at each edge of the world plain**: its terrain, caves, biomes, grass and plants
+  go to 10 tiles from the edges.
+* **Generation lost at the very end** (dedicated servers, Thorium with WombatQOL): Thorium's bird feeder reads the closest
+  player when a tile breaks, and a server creating its world has no players. Without players, the game decides alone.
+* **What mods do after the generation** (`PostWorldGen`) is skipped like a step with "Continue when another mod's step
+  fails": one failing lost the whole world (SOTS filling the chests of a village whose step had failed).
+* **Starlight River "Vitric Desert" failing** (`IndexOutOfRangeException`) on a ruined pillar without a floor or ceiling.
+* **Live viewer stopping for good** when the loading screen is made again during the generation (the game reloading
+  its texts): it starts again.
+* **Starlight River "Dungeon Cage" failing** (`IndexOutOfRangeException`) when nothing is above the dungeon entrance
+  (Remnants): the cage stays, without its chain.
+* **RoA asking Spirit Reforged for its savanna** with an old call name (`GetSavannaArea`).
+* **Generation stuck when a mod retries forever** places refused only because of what Big World protects: when a step
+  is stuck retrying random places, the spawn area and the protected structures are no longer protected (Remnants
+  "Microdungeons", Lunar Veil "Stone Castle").
+* **"SOTS: Structures" failing** when SOTS finds no evil biome to flatten (Remnants).
+* **"SOTS: GemStructures" running forever** on tall worlds (its amber vault found no place).
+* **SpiritMod "Briar" running forever** on a world whose top-left tile is not empty, and **"Briar Grass" failing** on a tree
+  growing out of the world.
 * **Starlight River "Could not place a required structure: Auroracle Arena"**: after 50 places refused because of small
   structures in the tundra, its arena goes over them.
 * **RoA "Dull Daikatana" searching forever** when no hell building was in its area (Remnants, taller underworld).
@@ -116,6 +135,14 @@ run `python setup.py` from `Tool/` to regenerate them.
 
 ## Speed
 
+* **"Multithreaded generation (experimental)"** (new config, off by default, with a warning): parts of steps run on every
+  core, on strips of the world 256 tiles wide (even strips, then odd ones; what crosses strips is done afterwards, alone,
+  in a fixed order). The same seed gives the same world whatever the number of cores, but not the world made without
+  it. So far the liquid check of "Settle Liquids" (about 3x faster, the two steps 28% faster on a Large world); RoA's copy
+  of it is supported. Settling itself was tried and dropped (oceans are wider than a strip, and it left the water less
+  settled, which tripled the liquid simulation after it). Other mods' steps never run in parallel.
+* Low memory cleanups that free little wait longer before the next one (doubled each time, up to 10 minutes): on huge
+  worlds the memory is in use and full collections every 10 seconds only cost time.
 * Garbage collection runs in batch (throughput) mode during world generation and is restored afterwards.
 * With "Accurate worldgen time prediction" on, a timing report of the 30 slowest passes (seconds, share, owning mod)
   is written to client.log after each world, with or without the overhaul, to target the real hotspots.
@@ -143,6 +170,10 @@ run `python setup.py` from `Tool/` to regenerate them.
 
 ## Big worlds and dedicated servers
 
+* **More than 8000 chests**: the game and every mod have 8000 written in their code. Huge worlds ran out (Calamity's
+  shrines and labs failed). The limit is 32000: the array of chests is bigger, and each method of the game and of the
+  mods that has 8000 and uses chests (or reads `Main.maxChests`) gets the new limit, found when the mod loads. Worlds
+  with more than 8000 chests need this mod to load.
 * **Loading a world after picking a custom size** forced the chosen size on it (wrong dimensions, crash or
   corruption): the chosen size now only applies while generating.
 * **Desert hive touched the whole world**: the tile variance step used `Math.Max` where vanilla uses `Math.Min` for the

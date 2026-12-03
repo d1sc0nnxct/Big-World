@@ -38,6 +38,11 @@ public class WorldgenSettings : ModConfig
 	[TooltipKey("$Mods.BigWorld.Config.FlatterSpawn.Tooltip")]
 	public bool FlatterSpawn = true;
 
+	[DefaultValue(false)]
+	[LabelKey("$Mods.BigWorld.Config.Multithreaded.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.Multithreaded.Tooltip")]
+	public bool Multithreaded;
+
 	[DefaultValue(true)]
 	[LabelKey("$Mods.BigWorld.Config.ZenithEnabler.Label")]
 	[TooltipKey("$Mods.BigWorld.Config.ZenithEnabler.Tooltip")]
@@ -89,6 +94,12 @@ public class WorldgenSettings : ModConfig
 	[LabelKey("$Mods.BigWorld.Config.SaveOnFail.Label")]
 	[TooltipKey("$Mods.BigWorld.Config.SaveOnFail.Tooltip")]
 	public bool SaveOnFail;
+
+	[Header("$Mods.BigWorld.Config.Headers.InGame")]
+	[DefaultValue(true)]
+	[LabelKey("$Mods.BigWorld.Config.NearPlayerUpdates.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.NearPlayerUpdates.Tooltip")]
+	public bool NearPlayerUpdates = true;
 
 	public static WorldgenSettings Instance => ModContent.GetInstance<WorldgenSettings>();
 

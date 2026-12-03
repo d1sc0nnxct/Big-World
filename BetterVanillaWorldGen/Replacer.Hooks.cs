@@ -51,6 +51,7 @@ public static partial class Replacer
 		FastTileRunner.Enable();
 		FastFraming.Enable();
 		FastScans.Enable();
+		Multithreaded.Enable();
 		OtherModsFixes.WorldgenReplace();
 
 		// World generation allocates a lot and nobody is playing yet: favour throughput over short GC pauses
@@ -95,6 +96,7 @@ public static partial class Replacer
 		FastTileRunner.Disable();
 		FastFraming.Disable();
 		FastScans.Disable();
+		Multithreaded.Disable();
 		OtherModsFixes.WorldgenUnreplace();
 
 		if (GcModeChanged)
