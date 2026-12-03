@@ -1,8 +1,8 @@
 namespace BigWorld.Helper;
 
 /// <summary>
-/// "Continue when another mod's step fails": the rest of the step is skipped. Also for steps that refuse to generate,
-/// like the Safeguard of Remnants.
+/// "Continue when another mod's step fails" and "Ignore mods that refuse to generate" (the Safeguard of Remnants): the
+/// rest of the step is skipped.
 /// </summary>
 public class PassGuard : ModSystem
 {
@@ -52,13 +52,27 @@ public class PassGuard : ModSystem
 			pass.Apply(progress, configuration);
 			return true;
 		}
-		catch (Exception exception) when (WorldgenSettings.Instance.SkipFailingSteps && !PassControl.IsSkip(exception) &&
-		                                  !BigWorldMod.Instance.UIChanger.Aborting &&
+		catch (Exception exception) when ((Refused(pass, exception)
+			                                  ? WorldgenSettings.Instance.IgnoreRefusals
+			                                  : WorldgenSettings.Instance.SkipFailingSteps) &&
+		                                  !PassControl.IsSkip(exception) && !BigWorldMod.Instance.UIChanger.Aborting &&
 		                                  Replacer.PassOwner(pass) is var owner && owner != "Terraria" &&
 		                                  owner != BigWorldMod.Instance.DisplayNameClean)
 		{
-			BigWorldMod.Instance.Logger.Error($"Step \"{pass.Name}\" of {owner} failed and is skipped (mod config)", exception);
+			BigWorldMod.Instance.Logger.Error(
+				$"Step \"{pass.Name}\" of {owner} {(Refused(pass, exception) ? "refused to generate" : "failed")} and is skipped (mod config)",
+				exception);
 			return false;
 		}
+	}
+
+	/// <summary>Thrown on purpose by the mod of the pass: not one of the errors of the game or of .NET</summary>
+	private static bool Refused(GenPass pass, Exception exception)
+	{
+		Assembly? owner = pass is PassLegacy
+			? ModCompatibility.PassMethod(pass)?.DeclaringType?.Assembly
+			: pass.GetType().Assembly;
+		return exception.GetType().Assembly == owner ||
+		       exception.GetType() == typeof(Exception) && exception.TargetSite?.DeclaringType?.Assembly == owner;
 	}
 }

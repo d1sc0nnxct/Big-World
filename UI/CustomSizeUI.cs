@@ -78,6 +78,7 @@ public class CustomSizeUI : SettingsScreen
 
 		AddSection(Language.GetTextValue("Mods.BigWorld.Config.Headers.Compatibility"));
 		Add(new ConfigList(nameof(WorldgenSettings.YieldToOtherMods)));
+		Add(new ConfigList(nameof(WorldgenSettings.IgnoreRefusals)));
 		Add(new ConfigList(nameof(WorldgenSettings.SkipFailingSteps)));
 		List<string> kept = WorldgenSettings.Instance.KeepVanillaPasses;
 		AddButton(Text("KeepVanillaPasses", kept.Count > 0 ? string.Join(", ", kept) : Text("NoPass")), EditKeptPasses);

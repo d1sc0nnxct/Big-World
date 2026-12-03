@@ -87,6 +87,7 @@ public class StuckWatch : ModSystem
 	{
 		try
 		{
+			LowMemory.Check();
 			lock (Stacks)
 				CheckLocked();
 		}

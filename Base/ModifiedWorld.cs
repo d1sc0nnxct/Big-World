@@ -104,6 +104,7 @@ public class ModifiedWorld : ModSystem
 
 	public override void PreWorldGen()
 	{
+		Mod.Logger.Info("Mods: " + string.Join(", ", ModLoader.Mods.Select(mod => $"{mod.Name} {mod.Version}")));
 		Replacer.WorldgenReplace();
 		Replacer.IngameReplace();
 

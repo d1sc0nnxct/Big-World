@@ -19,9 +19,13 @@
       "Label": "Prédiction précise du temps de génération",
       "Tooltip": "Chronomètre chaque étape de génération (y compris celles des autres mods) pour\nmieux estimer le temps restant des prochains mondes, et écrit les étapes les\nplus lentes (avec le mod auquel chacune appartient) dans le journal.\nCela modifie chaque étape, c'est donc désactivé par défaut."
     },
+    "IgnoreRefusals": {
+      "Label": "Ignorer les mods qui refusent de générer",
+      "Tooltip": "Certains mods arrêtent la génération des mondes qu'ils ne gèrent pas (Remnants le\nfait avec certains mods, tailles et graines secrètes). Leur vérification est ignorée et\nla génération continue. Ce que le mod voulait éviter peut arriver : erreurs, étapes\nsans fin ou mondes cassés."
+    },
     "SkipFailingSteps": {
       "Label": "Continuer quand l'étape d'un autre mod échoue",
-      "Tooltip": "Quand une étape d'un autre mod échoue, ou refuse de générer le monde (Remnants\nle fait avec certains mods, tailles et graines), le reste de l'étape est ignoré et la\ngénération continue. L'erreur est écrite dans le journal.\nIl peut manquer des choses dans le monde, et les étapes suivantes peuvent échouer."
+      "Tooltip": "Quand une étape d'un autre mod échoue, le reste de l'étape est ignoré et la\ngénération continue. L'erreur est écrite dans le journal.\nIl peut manquer des choses dans le monde, et les étapes suivantes peuvent échouer."
     },
     "YieldToOtherMods": {
       "Label": "Donner la priorité aux autres mods de génération",

@@ -30,6 +30,11 @@ public class WorldgenSettings : ModConfig
 	public bool YieldToOtherMods = true;
 
 	[DefaultValue(false)]
+	[LabelKey("$Mods.BigWorld.Config.IgnoreRefusals.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.IgnoreRefusals.Tooltip")]
+	public bool IgnoreRefusals;
+
+	[DefaultValue(false)]
 	[LabelKey("$Mods.BigWorld.Config.SkipFailingSteps.Label")]
 	[TooltipKey("$Mods.BigWorld.Config.SkipFailingSteps.Tooltip")]
 	public bool SkipFailingSteps;

@@ -64,6 +64,13 @@ public class UIChanger
 					// Same behaviour as tModLoader's own world generation callback
 					Utils.ShowFancyErrorMessage(Language.GetTextValue("tModLoader.WorldGenError") + "\n" + exception, 0);
 				}
+				finally
+				{
+					RestoreLogo();
+					// Only reset at the end of a generation that worked: sand stopped falling and altars could not be
+					// smashed in the worlds played after a failed or aborted one
+					WorldGen.gen = WorldGen.noTileActions = false;
+				}
 			}) { Name = "WorldGen", IsBackground = true };
 			Thread.Start();
 			Thread.Join(); // The task of CreateNewWorld ends with the generation, like in vanilla
@@ -72,6 +79,18 @@ public class UIChanger
 		{
 			orig(threadContext);
 		}
+	}
+
+	/// <summary>
+	/// The menu's logo shrinks to nothing while drunk worlds generate, and turns in remix ones, until a world is entered:
+	/// it was missing from the menu after a generation that failed or was aborted
+	/// </summary>
+	private static void RestoreLogo()
+	{
+		WorldGen.drunkWorldGen = WorldGen.drunkWorldGenText = WorldGen.remixWorldGen = false;
+		const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+		foreach ((string name, float value) in new[] { ("logoRotation", 0f), ("logoRotationSpeed", 0f), ("logoScale", 1f) })
+			typeof(Main).GetField(name, flags)?.SetValue(Main.instance, value);
 	}
 
 	private static void EmergencySaving(string suffix)

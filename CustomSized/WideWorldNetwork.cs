@@ -38,6 +38,10 @@ public class WideWorldNetwork : ModSystem
 	{
 		Add(typeof(MessageBuffer).GetMethod(nameof(MessageBuffer.GetData)));
 		Add(typeof(NetMessage).GetMethod(nameof(NetMessage.DecompressTileBlock_Inner)));
+		// Gem locks, trip wires and trapped chests
+		if (ModLoader.TryGetMod("ThoriumMod", out Mod thorium) && thorium.Code.GetType("ThoriumMod.ThoriumNetHandler") is { } handler)
+			foreach (string name in new[] { "ToggleGemLockAction", "TripWireGemLockAction", "TriggerTrappedChestAction" })
+				Add(handler.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public));
 	}
 
 	public override void Unload()

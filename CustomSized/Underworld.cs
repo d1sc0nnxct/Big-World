@@ -28,16 +28,42 @@ public class Underworld : ModSystem
 
 	/// <summary>
 	/// Distances from the bottom of the world in gameplay code and other mods: below Terrain they are the edge of the
-	/// world, up to Roof the floor of the underworld, up to Max its roof or a place above it
+	/// world, up to Roof the floor of the underworld, up to Max its roof or a place above it. Below Margin they can also
+	/// be the edge of the world, in methods without a longer one.
 	/// </summary>
-	private const int TerrainDistance = 60, RoofDistance = 175, MaxDistance = 500;
+	private const int TerrainDistance = 60, MarginDistance = 110, RoofDistance = 165, MaxDistance = 500;
 
 	private const int VanillaMinDistance = 190, VanillaMaxDistance = 350;
 
 	/// <summary>Underworld height of the world being generated or played</summary>
-	public static int Depth = VanillaDepth;
+	public static int Depth
+	{
+		get => CurrentDepth;
+		private set
+		{
+			CurrentDepth = value;
+			RoofAdded = value - VanillaDepth;
+			FloorAdded = RoofAdded / 4;
+		}
+	}
+
+	private static int CurrentDepth = VanillaDepth;
+
+	/// <summary>
+	/// What <see cref="ShiftConstants" /> adds to the distances from the bottom: the roof moves by the added height, the
+	/// floor by a quarter of it (the growth of the vanilla terrain 100 tiles from the bottom). Not a scale: what is built
+	/// there keeps its size. Fields, as loops over the whole world read them for each tile.
+	/// </summary>
+	public static int RoofAdded, FloorAdded;
 
 	private static readonly HashSet<MethodBase> Edited = new();
+
+	/// <summary>Built on the floor of the underworld even with distances of its roof: these move with the floor</summary>
+	private static readonly HashSet<string> FloorMethods = new()
+	{
+		"Remnants.Content.World.Prototypes.ApplyPass", // Its lab is 280 tiles from the bottom, its access shaft 160
+		"RoA.Content.World.Generations.FenethStatueWorldGen.FenethStatueWorldGen_New" // On ash grass 140 to 170 tiles up
+	};
 
 	// Kept referenced: a hook that gets garbage collected is undone
 	private static readonly List<IDisposable> Hooks = new();
@@ -81,19 +107,6 @@ public class Underworld : ModSystem
 	public static int ScaleTerrain(int distance)
 	{
 		return distance * (Depth + VanillaDepth) / (2 * VanillaDepth);
-	}
-
-	/// <summary>A fixed distance from the bottom: the roof moves by the added height, the floor by a quarter of it
-	/// (the growth of the vanilla terrain 100 tiles from the bottom). Not a scale: what is built there keeps its size</summary>
-	public static int Shift(int distance)
-	{
-		return (int)Shift((double)distance);
-	}
-
-	public static double Shift(double distance)
-	{
-		int added = Depth - VanillaDepth;
-		return distance + (distance < RoofDistance ? added / 4 : added);
 	}
 
 	public override void Load()
@@ -246,11 +259,8 @@ public class Underworld : ModSystem
 		long scanned = stopwatch.ElapsedMilliseconds;
 
 		int count = HookAll(callers, (context, method) =>
-		{
-			if (ShiftedVanilla(method))
-				ShiftConstants(context, VanillaMinDistance, VanillaMaxDistance);
-			RedirectCalls(context, getter);
-		});
+			(ShiftedVanilla(method) && ShiftConstants(context, VanillaMinDistance, VanillaMaxDistance, method)) |
+			RedirectCalls(context, getter));
 
 		BigWorldMod.Instance.Logger.Info(
 			$"Taller underworld: {count} vanilla methods use the underworld height (scan {scanned} ms, edits {stopwatch.ElapsedMilliseconds - scanned} ms)");
@@ -261,12 +271,18 @@ public class Underworld : ModSystem
 		return new[] { code, (byte)token, (byte)(token >> 8), (byte)(token >> 16), (byte)(token >> 24) };
 	}
 
-	private static void RedirectCalls(ILContext il, MethodInfo getter)
+	private static bool RedirectCalls(ILContext il, MethodInfo getter)
 	{
+		bool edited = false;
 		MethodInfo layer = typeof(Underworld).GetProperty(nameof(Layer))!.GetGetMethod()!;
 		ILCursor cursor = new(il);
 		while (cursor.TryGotoNext(MoveType.Before, i => i.MatchCall(getter)))
+		{
 			cursor.Next!.Operand = il.Import(layer);
+			edited = true;
+		}
+
+		return edited;
 	}
 
 	/// <summary>Vanilla generation is handled by <see cref="ScaleConstants" /> and the overhauled passes</summary>
@@ -296,11 +312,7 @@ public class Underworld : ModSystem
 			int count = HookAll(
 				Find(mod.Code, (_, il) => callToken != 0 && il.AsSpan().IndexOf(call) >= 0 ||
 				                          heightToken != 0 && HasDistance(il, height, TerrainDistance, MaxDistance)),
-				(context, _) =>
-				{
-					ShiftConstants(context, TerrainDistance, MaxDistance);
-					RedirectCalls(context, getter);
-				});
+				(context, method) => ShiftConstants(context, TerrainDistance, MaxDistance, method) | RedirectCalls(context, getter));
 			if (count > 0)
 				BigWorldMod.Instance.Logger.Info(
 					$"Taller underworld: {count} methods of {mod.Name} follow it ({stopwatch.ElapsedMilliseconds} ms)");
@@ -403,7 +415,8 @@ public class Underworld : ModSystem
 		return false;
 	}
 
-	private static int HookAll(List<MethodBase> methods, Action<ILContext, MethodBase> edit)
+	/// <summary>Methods where <paramref name="edit" /> finds nothing are not left hooked: hooks stop inlining</summary>
+	private static int HookAll(List<MethodBase> methods, Func<ILContext, MethodBase, bool> edit)
 	{
 		int count = 0;
 		foreach (MethodBase method in methods)
@@ -412,7 +425,15 @@ public class Underworld : ModSystem
 				continue;
 			try
 			{
-				Hooks.Add(new ILHook(method, context => edit(context, method)));
+				bool edited = false;
+				ILHook hook = new(method, context => edited = edit(context, method));
+				if (!edited)
+				{
+					hook.Dispose();
+					continue;
+				}
+
+				Hooks.Add(hook);
 				count++;
 			}
 			catch (Exception exception)
@@ -426,10 +447,12 @@ public class Underworld : ModSystem
 	}
 
 	/// <summary>
-	/// Wraps the constant of each <c>Main.maxTilesY - C</c> (also read from a local, or as a float) in
-	/// <see cref="Shift(int)" />. Distances smaller than the roof only where the method also reads the underworld height.
+	/// Adds <see cref="RoofAdded" /> or <see cref="FloorAdded" /> to the constant of each <c>Main.maxTilesY - C</c> (also
+	/// read from a local, or as a float). Below <see cref="MarginDistance" /> only where the method has longer ones or
+	/// reads the underworld height. A height written next to it (<c>new Rectangle(0, Main.maxTilesY - 500, w, 500)</c>)
+	/// grows as much, so that the area still reaches the bottom.
 	/// </summary>
-	private static void ShiftConstants(ILContext il, int min, int max)
+	private static bool ShiftConstants(ILContext il, int min, int max, MethodBase method)
 	{
 		HashSet<int> heights = new(), others = new();
 		foreach (Instruction instruction in il.Instrs)
@@ -439,12 +462,7 @@ public class Underworld : ModSystem
 				others.Add(referenced);
 		heights.ExceptWith(others);
 
-		if (min < RoofDistance && !il.Instrs.Any(i => i.MatchCall<Main>("get_" + nameof(Main.UnderworldLayer))))
-			min = RoofDistance;
-
-		MethodInfo shift = typeof(Underworld).GetMethod(nameof(Shift), new[] { typeof(int) })!;
-		MethodInfo shiftDouble = typeof(Underworld).GetMethod(nameof(Shift), new[] { typeof(double) })!;
-		ILCursor cursor = new(il);
+		List<(Instruction constant, double distance)> found = new();
 		foreach (Instruction instruction in il.Instrs.ToArray())
 		{
 			if (!instruction.MatchLdsfld<Main>(nameof(Main.maxTilesY)) &&
@@ -456,32 +474,45 @@ public class Underworld : ModSystem
 			if (constant?.Next?.MatchSub() != true)
 				continue;
 
-			bool isFloat = false;
 			double distance;
 			if (constant.MatchLdcI4(out int whole))
 				distance = whole;
-			else if (constant.MatchLdcR8(out distance))
-				isFloat = true;
 			else if (constant.MatchLdcR4(out float single))
 				distance = single;
-			else
+			else if (!constant.MatchLdcR8(out distance))
 				continue;
 			if (distance < min || distance > max)
 				continue;
-
-			cursor.Goto(constant, MoveType.After);
-			if (whole != 0)
-			{
-				cursor.EmitCall(shift);
-				continue;
-			}
-
-			if (!isFloat)
-				cursor.EmitConvR8();
-			cursor.EmitCall(shiftDouble);
-			if (!isFloat)
-				cursor.EmitConvR4();
+			found.Add((constant, distance));
+			// Up to the call or constructor that takes the position
+			for (Instruction? next = constant.Next?.Next; next != null && next.OpCode.FlowControl == FlowControl.Next &&
+			                                              next.OpCode.Code is not (Code.Newobj or Code.Stloc); next = next.Next)
+				if (next.MatchLdcI4(out int size) && size == whole && whole != 0 && next.Next?.MatchSub() != true &&
+				    next.Previous?.MatchLdsfld<Main>(nameof(Main.maxTilesY)) != true)
+				{
+					found.Add((next, distance));
+					break;
+				}
 		}
+
+		if (found.TrueForAll(constant => constant.distance < MarginDistance) &&
+		    !il.Instrs.Any(i => i.MatchCall<Main>("get_" + nameof(Main.UnderworldLayer))))
+			return false;
+
+		bool floor = FloorMethods.Contains(method.DeclaringType?.FullName + "." + method.Name);
+		ILCursor cursor = new(il);
+		foreach ((Instruction constant, double distance) in found)
+		{
+			cursor.Goto(constant, MoveType.After);
+			cursor.EmitLdsfld(typeof(Underworld).GetField(floor || distance < RoofDistance ? nameof(FloorAdded) : nameof(RoofAdded))!);
+			if (constant.MatchLdcR8(out _))
+				cursor.EmitConvR8();
+			else if (constant.MatchLdcR4(out _))
+				cursor.EmitConvR4();
+			cursor.EmitAdd();
+		}
+
+		return found.Count > 0;
 	}
 
 	private static void Edit(MethodBase? method, bool hell)

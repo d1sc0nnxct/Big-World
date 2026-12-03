@@ -11,15 +11,22 @@ namespace BigWorld.CustomSized;
 /// vanilla are written straight to "world.wld.tmp", validated from the disk, and only then put in place: the previous
 /// file is never touched until the new one is known good.</item>
 /// <item>Loading: the world file is read from the disk as it goes instead of entirely into memory first.</item>
-/// <item>When the world barely fits in the available memory: a full compacting garbage collection between generation
-/// passes, so temporary memory from one pass is returned before the next.</item>
+/// <item>When the memory gets low during the generation: a full compacting garbage collection, also in the middle of a
+/// pass (<see cref="Check" />).</item>
 /// </list>
 /// Cloud saves and vanilla sized worlds keep the vanilla code.
 /// </summary>
 public class LowMemory : ModSystem
 {
-	/// <summary>Memory is tight for the world being generated</summary>
-	public static bool Active;
+	private const long LowBytes = 1L << 30;
+
+	/// <summary>Allocated since the last cleanup for another one to be worth it</summary>
+	private const long WorthBytes = 256L << 20;
+
+	private const int PauseMilliseconds = 10_000;
+
+	private static long CleanedAt, CleanedTime;
+	private static int Checking;
 
 	private static readonly List<IDisposable> Hooks = new();
 
@@ -55,31 +62,34 @@ public class LowMemory : ModSystem
 
 	public override void PreWorldGen()
 	{
+		CleanedAt = -WorthBytes;
 		GC.Collect(); // FreeBytes is as of the last collection
-		long free = KnownLimits.FreeBytes();
-		Active = BiggerThanVanilla && KnownLimits.EstimatedBytes(Main.maxTilesX, Main.maxTilesY) > free;
-		if (Active)
-			Mod.Logger.Info($"Low memory for a {Main.maxTilesX} x {Main.maxTilesY} world ({free / 1048576} MB free): " +
-			                "memory is cleaned up between generation passes, generation will be slower");
 	}
 
-	public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
+	/// <summary>Every second during the generation, on a timer's thread</summary>
+	public static void Check()
 	{
-		if (!Active)
-			return;
-		for (int i = tasks.Count; i > 0; i--)
-			tasks.Insert(i, new PassLegacy("Low memory cleanup", (_, _) => Collect(), 0));
-	}
-
-	public override void PostWorldGen()
-	{
-		Active = false;
-	}
-
-	private static void Collect()
-	{
-		GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
-		GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
+		if (Interlocked.Exchange(ref Checking, 1) != 0)
+			return; // Still cleaning
+		try
+		{
+			// As of the last collection, minus what was allocated since
+			long free = KnownLimits.FreeBytes() -
+			            Math.Max(0, GC.GetTotalMemory(false) - GC.GetGCMemoryInfo().HeapSizeBytes);
+			if (free >= LowBytes || GC.GetTotalAllocatedBytes() - CleanedAt < WorthBytes ||
+			    Environment.TickCount64 - CleanedTime < PauseMilliseconds)
+				return;
+			GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+			GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+			CleanedAt = GC.GetTotalAllocatedBytes();
+			CleanedTime = Environment.TickCount64;
+			BigWorldMod.Instance.Logger.Info(
+				$"Low memory: cleaned up, {free >> 20} MB free before, {KnownLimits.FreeBytes() >> 20} MB after");
+		}
+		finally
+		{
+			Checking = 0;
+		}
 	}
 
 	/// <summary>At the start of the vanilla method, so that other mods' hooks on it still run</summary>

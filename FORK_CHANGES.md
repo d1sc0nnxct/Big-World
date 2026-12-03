@@ -1,4 +1,4 @@
-# Fork changes (1.2)
+# Fork changes (1.3)
 
 Target: stable tModLoader v2026.10 (Terraria 1.4.4), December 2026.
 
@@ -53,7 +53,31 @@ run `python setup.py` from `Tool/` to regenerate them.
 * **"Big World Settings" bar covering other rows** when a mod adds a row to the world creation screen (The Depths).
 * **Long tooltips** going off screen.
 * **"Continue when another mod's step fails"** (new config, off by default): the rest of the step is skipped, with the
-  error in the log. Also for steps that refuse to generate (Remnants with Stellamod, small worlds or secret seeds).
+  error in the log.
+* **"Ignore mods that refuse to generate"** (new config, off by default): the same for errors a mod throws on purpose
+  (Remnants with Stellamod, small worlds or secret seeds).
+* **Low memory cleanups** happen when less than 1 GB is free, checked every second on every world, also in the middle of
+  a step, instead of after each step of worlds expected not to fit (many in a row where another mod removed steps).
+* **Generation slowed down by NoxusBoss**: its hook on `Framing.GetTileSafely`, called billions of times by some steps,
+  is undone while a world generates from the menu (Remnants' terrain took 3 times longer).
+* **Remnants "Minerals" step**: it built a set of every tile type for each ore vein; the set is now reused (most of
+  the step's time with many mods).
+* **Dirt pillars at both ends of Remnants worlds**: its terrain skips the 40 outer columns, which kept vanilla's higher
+  terrain. They are filled like the columns next to them.
+* **Underworld height in other mods**: Remnants' terrain, biome map and labs, The Depths' tunnels and buildings, Starlight
+  River's hell and lava artifacts, RoA's statue and floor distances in methods without a longer one now follow the taller
+  underworld. Edits that change nothing are no longer left as hooks (hooks stop inlining).
+* **Game closing without an error during generation** (stack overflow in `WorldGen.Check3x2` or
+  `TileLoader.CheckModTile`, with SpiritMod, Starlight River and Calamity): a broken object that cannot be removed (a
+  dresser with items) was checked again and again.
+* **"Settle Liquids Again" failing** with The Depths and ModLiquidLib (`IndexOutOfRangeException`): The Depths cleared
+  liquids with an invalid liquid type, which water and lava poured there later kept.
+* **Stellamod "Smooth Ice" crash** (`OverflowException`) when the world has no snow surface, as with Remnants.
+* **Falling sand and altar smashing stopped** in worlds played after a failed or aborted generation.
+* **Thorium gem locks, trip wires and trapped chests** in multiplayer on worlds wider than 32767.
+* "Let other world generation mods win" changed in game now applies to altar smashing and hardmode stripes too.
+* The log lists every enabled mod and its version when a world starts generating.
+* **Logo missing from the main menu** after a drunk seed generation that failed or was aborted.
 * **Server generation failing with `Maximum packet length exceeded`** (Remnants): nothing is sent while a server generates
   its world, nobody is connected then.
 * **Opposite** put an invalid liquid in sky lakes, **Random** replaced doors, traps and platforms.

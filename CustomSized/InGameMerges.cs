@@ -8,9 +8,26 @@ public class InGameMerges : ModSystem
 {
 	private static readonly List<ILHook> Hooks = new();
 
+	private static bool Forced;
+
 	public override void PostSetupContent()
 	{
-		bool force = !WorldgenSettings.Instance.YieldToOtherMods;
+		Apply();
+	}
+
+	/// <summary>"Let other world generation mods win" can change without a reload</summary>
+	public override void OnWorldLoad()
+	{
+		if (Forced != !WorldgenSettings.Instance.YieldToOtherMods)
+		{
+			Unload();
+			Apply();
+		}
+	}
+
+	private static void Apply()
+	{
+		bool force = Forced = !WorldgenSettings.Instance.YieldToOtherMods;
 
 		MethodInfo smash = typeof(WorldGen).GetMethod(nameof(WorldGen.SmashAltar))!;
 		AltarSmash.Vanilla = HookMerge.VanillaCopy<Action<int, int>>(smash);
