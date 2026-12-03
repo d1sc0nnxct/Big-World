@@ -29,6 +29,16 @@ public class WorldgenSettings : ModConfig
 	public bool ProtectStructures = true;
 
 	[DefaultValue(true)]
+	[LabelKey("$Mods.BigWorld.Config.FartherFromSpawn.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.FartherFromSpawn.Tooltip")]
+	public bool FartherFromSpawn = true;
+
+	[DefaultValue(true)]
+	[LabelKey("$Mods.BigWorld.Config.FlatterSpawn.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.FlatterSpawn.Tooltip")]
+	public bool FlatterSpawn = true;
+
+	[DefaultValue(true)]
 	[LabelKey("$Mods.BigWorld.Config.ZenithEnabler.Label")]
 	[TooltipKey("$Mods.BigWorld.Config.ZenithEnabler.Tooltip")]
 	public bool ZenithEnabler;

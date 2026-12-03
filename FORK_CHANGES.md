@@ -1,4 +1,4 @@
-# Fork changes (1.4)
+# Fork changes (1.5)
 
 Target: stable tModLoader v2026.10 (Terraria 1.4.4), December 2026.
 
@@ -69,6 +69,9 @@ run `python setup.py` from `Tool/` to regenerate them.
   underworld. Edits that change nothing are no longer left as hooks (hooks stop inlining).
 * **"Other mods' steps..."** (More settings): how many times each generation step of other mods runs, 0 to turn it
   off, more to run it again. Listed from the last world generated, saved in `ModConfigs/BigWorld_ModdedSteps.json`.
+* **"Keep structures and biomes away from spawn"** (on by default): the area around spawn is kept free of the
+  desert, structures, sky islands and evil biomes.
+* **"Flatter spawn area"** (on by default): the surface around spawn is leveled after the terrain is made.
 * **"Protect the structures of other mods"**: what a step of another mod builds (walls it places in small areas) is marked as a structure, which
   vanilla and most mods avoid; a step that still changes it is logged.
 * **"Spread biomes evenly on big worlds"** (new config, on by default): evil biomes and mushroom patches on worlds wider than Large; each gets an equal share of the

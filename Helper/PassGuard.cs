@@ -52,6 +52,7 @@ public class PassGuard : ModSystem
 			int[]? before = StructureGuard.Before(pass);
 			pass.Apply(progress, configuration);
 			StructureGuard.After(pass, before);
+			SpawnArea.AfterTerrain(pass);
 			return true;
 		}
 		catch (Exception exception) when ((Refused(pass, exception)

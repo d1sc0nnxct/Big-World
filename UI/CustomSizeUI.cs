@@ -44,6 +44,8 @@ public class CustomSizeUI : SettingsScreen
 		Add(new ConfigList(nameof(WorldgenSettings.TallerUnderworld)));
 		Add(new ConfigList(nameof(WorldgenSettings.EvenBiomes)));
 		Add(new ConfigList(nameof(WorldgenSettings.ProtectStructures)));
+		Add(new ConfigList(nameof(WorldgenSettings.FartherFromSpawn)));
+		Add(new ConfigList(nameof(WorldgenSettings.FlatterSpawn)));
 		Add(new ConfigList(nameof(WorldgenSettings.ZenithEnabler)));
 
 		AddSection(Text("Sections.Size"));

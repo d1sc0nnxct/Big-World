@@ -72,6 +72,10 @@ public class Corruption : ControlledWorldGenPass
 			dungeonAvoidance *= 2;
 			middlePadding = 0;
 		}
+		else if (WorldgenSettings.Instance.FartherFromSpawn)
+		{
+			middlePadding = Math.Max(middlePadding, 2 * SpawnArea.Distance);
+		}
 
 		if (left == null)
 		{

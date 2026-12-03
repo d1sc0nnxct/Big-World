@@ -21,12 +21,9 @@ If a world does not generate, try a size closer to vanilla or fewer seed options
 Made with AI
 because no one was doing anything.
 
-im using this icon because i didn't make a new one yet.
-no im not going to generate one.
-
 put your suggestions/bug reports here or in the github.
 
-Credits: Ishigh (original mod), Exterminator (code), Math!EW! (icon), Ved-s (Russian), Kalluj (Chinese)
+Credits: Ishigh (original mod), Exterminator (code), Ved-s (Russian), Kalluj (Chinese)
 Source: https://github.com/d1sc0nnxct/Big-World
 Original Mod: https://steamcommunity.com/sharedfiles/filedetails/?id=2562968836
 Original Source: https://github.com/Ishigh1/AdvancedWorldGen

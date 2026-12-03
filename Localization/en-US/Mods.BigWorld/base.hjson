@@ -19,6 +19,14 @@
       "Label": "Protect the structures of other mods",
       "Tooltip": "What a step of another mod builds (areas of up to 300 tiles it changed, not\nits terrain or what it scatters all over the world) is marked as a structure, which\nvanilla and most mods avoid when placing theirs. A step that still changes it\nis written in the log."
     },
+    "FartherFromSpawn": {
+      "Label": "Keep structures and biomes away from spawn",
+      "Tooltip": "The area around spawn (210 tiles each side on Large worlds, down to the caverns)\nis kept free: the desert, structures of vanilla and most mods, sky islands and\nevil biomes go farther away."
+    },
+    "FlatterSpawn": {
+      "Label": "Flatter spawn area",
+      "Tooltip": "The surface around spawn is leveled to its middle height right after the terrain\nis made, then joins the hills around it smoothly."
+    },
     "ZenithEnabler": {
       "Label": "Enable other options with Zenith",
       "Tooltip": "Enables Drunk, Don't Starve, For The Worthy, No Traps and Remix options when\nenabling Zenith."

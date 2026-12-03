@@ -21,7 +21,8 @@ public class FloatingIslands : ControlledWorldGenPass
 
 		int beachSize = Math.Max(GenVars.oceanWaterStartRandomMax, (int)(Main.maxTilesX * 0.1f));
 		RandomPointInLine randomPointInLine = new(301, beachSize, Main.maxTilesX - beachSize - 1);
-		randomPointInLine.AddBlock(false, Main.maxTilesX / 2 - 150, Main.maxTilesX / 2 + 150);
+		int spawnGap = WorldgenSettings.Instance.FartherFromSpawn ? Math.Max(150, SpawnArea.Distance) : 150;
+		randomPointInLine.AddBlock(false, Main.maxTilesX / 2 - spawnGap, Main.maxTilesX / 2 + spawnGap);
 		
 		if (_100kWorld.Enabled)
 		{

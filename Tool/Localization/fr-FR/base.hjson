@@ -19,6 +19,14 @@
       "Label": "Protéger les structures des autres mods",
       "Tooltip": "Ce qu'une étape d'un autre mod construit (zones de 300 blocs au plus qu'elle a\nmodifiées, pas son terrain ni ce qu'elle répand dans tout le monde) est marqué comme\nune structure, que le jeu et la plupart des mods évitent en plaçant les leurs.\nUne étape qui la modifie quand même est notée dans le journal."
     },
+    "FartherFromSpawn": {
+      "Label": "Éloigner structures et biomes du point d'apparition",
+      "Tooltip": "La zone autour du point d'apparition (210 blocs de chaque côté en monde Large,\njusqu'aux cavernes) reste libre : le désert, les structures du jeu et de la plupart\ndes mods, les îles célestes et les biomes maléfiques vont plus loin."
+    },
+    "FlatterSpawn": {
+      "Label": "Point d'apparition plus plat",
+      "Tooltip": "La surface autour du point d'apparition est aplanie à sa hauteur moyenne juste\naprès la création du terrain, puis rejoint en douceur les collines autour."
+    },
     "ZenithEnabler": {
       "Label": "Activer d’autres options avec Zénith",
       "Tooltip": "Active les options Ivre, Don't Starve, For The Worthy, No Traps et Remix avec\nZénith."

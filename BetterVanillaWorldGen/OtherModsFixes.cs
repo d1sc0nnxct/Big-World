@@ -124,7 +124,7 @@ public class OtherModsFixes : ModSystem
 	private static void CountTries(ILContext il)
 	{
 		ILCursor cursor = new(il);
-		cursor.EmitDelegate(() => Tries = 0);
+		cursor.EmitDelegate(() => { Tries = 0; });
 		// The first tile read of each try is in its try block
 		if (!cursor.TryGotoNext(MoveType.Before, i => i.Operand is MethodReference { Name: "GetTileSafely" }))
 		{

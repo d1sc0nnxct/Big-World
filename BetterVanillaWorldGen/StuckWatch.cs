@@ -118,6 +118,8 @@ public class StuckWatch : ModSystem
 		}
 
 		double seconds = Since.Elapsed.TotalSeconds;
+		if (seconds >= 30)
+			SpawnArea.Release();
 		if (seconds < StuckSeconds)
 			return;
 		if (Sample is { } sample)
