@@ -97,7 +97,24 @@ public class RandomPointInLine
 		if (AllowedSize == 0)
 			return -1; // no available points
 
-		int index = WorldGen.genRand.Next(AllowedSize + 1) + Min;
+		return PointAt(WorldGen.genRand.Next(AllowedSize + 1));
+	}
+
+	/// <summary>Length of the free part of the line, where <see cref="PointAt" /> can go</summary>
+	public int FreeLength
+	{
+		get
+		{
+			UpdateCache();
+			return AllowedSize;
+		}
+	}
+
+	/// <summary>The point <paramref name="offset" /> tiles into the free part of the line</summary>
+	public int PointAt(int offset)
+	{
+		UpdateCache();
+		int index = Math.Clamp(offset, 0, AllowedSize) + Min;
 
 		foreach ((int left, int right) interval in Cache)
 		{

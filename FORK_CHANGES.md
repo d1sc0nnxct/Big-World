@@ -1,4 +1,4 @@
-# Fork changes (1.3)
+# Fork changes (1.4)
 
 Target: stable tModLoader v2026.10 (Terraria 1.4.4), December 2026.
 
@@ -67,6 +67,15 @@ run `python setup.py` from `Tool/` to regenerate them.
 * **Underworld height in other mods**: Remnants' terrain, biome map and labs, The Depths' tunnels and buildings, Starlight
   River's hell and lava artifacts, RoA's statue and floor distances in methods without a longer one now follow the taller
   underworld. Edits that change nothing are no longer left as hooks (hooks stop inlining).
+* **"Other mods' steps..."** (More settings): how many times each generation step of other mods runs, 0 to turn it
+  off, more to run it again. Listed from the last world generated, saved in `ModConfigs/BigWorld_ModdedSteps.json`.
+* **"Protect the structures of other mods"**: what a step of another mod builds (walls it places in small areas) is marked as a structure, which
+  vanilla and most mods avoid; a step that still changes it is logged.
+* **"Spread biomes evenly on big worlds"** (new config, on by default): evil biomes and mushroom patches on worlds wider than Large; each gets an equal share of the
+  width and goes somewhere in it, instead of anywhere (they could bunch up and leave long stretches without any).
+* **Starlight River "Could not place a required structure: Auroracle Arena"**: after 50 places refused because of small
+  structures in the tundra, its arena goes over them.
+* **RoA "Dull Daikatana" searching forever** when no hell building was in its area (Remnants, taller underworld).
 * **Game closing without an error during generation** (stack overflow in `WorldGen.Check3x2` or
   `TileLoader.CheckModTile`, with SpiritMod, Starlight River and Calamity): a broken object that cannot be removed (a
   dresser with items) was checked again and again.

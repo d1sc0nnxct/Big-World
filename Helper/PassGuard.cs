@@ -49,7 +49,9 @@ public class PassGuard : ModSystem
 	{
 		try
 		{
+			int[]? before = StructureGuard.Before(pass);
 			pass.Apply(progress, configuration);
+			StructureGuard.After(pass, before);
 			return true;
 		}
 		catch (Exception exception) when ((Refused(pass, exception)

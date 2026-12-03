@@ -42,6 +42,8 @@ public class CustomSizeUI : SettingsScreen
 		AddSection(Language.GetTextValue("Mods.BigWorld.Config.Headers.Generation"));
 		Add(new ConfigList(nameof(WorldgenSettings.FasterWorldgen), Reload));
 		Add(new ConfigList(nameof(WorldgenSettings.TallerUnderworld)));
+		Add(new ConfigList(nameof(WorldgenSettings.EvenBiomes)));
+		Add(new ConfigList(nameof(WorldgenSettings.ProtectStructures)));
 		Add(new ConfigList(nameof(WorldgenSettings.ZenithEnabler)));
 
 		AddSection(Text("Sections.Size"));
@@ -106,6 +108,7 @@ public class CustomSizeUI : SettingsScreen
 			() => Open(BigWorldMod.Instance.UIChanger.OverhauledWorldGenConfigurator));
 		AddButton(Language.GetTextValue("Mods.BigWorld.VanillaConfig"),
 			() => Open(BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator));
+		AddButton(Language.GetTextValue("Mods.BigWorld.ModdedConfig"), () => Open(new ModdedStepsConfigurator()));
 	}
 
 	private static void Reload()

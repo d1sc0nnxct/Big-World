@@ -11,6 +11,14 @@
       "Label": "Save on failed worldgen",
       "Tooltip": "If the worldgen fails or is aborted, saves it anyway."
     },
+    "EvenBiomes": {
+      "Label": "Spread biomes evenly on big worlds",
+      "Tooltip": "On worlds wider than Large, evil biomes and mushroom patches each get an equal\nshare of the width and go somewhere in it, instead of anywhere: placed at random,\nthey could bunch up and leave long stretches without any. Large and smaller\nworlds are unchanged."
+    },
+    "ProtectStructures": {
+      "Label": "Protect the structures of other mods",
+      "Tooltip": "What a step of another mod builds (areas of up to 300 tiles it changed, not\nits terrain or what it scatters all over the world) is marked as a structure, which\nvanilla and most mods avoid when placing theirs. A step that still changes it\nis written in the log."
+    },
     "ZenithEnabler": {
       "Label": "Enable other options with Zenith",
       "Tooltip": "Enables Drunk, Don't Starve, For The Worthy, No Traps and Remix options when\nenabling Zenith."

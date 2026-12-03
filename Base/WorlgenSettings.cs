@@ -19,6 +19,16 @@ public class WorldgenSettings : ModConfig
 	public bool TallerUnderworld = true;
 
 	[DefaultValue(true)]
+	[LabelKey("$Mods.BigWorld.Config.EvenBiomes.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.EvenBiomes.Tooltip")]
+	public bool EvenBiomes = true;
+
+	[DefaultValue(true)]
+	[LabelKey("$Mods.BigWorld.Config.ProtectStructures.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.ProtectStructures.Tooltip")]
+	public bool ProtectStructures = true;
+
+	[DefaultValue(true)]
 	[LabelKey("$Mods.BigWorld.Config.ZenithEnabler.Label")]
 	[TooltipKey("$Mods.BigWorld.Config.ZenithEnabler.Tooltip")]
 	public bool ZenithEnabler;

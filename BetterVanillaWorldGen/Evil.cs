@@ -3,6 +3,9 @@ namespace BigWorld.BetterVanillaWorldGen;
 public class Corruption : ControlledWorldGenPass
 {
 	private RandomPointInLine OtherBiomes = null!;
+
+	/// <summary>Where each biome goes on worlds where they can be spread evenly, null elsewhere</summary>
+	private int[]? Targets;
 	private List<Point> HeartPos = [];
 	private int HeartCount = 0;
 
@@ -38,15 +41,14 @@ public class Corruption : ControlledWorldGenPass
 			InitializeBiomes(!left);
 			GenerateCorruption(corruptionNumber);
 		}
-		else if (oldCrimson)
-		{
-			InitializeBiomes(false);
-			GenerateCrimson(biomeNumber);
-		}
 		else
 		{
-			InitializeBiomes(false);
-			GenerateCorruption(biomeNumber);
+			// Only the right half otherwise: with even spacing, the whole world
+			InitializeBiomes(WorldgenSettings.Instance.EvenBiomes && Main.maxTilesX > 8400 ? null : false);
+			if (oldCrimson)
+				GenerateCrimson(biomeNumber);
+			else
+				GenerateCorruption(biomeNumber);
 		}
 
 		WorldGen.crimson = oldCrimson;
@@ -100,10 +102,11 @@ public class Corruption : ControlledWorldGenPass
 		Progress.Message = Lang.gen[20].Value;
 
 		WorldGen.crimson = false;
+		Targets = EvenTargets((int)biomeNumber);
 		for (int biome = 0; biome < biomeNumber; biome++)
 		{
 			Progress.Set(biome, (float)biomeNumber);
-			(int corruptionLeft, int corruptionCenter, int corruptionRight) = FindSuitableCenter();
+			(int corruptionLeft, int corruptionCenter, int corruptionRight) = FindSuitableCenter(biome);
 
 			int minY = (from floatingIslandInfo in VanillaInterface.FloatingIslandInfos
 				let islandX = floatingIslandInfo.X
@@ -258,7 +261,29 @@ public class Corruption : ControlledWorldGenPass
 		return 2 * (int)sideSize.ScaledMaximum;
 	}
 
-	private (int left, int center, int right) FindSuitableCenter()
+	/// <summary>
+	/// On worlds wider than Large, each biome gets an equal share of the free width and goes somewhere in it: placed at
+	/// random, the many biomes of big worlds could end up side by side, leaving long stretches without any. Null when
+	/// the shares would be narrower than a biome.
+	/// </summary>
+	private int[]? EvenTargets(int count)
+	{
+		if (!WorldgenSettings.Instance.EvenBiomes || Main.maxTilesX <= 8400 || count < 2)
+			return null;
+		int width = MaxBiomeWidth(OverhauledWorldGenConfigurator.Configuration.Next("Evil")
+			.Get<JsonRange>("EvilBiomeSizeAroundCenter"));
+		int share = OtherBiomes.FreeLength / count;
+		if (share < width)
+			return null;
+		int jitter = (share - width) / 2;
+		int[] targets = new int[count];
+		for (int i = 0; i < count; i++)
+			targets[i] = OtherBiomes.PointAt(share * i + share / 2 - width / 2 + WorldGen.genRand.Next(-jitter, jitter + 1));
+		BigWorldMod.Instance.Logger.Info($"Evil biomes spread evenly, at x = {string.Join(", ", targets)}");
+		return targets;
+	}
+
+	private (int left, int center, int right) FindSuitableCenter(int biome)
 	{
 		JsonRange biomeSideSize = OverhauledWorldGenConfigurator.Configuration.Next("Evil")
 			.Get<JsonRange>("EvilBiomeSizeAroundCenter");
@@ -268,7 +293,7 @@ public class Corruption : ControlledWorldGenPass
 			int center = (int)Math.Round(doubleCenter);
 			int biomeSize = (int)(doubleCenter + biomeSideSize.GetRandom(WorldGen.genRand));
 
-			int x = OtherBiomes.GetRandomPoint();
+			int x = Targets != null && biome < Targets.Length ? Targets[biome] : OtherBiomes.GetRandomPoint();
 			if (x == -1)
 			{
 				// Only weak blocks get relaxed: when strong ones (spawn, other biomes) fill a small world, this looped
@@ -293,11 +318,12 @@ public class Corruption : ControlledWorldGenPass
 	{
 		Progress.Message = Lang.gen[72].Value;
 		WorldGen.crimson = true;
+		Targets = EvenTargets((int)biomeNumber);
 
 		for (int biome = 0; biome < biomeNumber; biome++)
 		{
 			Progress.Set(biome, (float)biomeNumber);
-			(int crimsonLeft, int crimsonCenter, int crimsonRight) = FindSuitableCenter();
+			(int crimsonLeft, int crimsonCenter, int crimsonRight) = FindSuitableCenter(biome);
 
 			int minY = (from floatingIslandInfo in VanillaInterface.FloatingIslandInfos
 				let islandX = floatingIslandInfo.X

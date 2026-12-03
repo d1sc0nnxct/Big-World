@@ -26,10 +26,15 @@ public class MushroomPatches : ControlledWorldGenPass
 		                   jungleMinX;
 		int xMax = Main.maxTilesX - jungleSpread - spread;
 
+		// Worlds wider than Large: each patch tries first in its own share of the width, so that they spread evenly
+		bool even = WorldgenSettings.Instance.EvenBiomes && Main.maxTilesX > 8400 && mushroomBiomes > 1;
+		int share = (xMax - spread) / mushroomBiomes;
 		for (int numBiome = 0; numBiome < mushroomBiomes; numBiome++)
 		{
 			Progress.Set(numBiome, mushroomBiomes, 0.5f);
-			TryToShroomPatch(spread, xMax, jungleMinX, jungleSpread, mushroomBiomesRectangles);
+			if (!even || !TryToShroomPatch(spread + share * numBiome, spread + share * (numBiome + 1), jungleMinX, jungleSpread,
+				    mushroomBiomesRectangles, 175))
+				TryToShroomPatch(spread, xMax, jungleMinX, jungleSpread, mushroomBiomesRectangles);
 		}
 
 		for (int x = 50; x < Main.maxTilesX - 50; x++)
@@ -89,16 +94,18 @@ public class MushroomPatches : ControlledWorldGenPass
 		}
 	}
 
-	private static void TryToShroomPatch(int spread, int xMax, int jungleMinX, int jungleSpread,
-		RTree mushroomBiomesRectangles)
+	/// <summary>False when no place was found between <paramref name="xMin" /> and <paramref name="xMax" /></summary>
+	private static bool TryToShroomPatch(int xMin, int xMax, int jungleMinX, int jungleSpread,
+		RTree mushroomBiomesRectangles, int maxTries = 350)
 	{
+		const int spread = 100;
 		int tries = 0;
 		while (true)
 		{
-			if (tries++ > 350)
-				break;
+			if (tries++ > maxTries)
+				return false;
 
-			int x = WorldGen.genRand.Next(spread, xMax);
+			int x = WorldGen.genRand.Next(xMin, xMax);
 			if (x >= jungleMinX)
 				x += jungleSpread;
 
@@ -131,7 +138,7 @@ public class MushroomPatches : ControlledWorldGenPass
 			const int distanceBetweenBiomes = 500;
 			mushroomBiomesRectangles.Insert(new Rectangle(x - distanceBetweenBiomes, y - distanceBetweenBiomes,
 				2 * distanceBetweenBiomes, 2 * distanceBetweenBiomes));
-			break;
+			return true;
 		}
 	}
 

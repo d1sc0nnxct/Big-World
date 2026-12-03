@@ -19,8 +19,12 @@ public class OtherModsFixes : ModSystem
 		Add("TheDepths", depths, "AddHolesBetweenTunnels", method => new ILHook(method, il => ScaleAll(il, 14, 18)));
 		Add("TheDepths", depths, "AddBaseTiles", method => new ILHook(method, NoLiquidMinusOne));
 		Add("TheDepths", "TheDepths.Worldgen.TheDepthsWorldGen", "FinishDepthsRemix", method => new ILHook(method, NoLiquidMinusOne));
+		Add("RoA", "RoA.Content.World.Generations.DullDaikatanaWorldGen", "DullDaikatanaGenerator",
+			method => new ILHook(method, CountTries));
 		Add("Remnants", "Remnants.Content.World.Ores", "OreVein", method => new ILHook(method, CacheSets));
 		Add("Stellamod", "Stellamod.WorldG.StellaWorld", "SmoothenSurface", method => new Hook(method, SmoothIfAny));
+		Add("StarlightRiver", "StarlightRiver.Core.StarlightWorld", "PermafrostGen", method => new Hook(method, CountArenaTries));
+		Add("StarlightRiver", "StarlightRiver.Helpers.WorldGenHelper", "IsRectangleSafe", method => new Hook(method, ArenaOverStructures));
 		On_WorldGen.Check3x2 += GuardCheck3x2;
 		if (typeof(TileLoader).GetMethod(nameof(TileLoader.CheckModTile)) is { } checkModTile)
 			Hooks.Add(new Hook(checkModTile, GuardCheckModTile));
@@ -110,6 +114,31 @@ public class OtherModsFixes : ModSystem
 			cursor.Next!.OpCode = OpCodes.Ldc_I4_0;
 	}
 
+	private static int Tries;
+
+	/// <summary>
+	/// RoA's Dull Daikatana gives up after 10000 tries, but only counts those that found a wall of a hell building: with
+	/// none in its area (Remnants, a taller underworld) it searched forever. Past a million tries each one fails, which its
+	/// catch counts.
+	/// </summary>
+	private static void CountTries(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		cursor.EmitDelegate(() => Tries = 0);
+		// The first tile read of each try is in its try block
+		if (!cursor.TryGotoNext(MoveType.Before, i => i.Operand is MethodReference { Name: "GetTileSafely" }))
+		{
+			BigWorldMod.Instance.Logger.Info("RoA changed, its Dull Daikatana keeps its own limit");
+			return;
+		}
+
+		cursor.EmitDelegate(() =>
+		{
+			if (++Tries > 1_000_000)
+				throw new TimeoutException("Dull Daikatana: no place found");
+		});
+	}
+
 	[ThreadStatic] private static int Check3x2Depth;
 	[ThreadStatic] private static bool Check3x2Stopped;
 	private static bool Check3x2Logged;
@@ -181,6 +210,51 @@ public class OtherModsFixes : ModSystem
 				Sets[key] = set = factory.CreateBoolSet(value, types);
 			return set;
 		}
+	}
+
+	[ThreadStatic] private static int ArenaTries;
+
+	/// <summary>
+	/// Starlight River fails the world ("Could not place a required structure: Auroracle Arena") after 100 random places in
+	/// the tundra, which can all be on small structures (vanilla's cabins, traps, fishing spots...). After 50, these are
+	/// ignored: its arena, needed for a boss, goes over them. Its other rules (dungeon, temple...) stay.
+	/// </summary>
+	private delegate void GenMethod(ModSystem self, GenerationProgress progress, GameConfiguration configuration);
+
+	private static void CountArenaTries(GenMethod orig, ModSystem self, GenerationProgress progress, GameConfiguration configuration)
+	{
+		ArenaTries = 1;
+		try
+		{
+			orig(self, progress, configuration);
+		}
+		finally
+		{
+			ArenaTries = 0;
+		}
+	}
+
+	private static bool ArenaOverStructures(Func<Rectangle, Func<Tile, Point16, bool>?, bool, bool> orig, Rectangle area,
+		Func<Tile, Point16, bool>? extraConstraints, bool extraConstraintsOnly)
+	{
+		if (orig(area, extraConstraints, extraConstraintsOnly))
+			return true;
+		if (ArenaTries == 0 || ++ArenaTries <= 50)
+			return false;
+		StructureMap structures = GenVars.structures;
+		GenVars.structures = new StructureMap();
+		try
+		{
+			if (!orig(area, extraConstraints, extraConstraintsOnly))
+				return false;
+		}
+		finally
+		{
+			GenVars.structures = structures;
+		}
+
+		BigWorldMod.Instance.Logger.Info($"Auroracle Arena of Starlight River placed over small structures at {area}");
+		return true;
 	}
 
 	private delegate void Smoothen(ModSystem self, int left, int right, int levels);

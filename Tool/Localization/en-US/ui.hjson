@@ -32,6 +32,7 @@
   },
   "Timer": "Time remaining : {0}",
   "VanillaConfig": "Vanilla structures and biomes...",
+  "ModdedConfig": "Other mods' steps...",
   "OverhauledConfig": "Biomes, sky islands and amounts...",
   "OverhauledDisabled": "Enable overhauled worldgen to have more options",
   "Warning": "Warning",
@@ -41,6 +42,9 @@
     "SizeTitle": "World Settings",
     "OverhauledTitle": "Biomes and amounts",
     "VanillaTitle": "Vanilla structures",
+    "ModdedTitle": "Other mods' steps",
+    "ModdedHelp": "How many times each step of your other mods runs: 0 turns it off, 1 is normal, more runs it again right after (more of what it places). Steps are listed from the last world generated.",
+    "ModdedEmpty": "The steps of your other mods are listed here once a world has been generated with them.",
     "Reset": "Reset to defaults",
     "Memory": "Needs about {0} GB of memory, about {1} GB is free",
     "Sections": {

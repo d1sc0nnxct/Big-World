@@ -11,6 +11,14 @@
       "Label": "Sauvegarde en cas d'échec",
       "Tooltip": "Si la génération du monde échoue ou est interrompue, sauvegarde le monde quand\nmême."
     },
+    "EvenBiomes": {
+      "Label": "Répartir les biomes sur les grands mondes",
+      "Tooltip": "Sur les mondes plus larges que Grand, chaque biome maléfique et chaque zone de\nchampignons reçoit une part égale de la largeur et se place quelque part dedans,\nau lieu de n'importe où : placés au hasard, ils pouvaient se regrouper et laisser\nde longues étendues sans aucun. Les mondes Grand et plus petits ne changent pas."
+    },
+    "ProtectStructures": {
+      "Label": "Protéger les structures des autres mods",
+      "Tooltip": "Ce qu'une étape d'un autre mod construit (zones de 300 blocs au plus qu'elle a\nmodifiées, pas son terrain ni ce qu'elle répand dans tout le monde) est marqué comme\nune structure, que le jeu et la plupart des mods évitent en plaçant les leurs.\nUne étape qui la modifie quand même est notée dans le journal."
+    },
     "ZenithEnabler": {
       "Label": "Activer d’autres options avec Zénith",
       "Tooltip": "Active les options Ivre, Don't Starve, For The Worthy, No Traps et Remix avec\nZénith."

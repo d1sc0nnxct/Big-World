@@ -35,6 +35,7 @@
   "PresetName": "Nom du préréglage",
   "Timer": "Temps restant : {0}",
   "VanillaConfig": "Structures et biomes vanilla...",
+  "ModdedConfig": "Étapes des autres mods...",
   "OverhauledConfig": "Biomes, îles célestes et quantités...",
   "OverhauledDisabled": "Activez la génération du monde révisée pour avoir plus d'options",
   "Settings": {
@@ -43,6 +44,9 @@
     "SizeTitle": "Paramètres du monde",
     "OverhauledTitle": "Biomes et quantités",
     "VanillaTitle": "Structures vanilla",
+    "ModdedTitle": "Étapes des autres mods",
+    "ModdedHelp": "Combien de fois chaque étape de vos autres mods s'exécute : 0 la désactive, 1 est normal, plus la relance juste après (plus de ce qu'elle place). Les étapes sont celles du dernier monde généré.",
+    "ModdedEmpty": "Les étapes de vos autres mods apparaissent ici une fois qu'un monde a été généré avec eux.",
     "Reset": "Réinitialiser",
     "Memory": "Demande environ {0} Go de mémoire, environ {1} Go sont libres",
     "Sections": {
