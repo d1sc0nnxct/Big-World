@@ -163,7 +163,10 @@ public class IdleHooks : ModSystem
 	/// <summary>Every frame, before the lighting of the tiles</summary>
 	public override void ModifyTransformMatrix(ref SpriteViewMatrix transform)
 	{
-		Sync(Gates, Main.gameMenu);
+		// Also drawn while mods unload, on another thread: re-applying a detour tModLoader is removing broke its unloading.
+		// Leaving the world already restored them all.
+		if (!Main.gameMenu)
+			Sync(Gates, false);
 	}
 
 	/// <summary>Every tick, before the NPCs</summary>
@@ -180,8 +183,7 @@ public class IdleHooks : ModSystem
 
 	public override void Unload()
 	{
-		Sync(Gates, true);
-		Sync(UpdateGates, true);
+		// Not restored here: their mod may have unloaded them already, and they would point to its unloaded code
 		Gates.Clear();
 		UpdateGates.Clear();
 		foreach (IDisposable hook in Hooks)
@@ -201,7 +203,10 @@ public class IdleHooks : ModSystem
 					if (detour.IsApplied == wanted)
 						continue;
 					if (wanted)
+					{
 						detour.Apply();
+						Forget(detour);
+					}
 					else
 						detour.Undo();
 				}
@@ -211,6 +216,19 @@ public class IdleHooks : ModSystem
 				}
 			}
 		}
+	}
+
+	private static readonly FieldInfo? AssemblyDetours = typeof(MonoModHooks).GetField("assemblyDetours", All);
+
+	/// <summary>tModLoader lists a detour of a mod each time it is applied: the copy just added is taken off its list</summary>
+	private static void Forget(DetourInfo detour)
+	{
+		if (AssemblyDetours?.GetValue(null) is not IDictionary lists || detour.Entry.DeclaringType?.Assembly is not { } assembly ||
+		    lists[assembly] is not { } list || list.GetType().GetField("detours")?.GetValue(list) is not List<DetourInfo> detours)
+			return;
+		int last = detours.LastIndexOf(detour);
+		if (detours.IndexOf(detour) != last)
+			detours.RemoveAt(last);
 	}
 
 	private static bool Needed(Gate gate)
