@@ -170,6 +170,8 @@ public class UIChanger
 
 	public void Abort(UIMouseEvent evt, UIElement listeningElement)
 	{
+		if (Aborting)
+			return;
 		BigWorldMod.Instance.Logger.Info("Worldgen aborted, ignore any exception below");
 		SoundEngine.PlaySound(SoundID.MenuClose);
 		Aborting = true;
@@ -177,8 +179,25 @@ public class UIChanger
 		Tilemap tiles = Main.tile;
 		Main.tile = new Tilemap();
 		WorldGen._genRand = null;
-		Thread?.Join();
-		Main.tile = tiles;
+		// Waited for out of the game loop: a step can take a while to reach its next check, the game froze meanwhile
+		System.Threading.Tasks.Task.Run(() =>
+		{
+			try
+			{
+				Thread?.Join();
+				Main.tile = tiles;
+				Aborted();
+			}
+			catch (Exception exception)
+			{
+				BigWorldMod.Instance.Logger.Error("Abort failed", exception);
+				Main.menuMode = 6;
+			}
+		});
+	}
+
+	private void Aborted()
+	{
 		BigWorldMod.Instance.Logger.Info("End of abortion, exceptions are now relevant again");
 
 		EmergencySaving("Aborted");

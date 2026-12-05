@@ -242,10 +242,13 @@ public class PassControl : ModSystem
 	private static void OnProgress(Action<GenerationProgress, double> orig, GenerationProgress self, double value)
 	{
 		orig(self, value);
-		if (!InPass || Thread.CurrentThread != UIChanger.WorldgenThread)
+		if (Thread.CurrentThread != UIChanger.WorldgenThread)
 			return;
 
+		// Also without the viewer: else nothing stopped the generation, and Abort waited for it with the game frozen
 		CheckAbort();
+		if (!InPass)
+			return;
 		while (Paused && !IgnorePause && !SkipRequested && Current >= SkipTo)
 		{
 			CheckAbort();
