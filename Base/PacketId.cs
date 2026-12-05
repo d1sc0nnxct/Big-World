@@ -4,5 +4,6 @@ public enum PacketId
 {
 	SantaWaterFreezing,
 	EntropyHappening,
-	Puff
+	Puff,
+	Editor
 }

@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace BigWorld.CustomSized;
 
 public static class KnownLimits
@@ -8,21 +10,41 @@ public static class KnownLimits
 	public const int NormalMaxX = 12_000;
 	public const int OverhauledMinY = 500;
 
-	public const int DataLoad = 8;
-	public const int MapLoad = 4;
-	public const int LiquidLoad = 2;
-	public const int WallLoad = 2;
-	public const int TileLoad = 2;
-	public const int EweLoad = DataLoad + MapLoad + LiquidLoad + WallLoad + TileLoad;
+	private const int MapLoad = 4;
+
+	/// <summary>Tiles allocated past the edges of big worlds, see <see cref="WorldSettings" /></summary>
+	public const int EdgeMarginX = 200;
+	public const int EdgeMarginY = 150;
+
+	/// <summary>Further, positions in pixels are not precise enough</summary>
+	public static int MaxX => GiantWorlds.Enabled ? 250_000 : ushort.MaxValue / Main.sectionWidth * Main.sectionWidth;
+
+	/// <summary>The tallest world of this width, from how many tiles there can be</summary>
+	public static int MaxY(int sizeX)
+	{
+		long tiles = GiantWorlds.Enabled ? uint.MaxValue : Array.MaxLength;
+		long allocated = tiles / Math.Max(8401, sizeX + 2 * EdgeMarginX);
+		int side = GiantWorlds.Enabled ? MaxX : ushort.MaxValue;
+		return (int)Math.Min(side / Main.sectionHeight, allocated / Main.sectionHeight - 1) * Main.sectionHeight;
+	}
+
+	/// <summary>Memory of each tile: the game's data, the data other mods add to every tile, and the map on clients</summary>
+	public static int BytesPerTile()
+	{
+		Delegate? resizers = (Delegate?)typeof(Main).Assembly.GetType("Terraria.TileData")
+			?.GetField("OnSetLength", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null);
+		int bytes = resizers?.GetInvocationList().Sum(resizer => SizeOf(resizer.Method.DeclaringType!.GetGenericArguments()[0])) ?? 14;
+		return bytes + (Main.dedServ ? 0 : MapLoad);
+	}
+
+	public static int SizeOf(Type type)
+	{
+		return (int)typeof(Unsafe).GetMethod(nameof(Unsafe.SizeOf))!.MakeGenericMethod(type).Invoke(null, null)!;
+	}
 
 	public static bool IsVanillaSize(int sizeX, int sizeY)
 	{
 		return (sizeX, sizeY) is (4200, 1200) or (6400, 1800) or (8400, 2400);
-	}
-
-	public static bool WillCrashMissingEwe(int sizeX, int sizeY)
-	{
-		return (long)sizeX * sizeY * EweLoad > GC.GetGCMemoryInfo().TotalAvailableMemoryBytes; // long: int overflowed past ~119M tiles and disabled this check
 	}
 
 	/// <summary>
@@ -33,8 +55,7 @@ public static class KnownLimits
 	public static long EstimatedBytes(int sizeX, int sizeY)
 	{
 		long tiles = (long)sizeX * sizeY;
-		long perTile = EweLoad - (Main.dedServ ? MapLoad : 0);
-		long bytes = tiles * perTile + tiles * EweLoad / 3;
+		long bytes = tiles * BytesPerTile() * 4 / 3;
 		if (tiles <= 8400L * 2400)
 			bytes += tiles * 4;
 		return bytes;

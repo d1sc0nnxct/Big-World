@@ -113,8 +113,8 @@ public static class Params
 	/// <summary>The limits of the size fields, for sizes that were not typed in them</summary>
 	public static void ClampSize()
 	{
-		SizeX = SizeX <= 0 ? -1 : Math.Clamp(SizeX, 100, ushort.MaxValue / Main.sectionWidth * Main.sectionWidth);
-		SizeY = SizeY <= 0 ? -1 : Math.Clamp(SizeY, 100, ushort.MaxValue / Main.sectionHeight * Main.sectionHeight);
+		SizeX = SizeX <= 0 ? -1 : Math.Clamp(SizeX, 100, KnownLimits.MaxX);
+		SizeY = SizeY <= 0 ? -1 : Math.Clamp(SizeY, 100, KnownLimits.MaxY(SizeX));
 	}
 
 	public static void Wipe()

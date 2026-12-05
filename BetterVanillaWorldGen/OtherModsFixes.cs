@@ -25,7 +25,13 @@ public class OtherModsFixes : ModSystem
 		Add("RoA", "RoA.Content.World.Generations.DullDaikatanaWorldGen", "DullDaikatanaGenerator",
 			method => new ILHook(method, CountTries));
 		Add("Remnants", "Remnants.Content.World.Ores", "OreVein", method => new ILHook(method, CacheSets));
+		Add("Remnants", "Remnants.Content.World.SwordShrines", "ApplyPass", method => new ILHook(method, CountShrineTries));
 		Add("Stellamod", "Stellamod.WorldG.StellaWorld", "SmoothenSurface", method => new Hook(method, SmoothIfAny));
+		if (ModLoader.TryGetMod("Stellamod", out Mod stella))
+			foreach (MethodBase method in Underworld.Find(stella.Code, (method, il) =>
+				         method.DeclaringType?.Name == "StellaWorld" && il.AsSpan().IndexOf(new byte[] { 0x20, 0x80, 0x96, 0x98, 0 }) >= 0))
+				Hooks.Add(new ILHook(method, FewerTries));
+		Add("Stellamod", "Stellamod.WorldG.StellaWorld", "WorldGenStoneCastle", method => new ILHook(method, CastleElsewhere));
 		Add("StarlightRiver", "StarlightRiver.Core.StarlightWorld", "PermafrostGen", method => new Hook(method, CountArenaTries));
 		Add("StarlightRiver", "StarlightRiver.Helpers.WorldGenHelper", "IsRectangleSafe", method => new Hook(method, ArenaOverStructures));
 		Add("StarlightRiver", "StarlightRiver.Core.StarlightWorld", "DungeonGen", method => new Hook(method, CageWithoutChain));
@@ -38,6 +44,26 @@ public class OtherModsFixes : ModSystem
 		Add("ThoriumMod", "ThoriumMod.Tiles.BirdFeederGlobalItem", "On_WorldGen_KillTile_ShouldDropSeeds",
 			method => new Hook(method, SeedsWithoutPlayers));
 		Add("SOTS", "SOTS.Common.Systems.ImportantTilesWorld", "ResetTileLocations", method => new Hook(method, ScanSafely));
+		Add("Remnants", "Remnants.Content.NPCs.RemNPC", "PostAI", method => new Hook(method, NPCInWorld));
+		Add("Remnants", "Remnants.Content.NPCs.RemNPC", "DrawEffects", method => new Hook(method, NPCInWorldDraw));
+		Add("Spooky", "Spooky.Core.SpookyWorld", "IsInSubworld", method => new Hook(method, SubworldOnceATick));
+		Add("CalamityMod", "CalamityMod.Tiles.Furniture.TheMonumentTileEntity", "IsInArea", method =>
+		{
+			MonumentType = method.DeclaringType;
+			return new Hook(method, MonumentsOnly);
+		});
+		if (ModLoader.TryGetMod("NoxusBoss", out Mod noxus) &&
+		    noxus.Code.GetType("NoxusBoss.Core.World.TileDisabling.TileDisablingSystem")?.GetProperty("TilesAreUninteractable") is { } disabled &&
+		    disabled.GetSetMethod() is { } setter)
+		{
+			TilesDisabled = disabled;
+			AreTilesDisabled = disabled.GetGetMethod()?.CreateDelegate<Func<bool>>();
+			Hooks.Add(new Hook(setter, (Action<bool> orig, bool value) =>
+			{
+				orig(value);
+				SyncTileLookup();
+			}));
+		}
 		On_WorldGen.Check3x2 += GuardCheck3x2;
 		if (typeof(TileLoader).GetMethod(nameof(TileLoader.CheckModTile)) is { } checkModTile)
 			Hooks.Add(new Hook(checkModTile, GuardCheckModTile));
@@ -64,6 +90,9 @@ public class OtherModsFixes : ModSystem
 
 	public override void Unload()
 	{
+		SyncTileLookup(true);
+		TilesDisabled = null;
+		AreTilesDisabled = null;
 		On_WorldGen.Check3x2 -= GuardCheck3x2;
 		foreach (IDisposable hook in Hooks)
 			hook.Dispose();
@@ -359,6 +388,64 @@ public class OtherModsFixes : ModSystem
 		}
 	}
 
+	private static uint SubworldTick = uint.MaxValue;
+	private static bool InSubworld;
+
+	/// <summary>
+	/// Spooky asks every loaded mod whether it is in a SubworldLibrary subworld (a Mod.Call per mod), several times per
+	/// player and NPC spawn check each tick. The answer changes only when entering or leaving one: asked once a tick.
+	/// </summary>
+	private static bool SubworldOnceATick(Func<bool> orig)
+	{
+		if (SubworldTick != Main.GameUpdateCount)
+		{
+			InSubworld = orig();
+			SubworldTick = Main.GameUpdateCount;
+		}
+
+		return InSubworld;
+	}
+
+	private static Type? MonumentType;
+	private static uint MonumentTick = uint.MaxValue;
+	private static bool AnyMonument;
+
+	/// <summary>
+	/// Calamity checks for its Monument near every town NPC every tick by going through all tile entities of the world.
+	/// Without a Monument in the world (checked once a tick) the answer is no.
+	/// </summary>
+	private static bool MonumentsOnly(Func<Rectangle, bool> orig, Rectangle area)
+	{
+		if (MonumentTick != Main.GameUpdateCount)
+		{
+			AnyMonument = TileEntity.ByID.Values.Any(entity => entity.GetType() == MonumentType);
+			MonumentTick = Main.GameUpdateCount;
+		}
+
+		return AnyMonument && orig(area);
+	}
+
+	/// <summary>
+	/// Remnants checks the wall under every NPC without checking it is in the world: NPCs past an edge threw an
+	/// IndexOutOfRangeException (caught by tModLoader at a high cost, a third of the updates in a test). Not for them.
+	/// </summary>
+	private static bool TileUnderInWorld(NPC npc) =>
+		WorldGen.InWorld((int)(npc.Center.X / 16f), (int)((npc.position.Y + npc.height) / 16f));
+
+	private static void NPCInWorld(Action<GlobalNPC, NPC> orig, GlobalNPC self, NPC npc)
+	{
+		if (TileUnderInWorld(npc))
+			orig(self, npc);
+	}
+
+	private delegate void DrawEffectsOrig(GlobalNPC self, NPC npc, ref Color drawColor);
+
+	private static void NPCInWorldDraw(DrawEffectsOrig orig, GlobalNPC self, NPC npc, ref Color drawColor)
+	{
+		if (TileUnderInWorld(npc))
+			orig(self, npc, ref drawColor);
+	}
+
 	/// <summary>
 	/// SpiritMod's briar looks up from the surface for empty tiles, without stopping at the top of the world: above it,
 	/// GetTileSafely gives the tile at 0, 0, which never ended the search when it was not empty ("Briar" running forever).
@@ -514,6 +601,81 @@ public class OtherModsFixes : ModSystem
 		return true;
 	}
 
+	private static int ShrineTries;
+
+	/// <summary>
+	/// Remnants looks for places for its sword shrines in the plains, forever when there is none left ("Enchanted Swords").
+	/// Its loop ends after 100000 tries.
+	/// </summary>
+	private static void CountShrineTries(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		cursor.EmitDelegate(() => { ShrineTries = 0; });
+		cursor.Index = il.Instrs.Count;
+		// while (made < wanted)
+		if (!cursor.TryGotoPrev(MoveType.Before, i => i.MatchBlt(out _)))
+			throw new InvalidOperationException("no loop");
+		cursor.EmitDelegate((int wanted) => ++ShrineTries > 100_000 ? 0 : wanted);
+	}
+
+	private static int CastleTries;
+	private static Point CastlePlace;
+
+	/// <summary>
+	/// Stellamod only tries its Stone Castle at half the height of the world, at most 500 tiles from its center: with many
+	/// mods all of that can be taken. Then it looks in the rest of the caverns, farther and farther.
+	/// </summary>
+	private static void CastleElsewhere(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		cursor.EmitDelegate(() => { CastleTries = 0; });
+		if (!cursor.TryGotoNext(MoveType.After, i => i.Operand is MethodReference { Name: "Next", Parameters.Count: 2 }, i => i.MatchAdd()))
+			throw new InvalidOperationException("no column");
+		cursor.EmitDelegate((int x) =>
+		{
+			CastlePlace = new Point(x, Main.maxTilesY / 2);
+			if (++CastleTries <= 5000)
+				return x;
+			const int width = 86, height = 51; // Its size. The place is its bottom left
+			int distance = Math.Min(CastleTries / 10, Main.maxTilesX / 2 - 400);
+			for (int i = 0; i < 100; i++)
+			{
+				Point place = new(Main.maxTilesX / 2 + WorldGen.genRand.Next(-distance, distance),
+					WorldGen.genRand.Next((int)Main.rockLayer + height, Main.UnderworldLayer - 50));
+				Rectangle area = new(place.X, place.Y - height, width, height);
+				if (!GenVars.structures.CanPlace(area) || Bricks(area))
+					continue;
+				CastlePlace = place;
+				break;
+			}
+
+			return CastlePlace.X;
+		});
+		if (!cursor.TryGotoNext(MoveType.After, i => i.MatchLdsfld(typeof(Main), nameof(Main.maxTilesY)), i => i.MatchLdcI4(2), i => i.MatchDiv()))
+			throw new InvalidOperationException("no row");
+		cursor.EmitDelegate((int _) => CastlePlace.Y);
+	}
+
+	/// <summary>The dungeon or the temple: Stellamod looks for them in the wrong place (it adds the position twice)</summary>
+	private static bool Bricks(Rectangle area)
+	{
+		for (int x = area.Left; x < area.Right; x++)
+		for (int y = area.Top; y < area.Bottom; y++)
+			if (Main.tile[x, y] is { HasTile: true } tile && (Main.tileDungeon[tile.TileType] || tile.TileType == TileID.LihzahrdBrick))
+				return true;
+		return false;
+	}
+
+	/// <summary>
+	/// Stellamod tries 10 million random places for each of its structures: 20 minutes when there is none. A million.
+	/// </summary>
+	private static void FewerTries(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		while (cursor.TryGotoNext(i => i.MatchLdcI4(10_000_000)))
+			cursor.Next!.Operand = 1_000_000;
+	}
+
 	private delegate void Smoothen(ModSystem self, int left, int right, int levels);
 
 	/// <summary>
@@ -532,16 +694,39 @@ public class OtherModsFixes : ModSystem
 	/// </summary>
 	public static void WorldgenReplace()
 	{
-		MethodInfo? method = typeof(Framing).GetMethod(nameof(Framing.GetTileSafely), new[] { typeof(int), typeof(int) });
 		// Not for the worlds generated from inside a world
-		if (!Main.gameMenu || method == null)
+		if (!Main.gameMenu)
 			return;
-		foreach (DetourInfo detour in DetourManager.GetDetourInfo(method).Detours.ToArray())
+		foreach (DetourInfo detour in TileLookupDetours())
 		{
-			if (detour.Entry.DeclaringType?.Assembly.GetName().Name != "NoxusBoss" || !detour.IsApplied)
+			if (!detour.IsApplied)
 				continue;
 			detour.Undo();
 			Undone.Add(detour);
+		}
+	}
+
+	/// <summary>
+	/// NoxusBoss's hooks that only act while one of its fights makes tiles uninteractable: on Framing.GetTileSafely,
+	/// WorldGen.SolidOrSlopedTile(Tile) and TileLoader.TileFrame, each called for every tile drawn, framed or generated
+	/// </summary>
+	private static IEnumerable<DetourInfo> TileLookupDetours()
+	{
+		(MethodInfo? method, string? entry)[] targets =
+		{
+			(typeof(Framing).GetMethod(nameof(Framing.GetTileSafely), new[] { typeof(int), typeof(int) }), null),
+			(typeof(WorldGen).GetMethod(nameof(WorldGen.SolidOrSlopedTile), new[] { typeof(Tile) }), "DisableSlopeCollision_NonCollisionMethod"),
+			(typeof(TileLoader).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+				.FirstOrDefault(m => m.Name == nameof(TileLoader.TileFrame) && m.GetParameters().Length == 5), "DisableAllTileFraming")
+		};
+		foreach ((MethodInfo? method, string? entry) in targets)
+		{
+			if (method == null)
+				continue;
+			foreach (DetourInfo detour in DetourManager.GetDetourInfo(method).Detours.ToArray())
+				if (detour.Entry.DeclaringType?.Assembly.GetName().Name == "NoxusBoss" &&
+				    (entry == null || detour.Entry.Name.StartsWith(entry)))
+					yield return detour;
 		}
 	}
 
@@ -555,6 +740,49 @@ public class OtherModsFixes : ModSystem
 	/// <summary>When the generation failed</summary>
 	public override void OnWorldLoad()
 	{
+		SubworldTick = MonumentTick = uint.MaxValue;
 		WorldgenUnreplace();
+		SyncTileLookup();
+		// Its last scan of the world left is used in the next one: positions out of a smaller world closed the game
+		if (ModLoader.TryGetMod("Nitrate", out Mod nitrate))
+			nitrate.Code.GetType("Nitrate.Optimizations.SceneMetricsParallelismSystem")
+				?.GetField("loadedMetrics", BindingFlags.Static | BindingFlags.NonPublic)?.SetValue(null, null);
+	}
+
+	public override void OnWorldUnload()
+	{
+		SyncTileLookup(true);
+	}
+
+	private static PropertyInfo? TilesDisabled;
+	private static Func<bool>? AreTilesDisabled;
+	private static bool LookupWanted = true;
+
+	/// <summary>Also checked every tick: a setter inlined in NoxusBoss would not go through the hook</summary>
+	public override void PostUpdateEverything()
+	{
+		if (AreTilesDisabled != null && AreTilesDisabled() != LookupWanted)
+			SyncTileLookup();
+	}
+
+	/// <summary>
+	/// NoxusBoss's tile hooks (see <see cref="TileLookupDetours" />) only matter while one of its fights makes tiles
+	/// uninteractable, but cost every call (several per tile drawn, 3% of drawing with many mods): they are on only then.
+	/// </summary>
+	private static void SyncTileLookup(bool restore = false)
+	{
+		if (TilesDisabled == null || Main.gameMenu && !restore)
+			return;
+		bool wanted = restore || TilesDisabled.GetValue(null) is true;
+		LookupWanted = wanted;
+		foreach (DetourInfo detour in TileLookupDetours())
+		{
+			if (detour.IsApplied == wanted)
+				continue;
+			if (wanted)
+				detour.Apply();
+			else
+				detour.Undo();
+		}
 	}
 }

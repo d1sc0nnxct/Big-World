@@ -241,7 +241,7 @@ public class OptionsSelector : UIPanel
 		foreach ((string? _, Option? option) in OptionHelper.OptionDict)
 			RandomizeOption(option);
 
-		double maxSize = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (double)KnownLimits.EweLoad;
+		double maxSize = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (double)KnownLimits.BytesPerTile();
 		double ratio = Main.rand.NextFloat(2, 5);
 		double lambda = 7 / maxSize;
 		double size = -Math.Log(Main.rand.NextDouble()) / lambda + 1_000_000;

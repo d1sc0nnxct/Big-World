@@ -911,6 +911,11 @@ public partial class DungeonPass
 		    (GenVars.dungeonX > Main.maxTilesX / 2 && delta.X > 0.5f))
 			delta.X = -0.5f;
 
+		// The side forced above (towards the world's middle) made a long way up (big worlds) wander off the entrance's
+		// column and come back: two shafts side by side. There, it zigzags around the entrance's column
+		if (DungeonLayout.Wanted)
+			delta.X = direction * 0.5f;
+
 		if (WorldGen.drunkWorldGen)
 			delta.X *= -1f;
 
@@ -1101,6 +1106,10 @@ public partial class DungeonPass
 
 	private void DungeonHalls(int x, int y, ushort tileType, ushort wallType, bool forceX = false)
 	{
+		if (forceX && DungeonLayout.SkipSideHall(x, y, wallType))
+			return;
+		if (!forceX && DungeonLayout.Wanted && DungeonRoomPos.Count > 0)
+			(x, y) = DungeonLayout.Start(x, y, wallType, DungeonRoomPos.Count, room => DungeonRoomPos[room]);
 		Vector2 zero = Vector2.Zero;
 		double num = WorldGen.genRand.Next(4, 6);
 		double num2 = num;
@@ -1494,6 +1503,8 @@ public partial class DungeonPass
 
 	public void DungeonRoom(int x, int y, ushort tileType, ushort wallType)
 	{
+		if (DungeonLayout.Skip(x, y, wallType, DungeonRoomPos.Count))
+			return;
 		int num = WorldGen.genRand.Next(15, 30);
 		Vector2 vector = new(WorldGen.genRand.Next(-10, 11) * 0.1f, WorldGen.genRand.Next(-10, 11) * 0.1f);
 		Vector2 vector2 = new(x, y);

@@ -7,6 +7,21 @@ public class BigWorldMod : Mod
 	// The folder of the mod before it was renamed: keeps the presets
 	public static string FolderPath => Path.Combine(Main.SavePath, Legacy.OldName);
 
+	public BigWorldMod()
+	{
+		GiantWorlds.Load();
+	}
+
+	public override void PostSetupContent()
+	{
+		GiantWorlds.FixMods();
+	}
+
+	public override void Unload()
+	{
+		GiantWorlds.Unload();
+	}
+
 #if SPECIALDEBUG
 	private delegate void PublishMod(object o1, object o2);
 
@@ -98,7 +113,7 @@ public class BigWorldMod : Mod
 
 	public override void HandlePacket(BinaryReader reader, int whoAmI)
 	{
-		OptionHelper.HandlePacket(reader);
+		OptionHelper.HandlePacket(reader, whoAmI);
 	}
 
 	public override object? Call(params object[] args)

@@ -1,20 +1,27 @@
 (It's a)Big World.
 
-A fork of Advanced World Gen by Ishigh1: do not enable both. 
+A fork of Advanced World Gen by Ishigh: do not enable both. 
 Worlds made with it can be opened.
-
-Custom world sizes, combinable seeds and a live view of world generation.
 
 This mod is built to be innately more compatible with other world gen mods.
 
-Click "Big World Settings" when you create a world:
- * World size, structures, ores and amounts
- * Every secret seed and its parts as options, plus new ones
- * Import, export, presets and random settings
+Features:
+- Custom world sizes, up to huge worlds (wider than 32767 works in multiplayer)
+- Every secret seed and its parts as combinable options, plus new ones
+- Structure, ore and biome amounts, including 35 options for other mods' structures
+- Live view of world generation: pause, skip or repeat steps
+- Faster worldgen overhaul and a taller underworld on tall worlds
+- Better compatibility with other mods: their structures are protected from overlapping each other, stuck steps are detected, and failing steps can be skipped
+- Spawn area kept clear of structures and biomes, with flatter terrain
+- Huge world support: 32000-chest limit, low-memory saving and loading, lag fix (random tile updates capped away from players)
+- Experimental multithreaded generation
+- Import, export, presets and random settings
+- World editor (WIP): "Edit in Editor" on each world, also in multiplayer
 
-The eye button next to it shows the world while it generates, with controls to pause, skip or repeat steps.
-
-In the mod config: a faster worldgen overhaul, needed for very wide worlds, and a taller underworld on tall worlds.
+Usage:
+1. Create a world and click "Big World Settings" to pick the size, seed options, amounts and presets ("More settings" has other mods' amounts).
+2. Click the eye button next to it to watch the world generate.
+3. Other options (overhaul, multithreading, lag fix) are in the mod config.
 
 If a world does not generate, try a size closer to vanilla or fewer seed options, then report it on GitHub with your client.log. Big worlds need a lot of memory.
 
@@ -23,7 +30,7 @@ because no one was doing anything.
 
 put your suggestions/bug reports here or in the github.
 
-Credits: Ishigh1 (original mod), Exterminator (code), Ved-s (Russian), Kalluj (Chinese)
+Credits: Ishigh (original mod), Exterminator (code, Pre-fork), Ved-s (Russian, Pre-fork), Kalluj (Chinese, Pre-fork)
 Source: https://github.com/d1sc0nnxct/Big-World
 Original Mod: https://steamcommunity.com/sharedfiles/filedetails/?id=2562968836
 Original Source: https://github.com/Ishigh1/AdvancedWorldGen

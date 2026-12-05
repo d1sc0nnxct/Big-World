@@ -1,4 +1,4 @@
-﻿using BigWorld.SpecialOptions._100kSpecial.Entities;
+using BigWorld.SpecialOptions._100kSpecial.Entities;
 
 namespace BigWorld.Base;
 
@@ -55,11 +55,17 @@ public partial class OptionHelper
 		}
 	}
 
-	public static void HandlePacket(BinaryReader reader)
+	public static void HandlePacket(BinaryReader reader, int whoAmI)
 	{
+		PacketId packetId = (PacketId)reader.ReadByte();
+		if (packetId == PacketId.Editor)
+		{
+			Editor.EditorNet.Receive(reader, whoAmI);
+			return;
+		}
+
 		if (Main.netMode == NetmodeID.Server) // Only servers send these
 			return;
-		PacketId packetId = (PacketId)reader.ReadByte();
 		switch (packetId)
 		{
 			case PacketId.SantaWaterFreezing:

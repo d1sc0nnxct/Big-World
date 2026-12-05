@@ -95,8 +95,10 @@ public class ModifiedJunglePass : ControlledWorldGenPass
 	{
 		GenVars.mudWall = true;
 		float mul = WorldScaleY / WorldScaleX;
+		// On tall and narrow worlds there are enough passes to cover the height: longer ones never ended
+		float length = mul > 4 ? WorldScaleX : WorldScaleY * mul;
 		WorldGen.TileRunner(x, y, WorldGen.genRand.Next((int)(250f * WorldScaleX), (int)(500f * WorldScaleX)),
-			WorldGen.genRand.Next((int)(50f * WorldScaleY * mul), (int)(150f * WorldScaleY * mul)), 59, false,
+			WorldGen.genRand.Next((int)(50f * length), (int)(150f * length)), 59, false,
 			DungeonSide * xSpeedScale);
 		GenVars.mudWall = false;
 	}

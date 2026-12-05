@@ -27,13 +27,17 @@
       "Label": "Flatter spawn area",
       "Tooltip": "The surface around spawn is leveled to its middle height right after the terrain\nis made, then joins the hills around it smoothly."
     },
+    "GiantWorlds": {
+      "Label": "Giant worlds (experimental)",
+      "Tooltip": "Allows worlds wider or taller than 65400 tiles, up to 4.2 billion tiles in all. Restart the game after changing this.\nRISKY: experimental, and the whole game is slower while it is on, in every world. Past tile 65535, wires and tile entities\n(pylons, item frames...) do not work, and neither does multiplayer."
+    },
     "Multithreaded": {
       "Label": "Multithreaded generation (experimental)",
       "Tooltip": "Uses every CPU core for some steps (liquids so far). RISKY: experimental, may break with\nsome mods, and a seed no longer gives the same world as without it."
     },
     "NearPlayerUpdates": {
       "Label": "Full world updates only near players",
-      "Tooltip": "On worlds bigger than Large, the world updates as many random tiles per tick as a Large world\n(grass, evil and hallow spreading, trees, herbs...), and as many as vanilla around players, their beds\nand spawn. Far from them things grow and spread more slowly. Huge worlds were very laggy without it."
+      "Tooltip": "On worlds bigger than Large, the world updates as many random tiles per tick as a Large world\n(grass, evil and hallow spreading, trees, herbs...), and as many as vanilla around players, their beds\nand spawn. Far from them things grow and spread more slowly. Huge worlds were very laggy without it.\nOn every world: NPCs other mods place for good (Starlight River's Loot Wraiths by chests, Spooky's idle\ncultists...) wait while no player is near them."
     },
     "ZenithEnabler": {
       "Label": "Enable other options with Zenith",
@@ -108,6 +112,7 @@
     "NormalMinX": "You need to enable the overhauled worldgen in the mod settings \nto be able to generate a world under x={0}.",
     "ComfortNormalMaxX": "The worldgen will be slow to generate a big world and might crash, \nyou should enable the overhauled worldgen in the mod settings.",
     "NormalMaxX": "The worldgen will crash if you try generate a such big world, \nyou have to enable the overhauled worldgen in the mod settings to produce a such world.",
+    "GiantWorldsOff": "A world of {0} x {1} needs \"Giant worlds\" in Big World's settings. Turn it on and restart the game.",
     "LowMemory": "This world needs about {0} GB of memory and about {1} GB is free. Generation will be slower and may run out of memory: close other programs or choose a smaller size.",
     "ClamityMinX": "Calamity isn't designed to generate small worlds",
     "ClamityMaxX": "Calamity isn't designed to generate XL worlds"

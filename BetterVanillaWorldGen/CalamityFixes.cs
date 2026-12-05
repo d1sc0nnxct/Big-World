@@ -29,8 +29,28 @@ public class CalamityFixes : ModSystem
 			BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, Type.EmptyTypes);
 		if (crags != null)
 			Hooks.Add(new Hook(crags, FillCragsEdge));
-		foreach (string type in new[] { "SulphurousSea", "Abyss" })
-		foreach (MethodInfo method in calamity.Code.GetType("CalamityMod.World." + type)?.GetMethods(
+		MethodInfo? cleanup = calamity.Code.GetType("CalamityMod.World.Abyss")?.GetMethod("AbyssCleanup",
+			BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, Type.EmptyTypes);
+		AbyssBlocks = new[] { "SulphurousShale", "AbyssGravel", "PyreMantle", "Voidstone" }
+			.Select(name => calamity.TryFind(name, out ModTile tile) ? tile.Type : -1).ToArray();
+		if (cleanup != null && AbyssBlocks.All(type => type >= 0))
+			try
+			{
+				Hooks.Add(new ILHook(cleanup, OnlyAbyssBlocks));
+			}
+			catch (Exception exception)
+			{
+				Mod.Logger.Warn($"Abyss.AbyssCleanup is not sped up: {exception.Message}");
+			}
+
+		// Infernum has its own Abyss, with the same cleanup
+		Type?[] types =
+		{
+			calamity.Code.GetType("CalamityMod.World.SulphurousSea"), calamity.Code.GetType("CalamityMod.World.Abyss"),
+			ModLoader.TryGetMod("InfernumMode", out Mod infernum) ? infernum.Code.GetType("InfernumMode.Content.WorldGeneration.CustomAbyss") : null
+		};
+		foreach (Type? type in types)
+		foreach (MethodInfo method in type?.GetMethods(
 			         BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public) ?? Array.Empty<MethodInfo>())
 		{
 			Type[] parameters = method.GetParameters().Select(parameter => parameter.ParameterType).ToArray();
@@ -43,7 +63,7 @@ public class CalamityFixes : ModSystem
 			}
 			catch (Exception exception)
 			{
-				Mod.Logger.Warn($"{type}.{method.Name} is not sped up: {exception.Message}");
+				Mod.Logger.Warn($"{type!.Name}.{method.Name} is not sped up: {exception.Message}");
 			}
 		}
 	}
@@ -105,11 +125,52 @@ public class CalamityFixes : ModSystem
 		}
 	}
 
+	private static int[] AbyssBlocks = Array.Empty<int>();
+	private static readonly List<Point> NoPoints = new();
+
+	/// <summary>
+	/// The Abyss's cleanup walks the tiles attached to every tile of the world (382 million on 32000x12000), through the
+	/// hook above: a quarter of an hour. Only its 4 Abyss blocks start a walk; for any other tile it finds nothing and does
+	/// nothing, so it is not called for them (same result)
+	/// </summary>
+	private void OnlyAbyssBlocks(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		int list = 0, x = 0, y = 0;
+		if (!cursor.TryGotoNext(MoveType.Before, i => i.MatchNewobj<List<Point>>(), i => i.MatchStloc(out list),
+			    i => i.MatchLdloc(out x), i => i.MatchLdloc(out y), i => i.MatchLdloc(list), i => i.MatchLdloca(out _),
+			    i => i.MatchCall(out Mono.Cecil.MethodReference method) && method.Name.Contains("getAttachedPoints")))
+		{
+			Mod.Logger.Info("Abyss.AbyssCleanup changed, it is not sped up");
+			return;
+		}
+
+		ILLabel walk = cursor.DefineLabel(), after = cursor.DefineLabel();
+		cursor.EmitLdloc(x);
+		cursor.EmitLdloc(y);
+		cursor.EmitDelegate(IsAbyssBlock);
+		cursor.EmitBrtrue(walk);
+		cursor.EmitDelegate(() => NoPoints); // Only its Count is read
+		cursor.EmitStloc(list);
+		cursor.EmitBr(after);
+		cursor.MarkLabel(walk);
+		cursor.Index += 7;
+		cursor.MarkLabel(after);
+	}
+
+	private static bool IsAbyssBlock(int x, int y)
+	{
+		Tile tile = Main.tile[x, y];
+		return tile.HasTile && Array.IndexOf(AbyssBlocks, (int)tile.TileType) >= 0;
+	}
+
 	private static void FillCragsEdge(Action orig)
 	{
 		orig();
 		const int margin = 25;
 		bool left = GenVars.dungeonX < Main.maxTilesX / 2; // Like Calamity
+		if (!UnderworldLayout.CragAtEdge(left))
+			return;
 		for (int i = 0; i < margin; i++)
 		for (int y = Underworld.Layer; y < Main.maxTilesY; y++)
 		{

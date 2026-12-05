@@ -43,6 +43,11 @@ public class WorldgenSettings : ModConfig
 	[TooltipKey("$Mods.BigWorld.Config.Multithreaded.Tooltip")]
 	public bool Multithreaded;
 
+	[DefaultValue(false)]
+	[LabelKey("$Mods.BigWorld.Config.GiantWorlds.Label")]
+	[TooltipKey("$Mods.BigWorld.Config.GiantWorlds.Tooltip")]
+	public bool GiantWorlds;
+
 	[DefaultValue(true)]
 	[LabelKey("$Mods.BigWorld.Config.ZenithEnabler.Label")]
 	[TooltipKey("$Mods.BigWorld.Config.ZenithEnabler.Tooltip")]

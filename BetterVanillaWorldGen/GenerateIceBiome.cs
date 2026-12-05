@@ -22,26 +22,32 @@ public class GenerateIceBiome : ControlledWorldGenPass
 		for (int num844 = 0; num844 <= lavaLine - 140; num844++)
 		{
 			Progress.Set(num844 / (float)(lavaLine - 140));
-			snowLeft += WorldGen.genRand.Next(-4, 4);
-			snowRight += WorldGen.genRand.Next(-3, 5);
-			if (num844 > 0)
+			// The edges drift apart on every row, which fills a world much taller than the vanilla shape (7 wide for 2 high)
+			bool drifts = num844 == 0 || num844 * 2L * Main.maxTilesX / (7L * Main.maxTilesY) !=
+				(num844 - 1) * 2L * Main.maxTilesX / (7L * Main.maxTilesY);
+			if (drifts)
 			{
-				snowLeft = (snowLeft + snowMinX[num844 - 1]) / 2;
-				snowRight = (snowRight + snowMaxX[num844 - 1]) / 2;
-			}
-
-			if (dungeonRight)
-			{
-				if (WorldGen.genRand.NextBool(4))
+				snowLeft += WorldGen.genRand.Next(-4, 4);
+				snowRight += WorldGen.genRand.Next(-3, 5);
+				if (num844 > 0)
 				{
-					snowLeft++;
-					snowRight++;
+					snowLeft = (snowLeft + snowMinX[num844 - 1]) / 2;
+					snowRight = (snowRight + snowMaxX[num844 - 1]) / 2;
 				}
-			}
-			else if (WorldGen.genRand.NextBool(4))
-			{
-				snowLeft--;
-				snowRight--;
+
+				if (dungeonRight)
+				{
+					if (WorldGen.genRand.NextBool(4))
+					{
+						snowLeft++;
+						snowRight++;
+					}
+				}
+				else if (WorldGen.genRand.NextBool(4))
+				{
+					snowLeft--;
+					snowRight--;
+				}
 			}
 
 			if (snowLeft < 10)
@@ -56,7 +62,9 @@ public class GenerateIceBiome : ControlledWorldGenPass
 
 			snowMinX[num844] = snowLeft;
 			snowMaxX[num844] = snowRight;
-			for (int num845 = snowLeft; num845 < snowRight; num845++)
+			// Keeps the edges rough on the rows that do not drift
+			int rough = drifts ? 0 : WorldGen.genRand.Next(4);
+			for (int num845 = snowLeft + rough; num845 < snowRight - rough; num845++)
 				if (num844 < num840)
 				{
 					if (Main.tile[num845, num844].WallType == 2)

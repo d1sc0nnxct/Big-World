@@ -295,7 +295,7 @@ public class UIChanger
 	{
 		ILCursor cursor = new(il);
 		if (cursor.TryGotoNext(MoveType.After, i => i.MatchLdcR4(434f)))
-			cursor.Emit(OpCodes.Ldc_R4, 44f).Emit(OpCodes.Add);
+			cursor.Emit(OpCodes.Ldc_R4, 44f + Editor.EditorUI.CreateRow).Emit(OpCodes.Add); // Also "Create in Editor"
 		if (cursor.TryGotoNext(MoveType.After, i => i.MatchLdcI4(280)))
 			cursor.Emit(OpCodes.Ldc_I4, 44).Emit(OpCodes.Add);
 	}

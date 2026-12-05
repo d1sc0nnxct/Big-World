@@ -126,15 +126,24 @@ public class LiveWorldViewer : UIElement
 /// <summary>
 /// Reads the whole world, every tile of it, in the colors of the in-game map, the tiles in view more often. Background
 /// threads only read tiles and fill squares of pixels, the main thread turns those into textures (one pixel per tile).
+/// With the map shader (Effects/MapColors.fx), threads only copy the tile data and the graphics card finds the colors,
+/// simpler ones: one color per tile and wall type, plain underground background, no mod color code.
 /// </summary>
 public static class MapReader
 {
 	private const int Size = 256;
 	private const int EdgeMargin = 10; // Map colors look at neighbor tiles
 	private const int MaxWaiting = 32;
+	private const int Sky = 253; // Backgrounds of the sky, the three below fill the byte
 
 	/// <summary>Reading threads for each update speed. At the lowest, it also rests between squares</summary>
 	private static readonly int[] Threads = { 1, 1, 2, 4, 8, 16 };
+
+	/// <summary>
+	/// With the shader, one thread reads: copying is so quick that it rests after each square, else it redraws far more
+	/// often than anyone sees
+	/// </summary>
+	private static readonly int[] ShaderRest = { 20, 5, 3, 2, 1, 0 };
 
 	/// <summary>Time given to the textures each frame, for each update speed</summary>
 	private static readonly int[] UploadMilliseconds = { 5, 5, 5, 8, 12, 25 };
@@ -143,8 +152,14 @@ public static class MapReader
 
 	private static int Speed => Math.Clamp(WorldgenSettings.Instance.ViewerSpeed, 1, Speeds);
 
-	private static readonly ConcurrentBag<Color[]> FreePixels = new();
-	private static readonly ConcurrentQueue<(int square, Rectangle part, Color[] pixels, int generation)> Finished = new();
+	// Colors, or with the shader the two halves of the raw tile data
+	private static readonly ConcurrentBag<uint[]> FreePixels = new();
+	private static readonly ConcurrentQueue<(int square, Rectangle part, uint[] pixels, uint[]? extra, int generation)> Finished = new();
+
+	// Null: colors are found on the processor
+	private static Effect? Shader;
+	private static Texture2D? TypesData, ExtraData, TileColors, WallColors, MiscColors;
+	private static SpriteBatch? Painter;
 
 	// Only touched by the main thread. Disposed when the next generation starts: the generation thread can be the one
 	// closing the screen
@@ -164,6 +179,7 @@ public static class MapReader
 		Rows = (Main.maxTilesY + Size - 1) / Size;
 		Textures = new Texture2D?[Columns * Rows];
 		View = new[] { 0, 0, 0, 0 };
+		LoadShader();
 		int generation = Generation;
 		for (int i = 0; i < Math.Min(Threads[^1], Environment.ProcessorCount); i++)
 		{
@@ -181,6 +197,121 @@ public static class MapReader
 			texture?.Dispose();
 		Textures = Array.Empty<Texture2D?>();
 		Finished.Clear();
+		DisposeShader();
+	}
+
+	private static void DisposeShader()
+	{
+		foreach (GraphicsResource? resource in new GraphicsResource?[]
+			         { Shader, TypesData, ExtraData, TileColors, WallColors, MiscColors, Painter })
+			resource?.Dispose();
+		Shader = null;
+	}
+
+	private static void LoadShader()
+	{
+		// Giant worlds can keep their tiles outside of the data arrays
+		if (GiantWorlds.Enabled)
+			return;
+		try
+		{
+			GraphicsDevice device = Main.graphics.GraphicsDevice;
+			Shader = new Effect(device, BigWorldMod.Instance.GetFileBytes("Effects/MapColors.fxb"));
+			Painter = new SpriteBatch(device);
+			TypesData = new Texture2D(device, Size, Size);
+			ExtraData = new Texture2D(device, Size, Size);
+
+			Color[] tiles = new Color[Size * Size], walls = new Color[Size * Size], misc = new Color[Size * 3];
+			for (int type = 0; type < MapHelper.tileLookup.Length && type < ushort.MaxValue; type++)
+				if (MapHelper.tileLookup[type] > 0)
+					tiles[type] = MapColor(MapHelper.tileLookup[type]);
+			for (int type = 1; type < MapHelper.wallLookup.Length && type < Size * Size; type++)
+				if (MapHelper.wallLookup[type] > 0)
+					walls[type] = MapColor(MapHelper.wallLookup[type]);
+
+			// Backgrounds: the sky's gradient, then dirt, rock and underworld. As in MapHelper.CreateMapTile
+			for (int i = 0; i < Sky; i++)
+				misc[i] = Main.remixWorld ? MapColor(100, 5) : MapColor(Position("skyPosition") + i * 255 / (Sky - 1));
+			misc[Sky] = MapColor(Position("dirtPosition"));
+			misc[Sky + 1] = MapColor(Position("rockPosition"));
+			misc[Sky + 2] = MapColor(Position("hellPosition"));
+			for (int type = 0; type <= LiquidID.Shimmer; type++)
+				misc[Size + type] = MapColor(Position("liquidPosition") + type);
+			for (int paint = 0; paint < 32; paint++)
+				misc[2 * Size + paint] = WorldGen.paintColor(paint);
+
+			TileColors = new Texture2D(device, Size, Size);
+			TileColors.SetData(tiles);
+			WallColors = new Texture2D(device, Size, Size);
+			WallColors.SetData(walls);
+			MiscColors = new Texture2D(device, Size, 3);
+			MiscColors.SetData(misc);
+		}
+		catch (Exception exception)
+		{
+			BigWorldMod.Instance.Logger.Warn("The live viewer finds colors without the graphics card: " + exception);
+			DisposeShader();
+		}
+	}
+
+	private static int Position(string name) =>
+		(ushort)typeof(MapHelper).GetField(name, BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+
+	private static Color MapColor(int type, byte light = byte.MaxValue)
+	{
+		MapTile tile = MapTile.Create((ushort)type, light, 0);
+		return MapHelper.GetMapTileXnaColor(ref tile);
+	}
+
+	/// <summary>The raw data of a part of the world, for the shader</summary>
+	private static void Copy(int left, int top, int width, int height, uint[] types, uint[] extra)
+	{
+		TileTypeData[] tileTypes = Main.tile.GetData<TileTypeData>();
+		WallTypeData[] wallTypes = Main.tile.GetData<WallTypeData>();
+		LiquidData[] liquids = Main.tile.GetData<LiquidData>();
+		TileWallWireStateData[] states = Main.tile.GetData<TileWallWireStateData>();
+		int stride = Main.tile.Height;
+		double surface = Main.worldSurface, rock = Main.rockLayer, underworld = Main.UnderworldLayer;
+		for (int x = 0; x < width; x++)
+		{
+			int start = (left + x) * stride + top;
+			for (int y = 0; y < height; y++)
+			{
+				int i = start + y, row = top + y, place = y * width + x;
+				TileWallWireStateData state = states[i];
+				LiquidData liquid = liquids[i];
+				types[place] = (state.HasTile ? tileTypes[i].Type : (uint)ushort.MaxValue) | (uint)wallTypes[i].Type << 16;
+				int background = row < surface ? (int)((Sky - 1) * (row / surface)) :
+					row >= underworld ? Sky + 2 : row < rock ? Sky : Sky + 1;
+				extra[place] = (uint)(liquid.Amount > 32 ? liquid.LiquidType + 1 : 0) | (uint)state.TileColor << 8 |
+				               (uint)state.WallColor << 16 | (uint)background << 24;
+			}
+		}
+	}
+
+	/// <summary>On the main thread, outside of drawing: copied tile data becomes colors in a part of a square</summary>
+	private static void Paint(RenderTarget2D target, Rectangle part, uint[] types, uint[] extra)
+	{
+		GraphicsDevice device = Main.graphics.GraphicsDevice;
+		for (int slot = 0; slot < 5; slot++)
+		{
+			device.Textures[slot] = null; // A bound texture can not be written
+			device.SamplerStates[slot] = SamplerState.PointClamp;
+		}
+
+		Rectangle source = new(0, 0, part.Width, part.Height);
+		TypesData!.SetData(0, source, types, 0, part.Width * part.Height);
+		ExtraData!.SetData(0, source, extra, 0, part.Width * part.Height);
+		device.Textures[1] = ExtraData;
+		device.Textures[2] = TileColors;
+		device.Textures[3] = WallColors;
+		device.Textures[4] = MiscColors;
+		device.SetRenderTarget(target);
+		Painter!.Begin(SpriteSortMode.Immediate, BlendState.Opaque, SamplerState.PointClamp, DepthStencilState.None,
+			RasterizerState.CullNone, Shader);
+		Painter.Draw(TypesData, part, source, Color.White);
+		Painter.End();
+		device.SetRenderTarget(null);
 	}
 
 	public static void Look(double left, double top, double right, double bottom)
@@ -199,11 +330,12 @@ public static class MapReader
 		while (generation == Generation && GenerationScreen.Generating)
 		{
 			int speed = Speed;
+			bool shader = Shader != null;
 			int[] view = View;
 			int firstColumn = view[0] / Size, firstRow = view[1] / Size;
 			int columns = (view[2] + Size - 1) / Size - firstColumn;
 			int count = columns * ((view[3] + Size - 1) / Size - firstRow);
-			if (index >= Threads[speed - 1] || count == 0 || Finished.Count >= MaxWaiting)
+			if (index >= (shader ? 1 : Threads[speed - 1]) || count == 0 || Finished.Count >= MaxWaiting)
 			{
 				Thread.Sleep(10);
 				continue;
@@ -234,39 +366,82 @@ public static class MapReader
 			if (inView && textures[square] != null)
 				part = Rectangle.Intersect(part,
 					new Rectangle(view[0] - column * Size, view[1] - row * Size, view[2] - view[0], view[3] - view[1]));
-			if (!FreePixels.TryTake(out Color[]? pixels))
-				pixels = new Color[Size * Size];
-			for (int x = 0; x < part.Width; x++) // Tiles are stored by columns
+			// The last squares go past the world
+			part = Rectangle.Intersect(part,
+				new Rectangle(0, 0, Main.maxTilesX - column * Size, Main.maxTilesY - row * Size));
+			if (part.IsEmpty)
+				continue;
+			uint[] pixels = Buffer();
+			uint[]? extra = null;
+			if (shader)
 			{
-				if (generation != Generation || !GenerationScreen.Generating)
-					return;
-				for (int y = 0; y < part.Height; y++)
+				extra = Buffer();
+				try
 				{
-					MapTile? tile = Read(column * Size + part.X + x, row * Size + part.Y + y, false);
-					MapTile value = tile.GetValueOrDefault();
-					pixels[y * part.Width + x] = tile == null ? Color.Transparent : MapHelper.GetMapTileXnaColor(ref value);
+					Copy(column * Size + part.X, row * Size + part.Y, part.Width, part.Height, pixels, extra);
+				}
+				catch (Exception)
+				{
+					// Abort takes the tiles away
+					Thread.Sleep(10);
+					continue;
 				}
 			}
+			else
+				for (int x = 0; x < part.Width; x++) // Tiles are stored by columns
+				{
+					if (generation != Generation || !GenerationScreen.Generating)
+						return;
+					for (int y = 0; y < part.Height; y++)
+					{
+						MapTile? tile = Read(column * Size + part.X + x, row * Size + part.Y + y, false);
+						MapTile value = tile.GetValueOrDefault();
+						pixels[y * part.Width + x] =
+							tile == null ? 0 : MapHelper.GetMapTileXnaColor(ref value).PackedValue;
+					}
+				}
 
-			Finished.Enqueue((square, part, pixels, generation));
-			if (speed == 1)
+			Finished.Enqueue((square, part, pixels, extra, generation));
+			if (shader)
+				Thread.Sleep(ShaderRest[speed - 1]);
+			else if (speed == 1)
 				Thread.Sleep((int)(stopwatch.ElapsedMilliseconds * 3 + 1));
 		}
 	}
+
+	private static uint[] Buffer() => FreePixels.TryTake(out uint[]? buffer) ? buffer : new uint[Size * Size];
 
 	public static void Upload()
 	{
 		Stopwatch stopwatch = Stopwatch.StartNew();
 		while (stopwatch.Elapsed.TotalMilliseconds < UploadMilliseconds[Speed - 1] &&
-		       Finished.TryDequeue(out (int square, Rectangle part, Color[] pixels, int generation) done))
+		       Finished.TryDequeue(out var done))
 		{
 			if (done.generation == Generation && done.square < Textures.Length)
 			{
-				Texture2D texture = Textures[done.square] ??= new Texture2D(Main.graphics.GraphicsDevice, Size, Size);
-				texture.SetData(0, done.part, done.pixels, 0, done.part.Width * done.part.Height);
+				GraphicsDevice device = Main.graphics.GraphicsDevice;
+				if (done.extra == null)
+				{
+					Texture2D texture = Textures[done.square] ??= new Texture2D(device, Size, Size);
+					texture.SetData(0, done.part, done.pixels, 0, done.part.Width * done.part.Height);
+				}
+				else
+				{
+					if (Textures[done.square] is not RenderTarget2D target)
+					{
+						Textures[done.square] = target = new RenderTarget2D(device, Size, Size, false, SurfaceFormat.Color,
+							DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+						device.SetRenderTarget(target);
+						device.Clear(Color.Transparent);
+					}
+
+					Paint(target, done.part, done.pixels, done.extra);
+				}
 			}
 
 			FreePixels.Add(done.pixels);
+			if (done.extra != null)
+				FreePixels.Add(done.extra);
 		}
 	}
 

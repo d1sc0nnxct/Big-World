@@ -106,10 +106,13 @@ public class LowMemory : ModSystem
 		}
 	}
 
-	/// <summary>Big files are unpacked as they are read instead of into memory first (at most 2 GB)</summary>
+	/// <summary>
+	/// Unpacked as it is read instead of into memory first (at most 2 GB). Also files of a few MB: data that is the same for
+	/// every tile is packed up to a thousand times smaller
+	/// </summary>
 	private static TagCompound StreamingTags(Func<Stream, bool, TagCompound> orig, Stream stream, bool compressed)
 	{
-		if (!compressed || !stream.CanSeek || stream.Length - stream.Position < 16 << 20)
+		if (!compressed || !stream.CanSeek || stream.Length - stream.Position < 1 << 20)
 			return orig(stream, compressed);
 		return TagIO.Read(new BigEndianReader(new BufferedStream(new GZipStream(stream, CompressionMode.Decompress), 1 << 20)));
 	}

@@ -170,6 +170,28 @@ run `python setup.py` from `Tool/` to regenerate them.
 
 ## Big worlds and dedicated servers
 
+* **"Giant worlds (experimental)"** (new config, off by default, needs a game restart): worlds wider or taller than 65400
+  tiles, up to 250000 a side and 4.29 billion tiles in all (a tile's place is an unsigned 32 bit number). The tilemap keeps
+  its size in 16 bits, only read by its indexer: the indexer is replaced before the mods are compiled, and no longer inlined
+  (generation takes about 1.4x as long, on every world). Positions past 65535 do not fit in what the game keeps wires, tile
+  entities and packets in: those do not work there, nor does multiplayer. Such a world refuses to load with the setting off.
+* Worlds that do not fit in arrays (2.1 billion tiles) or in memory keep their tiles in temporary files, instead of being
+  refused. The map of worlds over 2.1 billion tiles does not go to their bottom.
+* The memory estimate counts the data other mods add to every tile. Sizes over the area limit are lowered in the menu.
+* Settling liquids looks at most 300 tiles sideways on worlds wider than Large: its time grew with the square of the width
+  ("Underworld" took forever at 60000).
+* Mud tunnels of the jungle on worlds much taller than wide are not longer than needed.
+* **Game closing on worlds wider than 32767** when a tile past there changed on the map (`DrawToMap`).
+* Space (black sky, low gravity) reached the ground on worlds much wider than tall.
+* **Game closing when a smaller world is entered after a giant one** (Nitrate): its last scan of the old world is dropped.
+* The ice biome filled almost all of worlds much taller than wide: its edges drifted apart on every row.
+* **Controls broken below row 32767** (Spirit Music and other mods): mods turn positions into 16 bit points and read the
+  tile there, which failed every frame. With "Overhauled Worldgen" or "Giant worlds" on (read at game start), a tile read
+  out of the map tries the position read unsigned before failing (no cost measured on Large generation). On worlds past
+  32767, mods' `Main.tile[position.ToTileCoordinates16()]` and `Framing.GetTileSafely(...ToTileCoordinates16())` are
+  swapped for their 32 bit versions, which also covers rows past 65535.
+* The full-screen map zooms out 4 times farther than the whole height of the world.
+* "Reset to defaults" resets every setting of the settings screens (it only reset the structure, terrain and ore values).
 * **More than 8000 chests**: the game and every mod have 8000 written in their code. Huge worlds ran out (Calamity's
   shrines and labs failed). The limit is 32000: the array of chests is bigger, and each method of the game and of the
   mods that has 8000 and uses chests (or reads `Main.maxChests`) gets the new limit, found when the mod loads. Worlds
@@ -296,6 +318,16 @@ run `python setup.py` from `Tool/` to regenerate them.
 * The eye button of the world creation menu turns it on (off by default, saved in the config). Not used when World Gen
   Previewer is enabled. Every tile in view is read (no
   reduced detail), and the rest of the world in turn, by background threads, as many as the update speed (6 levels) allows.
+* The graphics card finds the colors (Effects/MapColors.fx): the reading thread only copies tile type, wall type,
+  liquid, paint and HasTile from the tile data arrays, and a pixel shader colors each square from lookup textures made
+  from `MapHelper`. Large world, Big World only, median of 3 (generation time / processor time of the whole game):
+  viewer off 47 s / 25 s; speed 2: 51 s / 50 s before, 49 s / 31 s now; speed 6: 78 s / 728 s before, 54 s / 40 s now.
+* Its colors differ from the map's: one color per tile and wall type (no variants by frame or position, such as
+  stalactites, mosses, cobweb checkerboard, mushroom trees, chest and torch kinds, painted walls the map keeps
+  unpainted), plain dirt and rock backgrounds (no snow one), echo blocks and walls shown, no mod color code, and no
+  10 tile margin at the world's edges. About 98.4% of a finished Large world is the same (sky within 1 level).
+* Colors are found on the processor as before when the shader does not load (logged) and on giant worlds.
+* After editing the .fx: `pwsh Effects/build.ps1` (fxc of the Windows SDK, `/T fx_2_0`), and commit the .fxb with it.
 * Behaves like the in-game map: drag to move, wheel to zoom, name of the tile under the mouse.
 * At its right: every generation pass (time, running, skipped) with the remaining time above. Below: pause/resume, skip,
   repeat last, pause after each, pause after last, update speed, abort (BetterVanillaWorldGen/PassControl.cs).
@@ -356,3 +388,88 @@ run `python setup.py` from `Tool/` to regenerate them.
 * Data of worlds made under the old name (by this mod or by Advanced World Gen) is read as Big World's
   (Base/LegacyWorldData.cs), and the config is copied once. Presets stay in the `AdvancedWorldGen` save folder.
 * Refuses to load beside Advanced World Gen, instead of two copies hooking the same code.
+
+## World editor, dungeon layout, other mods' hooks (December 4, 2026)
+
+* **World editor in the game, a work in progress** ("Edit in Editor (WIP)" on each world, "Create in Editor" under Back/Create). `Editor/`.
+  * *Camera:* drag with the right button or WASD (Shift: faster); the wheel zooms on the mouse, from 32 times larger to
+    past the whole world. Seen from far, the world is drawn by the game's own tile, wall and liquid drawing (palm tops,
+    tree leaves and other mods' custom-drawn tiles included) at 5 sizes, then with average colors, over the biome
+    backgrounds (sky, mountains, caves). The game draws nothing under it. Everything is lit, caves too.
+  * *Map pictures are kept* (up to 512 MB of video memory) when zooming in and out: only blocks that changed are made again.
+    Biome backgrounds show on the levels of 2 tiles a pixel and nearer; farther, the map's own colors. The pictures of
+    moved and copied selections are freed when no longer kept, and a thin selection shows by its colors (a picture of
+    it would pass the graphics card's limit): both could close the game in the graphics driver. A level is
+    first shown from the nearer one already made, then sharp. The world is drawn relative to the area's corner: on tall
+    and wide worlds, positions past a million pixels were rounded by the graphics card and the map looked blurry.
+  * *Zooming in* shows the place under the camera at once, with its background, music, ambience and waterfall sounds
+    (it showed the last place played at for a moment).
+  * *Catalog:* tabs All, Favorites, Blocks, Walls, Liquids and NPCs (keys 1 to 4), vanilla's and every mod's, with a search
+    (`@mod` for one mod). A right click adds an entry to the favorites, kept between games; with a chest open the same for
+    items. A middle click picks what is under the mouse, and the catalog shows it (another tab or search if needed).
+    Furniture and chests are placed whole, with a preview, also past column 32,767.
+  * *Preview:* what a click would place is shown half visible: blocks, walls, liquids, objects, NPCs, what is pasted or moved.
+  * *Brushes:* square, round, diamond, spray, line, rectangle, ellipse, fill. *Selection:* all, copy, cut, paste, delete, fill,
+    flip, move (drag or arrows), up to 12 million tiles. Each has a key, shown on its button. What is moved shows as the game
+    draws it (trees with their leaves); very large ones by their colors. Copies and undo steps share the tiles, kept by
+    columns: moving a large selection no longer stalls the editor.
+  * *Chests:* a click opens one: its name, its items with amount and prefix, or random loot of a place (13 kinds).
+  * *Undo, redo* (Ctrl+Z, Ctrl+Shift+Z): the last 100 changes (40 million tiles at most), a simulation or a generation step
+    being one. Other mods' own tile data is not kept. Simulating, playing or applying a step can't be undone when the world
+    is too big to copy in free memory.
+  * *Simulate world:* the world lives around the camera (NPCs, spawns, liquids, growth, time) at up to 16 times its speed. The
+    player is not updated: other mods' messages and effects on it do not appear.
+  * *Play here* starts playing with no loading. "Return to editor" comes back, keeping what happened or not.
+  * *Generation steps:* every step of a generation of this world (vanilla's and every mod's), with a search; a double click applies
+    one, shown on the map while it works. On a finished world they get the surface, cavern and dungeon positions measured from it.
+  * "Create in Editor" makes an empty world (only the Reset step) and opens it.
+  * *Editing together:* "Edit in Editor" while hosting (or a dedicated server started with `-bigworldedit`) starts a server
+    that keeps its world still and edits it. Every player who joins is in the editor. The server sends each one all of the
+    world, nearest first, with the contents of chests. Tiles, chests, signs, tile entities and NPCs changed by one player
+    are checked and applied by the server and sent to everyone; each sees the others' names at their mouses. Saving and
+    simulating are the server's, for everyone. Generation steps and "Play here" are single player only; NPC changes and
+    simulations can't be undone online.
+* **Worlds with a `.twld` over 1 MB** (Tall1, 4200x66000) failed to load ("Stream was too long"): their mod data is read from
+  the file as it goes instead of into one block of memory.
+* **Dungeon on worlds wider than Large** (`DungeonLayout.cs`, both the vanilla and the overhauled dungeon). Its walk
+  crossed itself into a scrambled block. A hall now starts elsewhere only when no direction is free (vanilla's own
+  check before it crosses the dungeon) or the area is crowded: from the room, among some, with a free direction and
+  the least crowded, never one of the first rooms (the way down from the entrance, where halls made a second shaft).
+  Rooms are not made where the dungeon is already open, nor side halls of the way up where it is crowded. The way up
+  of the overhauled dungeon starts from the top of the dungeon and zigzags around the entrance's column. Large and
+  smaller worlds: same world as before.
+* **Remove Broken Traps** (overhaul): vanilla's list of wires already seen, searched for every wire tile, is a set. Same
+  world; about 7 minutes less on a 32000x12000 world with many mods.
+* **Calamity's Abyss cleanup** walks the tiles attached to each tile of the world: it is no longer called for tiles that
+  are not one of its 4 Abyss blocks (it found nothing for them). Same world.
+* **Infernum's Abyss** has its own copy of that cleanup, with the same slowness: the same speed-up is used for it. The "Abyss"
+  step went from 117 to 11 seconds on a Large world with 38 mods.
+* **Other mods' hooks that do nothing most of the time are taken off until needed** (`IdleHooks.cs`), checked once per
+  frame (drawing) or tick (updates): SOTS's full-bright lighting (never used), Calamity Fables' vignette (drawn at no
+  opacity every frame), Calamity's tile pinger light, StarsAbove, Infernum, DragonLens, Spooky and Starlight River
+  lighting, SpiritReforged's acacia treetop collision (every NPC, every tick). NoxusBoss's tile hooks on
+  `GetTileSafely`, `SolidOrSlopedTile` and `TileLoader.TileFrame` are on only during its fights (and off during
+  generation).
+* **Spooky** asks every mod whether it is in a subworld several times per tick: once a tick. **Calamity** looks for its
+  Monument through every tile entity for every town NPC each tick: not when the world has none. **Remnants** read the
+  wall under NPCs outside the world (an exception on a third of the updates): skipped for them.
+* **NPCs other mods place for good wait while no player is near** (setting "Full world updates only near players").
+
+## Underworld shared between mods (December 4, 2026)
+
+* Mods place their underworld biomes and large structures without knowing each other, and they ended up over each other.
+  With two of them or more, the width of the underworld is shared (`BetterVanillaWorldGen/UnderworldLayout.cs`). From the
+  side of the dungeon: Calamity's Brimstone Crag, the ordinary underworld, The Stars Above's Neon Veil, SOTS's Sanctuary,
+  Spooky's Eye Valley. Infernum's Providence arena stays at the right edge of the world, where its fight needs it.
+* Each one fills its part: the biomes are as wide as it, and the Neon Veil gets more ordinary buildings, or fewer when there is
+  no room (never its unique ones). The Sanctuary and the arena have a fixed size.
+* The ordinary underworld gets Remnants' buildings, Calamity's hell laboratory and Lunar Veil's ruins, which were looked for in
+  fixed parts of the width. Remnants stops looking when it is full (it searched forever).
+* Remnants' buildings are made after the underworld of The Depths, which covered them.
+* On worlds too small for all of them (with Infernum and everything else, under about 5000 tiles), the Sanctuary keeps its
+  own place, over others. Under about 3800, every mod keeps its own.
+* Calamity's crag also reaches the edge of the world only when it is next to it.
+* **Lunar Veil's Stone Castle** was only tried at half the height of the world, at most 500 tiles from its center. With many
+  mods all of that was taken: 10 million tries, 19 minutes, no castle. It then looks in the rest of the caverns. Its other
+  structures are tried a million times at most.
+* **Remnants' "Enchanted Swords"** looked for room forever on some worlds: it stops after 100,000 tries.

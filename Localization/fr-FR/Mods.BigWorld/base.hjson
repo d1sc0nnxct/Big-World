@@ -27,13 +27,17 @@
       "Label": "Point d'apparition plus plat",
       "Tooltip": "La surface autour du point d'apparition est aplanie à sa hauteur moyenne juste\naprès la création du terrain, puis rejoint en douceur les collines autour."
     },
+    "GiantWorlds": {
+      "Label": "Mondes géants (expérimental)",
+      "Tooltip": "Permet des mondes plus larges ou plus hauts que 65400 blocs, jusqu'à 4,2 milliards de blocs en tout. Redémarrez le jeu après\nl'avoir changé. RISQUÉ : expérimental, et tout le jeu est plus lent tant que c'est activé, dans tous les mondes. Après le bloc\n65535, les câbles et les entités de bloc (pylônes, cadres...) ne marchent pas, ni le multijoueur."
+    },
     "Multithreaded": {
       "Label": "Génération multithread (expérimental)",
       "Tooltip": "Utilise tous les cœurs du processeur pour certaines étapes (les liquides pour l'instant). RISQUÉ : expérimental,\npeut poser problème avec certains mods, et une graine ne donne plus le même monde que sans."
     },
     "NearPlayerUpdates": {
       "Label": "Mises à jour complètes du monde seulement près des joueurs",
-      "Tooltip": "Sur les mondes plus grands que Grand, le monde met à jour autant de blocs au hasard par tick qu'un monde Grand\n(herbe, corruption et sacré qui s'étendent, arbres, plantes...), et autant que le jeu de base autour des joueurs,\nde leurs lits et du point d'apparition. Loin d'eux, tout pousse et s'étend plus lentement. Sans cela les mondes énormes ralentissaient beaucoup."
+      "Tooltip": "Sur les mondes plus grands que Grand, le monde met à jour autant de blocs au hasard par tick qu'un monde Grand\n(herbe, corruption et sacré qui s'étendent, arbres, plantes...), et autant que le jeu de base autour des joueurs,\nde leurs lits et du point d'apparition. Loin d'eux, tout pousse et s'étend plus lentement. Sans cela les mondes énormes ralentissaient beaucoup.\nSur tous les mondes : les PNJ que d'autres mods placent pour de bon (Loot Wraiths de Starlight River près des coffres,\ncultistes au repos de Spooky...) attendent tant qu'aucun joueur n'est près d'eux."
     },
     "ZenithEnabler": {
       "Label": "Activer d’autres options avec Zénith",
@@ -108,6 +112,7 @@
     "NormalMinX": "Vous avez besoin d'activer la génération du monde révisée dans les paramètres du Mod\npour permettre de créer un monde en dessous de x=4200.",
     "ComfortNormalMaxX": "La génération du monde va être lente,\nVous devriez activer la génération du monde révisée dans les paramètres du Mod.",
     "NormalMaxX": "La génération plantera si vous essayez de générer un monde aussi grand,\nvous devez activer la génération du monde révisée dans les paramètres du mod pour créer un tel monde.",
+    "GiantWorldsOff": "Un monde de {0} x {1} a besoin de \"Mondes géants\" dans les paramètres de Big World. Activez-le et redémarrez le jeu.",
     "LowMemory": "Ce monde a besoin d'environ {0} Go de mémoire et environ {1} Go sont libres. La génération sera plus lente et risque de manquer de mémoire : fermez d'autres programmes ou choisissez une taille plus petite.",
     "ClamityMinX": "Calamity n'est pas conçu pour générer de petits mondes",
     "ClamityMaxX": "Calamity n'est pas conçu pour générer des mondes XL"

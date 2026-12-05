@@ -75,6 +75,44 @@ public static class GenerationChests
 		return true;
 	}
 
+	public enum Loot
+	{
+		Surface, Underground, Cavern, Dungeon, Jungle, Ice, Desert, Mushroom, LivingTree, Water, Sky, Pyramid, Underworld
+	}
+
+	/// <summary>Replaces what is in a chest by what the generation would put in one of that kind</summary>
+	public static void Fill(int chestIndex, Loot loot)
+	{
+		if (HellChestItem == null!)
+			ShuffleChests(WorldGen.genRand);
+		Chest chest = Main.chest[chestIndex];
+		chest.item = chest.item.Select(_ => new Item()).ToArray();
+		int cavern = (int)(Main.rockLayer + Underworld.Layer) / 2, underground = (int)(Main.worldSurface + 30 + Main.rockLayer) / 2;
+		(int y, int style, int[] contain) = loot switch
+		{
+			Loot.Surface => ((int)Main.worldSurface - 50, 0, Array.Empty<int>()),
+			Loot.Underground => (underground, 1, Array.Empty<int>()),
+			Loot.Dungeon => (cavern, 2, new int[] { ItemID.Muramasa, ItemID.CobaltShield, ItemID.AquaScepter, ItemID.BlueMoon, ItemID.MagicMissile, ItemID.Valor, ItemID.Handgun }),
+			Loot.Jungle => (underground, 10, new int[] { ItemID.FeralClaws, ItemID.AnkletoftheWind, ItemID.StaffofRegrowth, ItemID.Boomstick, ItemID.FiberglassFishingPole }),
+			Loot.Ice => (cavern, 11, Array.Empty<int>()),
+			Loot.Desert => (cavern, 10, Array.Empty<int>()),
+			Loot.Mushroom => (cavern, 32, Array.Empty<int>()),
+			Loot.LivingTree => ((int)Main.worldSurface - 50, 12, new int[] { ItemID.LivingWoodWand }),
+			Loot.Water => ((int)Main.worldSurface - 50, 17, new int[] { ItemID.Trident, ItemID.BreathingReed, ItemID.Flipper, ItemID.FloatingTube, ItemID.WaterWalkingBoots }),
+			Loot.Sky => ((int)Main.worldSurface - 50, 13, new int[] { ItemID.ShinyRedBalloon, ItemID.Starfury, ItemID.LuckyHorseshoe, ItemID.CelestialMagnet }),
+			Loot.Pyramid => (underground, 1, new int[] { ItemID.PharaohsMask, ItemID.SandstorminaBottle, ItemID.FlyingCarpet }),
+			Loot.Underworld => (Underworld.Layer + 50, 4, Array.Empty<int>()),
+			_ => (cavern, 1, Array.Empty<int>())
+		};
+		int item = contain.Length == 0 ? ItemID.None : WorldGen.genRand.Next(contain);
+		ushort type = loot == Loot.Desert ? TileID.Containers2 : TileID.Containers;
+		const int x = 50; // At the edge, where no desert or dungeon changes it
+		PreLoot(x, y, ref item, style, ref type, out bool shadowChest, out style, out bool desert, out bool ice, out bool jungle, out bool underworld,
+			out bool water, out bool livingWood, out bool mushroom, out bool dungeon, out bool pyramid, out bool sky);
+		VanillaLoot(x, y, item, type, shadowChest, chestIndex, style, pyramid, water, livingWood, dungeon || loot == Loot.Dungeon, mushroom, desert, ice, jungle,
+			underworld, sky);
+	}
+
 	private static void PreLoot(int x, int y,
 		ref int contain, int style, ref ushort chestTileType,
 		out bool shadowChest, out int outStyle,

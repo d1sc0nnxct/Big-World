@@ -1,5 +1,5 @@
 displayName = (It's a)Big World.
 author = D1SC0NNXCT__
-version = 1.5
+version = 1.6
 homepage = https://github.com/d1sc0nnxct/Big-World
-buildIgnore = Tool\*, Properties\*, *.md, *.user, global.json, changelog.txt, .git*
+buildIgnore = Tool\*, Properties\*, *.md, *.user, global.json, changelog.txt, .git*, Effects\build.ps1

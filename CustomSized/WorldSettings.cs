@@ -23,6 +23,17 @@ public class WorldSettings
 	{
 		orig(self);
 		UIWorldCreation = self;
+		SetDefaultSize();
+		if (BaseX > 0 || BaseY > 0)
+			ApplySize();
+
+		BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator?.Dispose();
+		BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator = new VanillaWorldGenConfigurator();
+		BigWorldMod.Instance.UIChanger.OverhauledWorldGenConfigurator = new OverhauledWorldGenConfigurator();
+	}
+
+	public static void SetDefaultSize()
+	{
 		if (BaseX <= 0 && BaseY <= 0)
 		{
 			SetSizeTo(ModLoader.TryGetMod("CalamityMod", out Mod _)
@@ -35,14 +46,7 @@ public class WorldSettings
 		if (BaseY > 0)
 			Params.SizeY = BaseY;
 		if (BaseX > 0 || BaseY > 0)
-		{
 			Params.ClampSize();
-			ApplySize();
-		}
-
-		BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator?.Dispose();
-		BigWorldMod.Instance.UIChanger.VanillaWorldGenConfigurator = new VanillaWorldGenConfigurator();
-		BigWorldMod.Instance.UIChanger.OverhauledWorldGenConfigurator = new OverhauledWorldGenConfigurator();
 	}
 
 	private static void SetSize(On_UIWorldCreation.orig_ClickSizeOption orig, UIWorldCreation self, UIMouseEvent evt,
@@ -124,8 +128,13 @@ public class WorldSettings
 		}
 	}
 
-	private const int EdgeMarginX = 200;
-	private const int EdgeMarginY = 150;
+	private static void Allocate(int sizeX, int sizeY)
+	{
+		// Servers never use the map, which is 4 of the ~18 bytes per tile. Clients need it even while generating: the
+		// live viewer and World Gen Previewer read it then
+		Main.Map = Main.dedServ ? new WorldMap(8401, 2401) : new WorldMap(sizeX, Math.Min(sizeY, Array.MaxLength / sizeX));
+		GiantWorlds.Allocate(sizeX, sizeY);
+	}
 
 	private static void SetWorldSize(bool applyChosenSize)
 	{
@@ -135,7 +144,15 @@ public class WorldSettings
 			Main.maxTilesY = Params.SizeY;
 		}
 
+		if (!GiantWorlds.Enabled && Math.Max(Main.maxTilesX, Main.maxTilesY) > ushort.MaxValue)
+		{
+			string message = Language.GetTextValue("Mods.BigWorld.InvalidSizes.GiantWorldsOff", Main.maxTilesX, Main.maxTilesY);
+			Utils.ShowFancyErrorMessage(message, 0);
+			throw new Exception(message);
+		}
+
 		WideWorldPoints.Check();
+		GiantWorlds.CheckArea();
 
 		if (8400 < Main.maxTilesX || 2400 < Main.maxTilesY)
 		{
@@ -146,24 +163,30 @@ public class WorldSettings
 			// almost a section of slack. Code that writes a few tiles past the edge (Calamity's Brimstone Crag, other
 			// mods' structures) then crashed only on "round" sizes: the "make the size end in 2" workaround.
 			// Vanilla itself always allocates at least one extra tile (8401 x 2401).
-			int newSizeX = Math.Min(ushort.MaxValue, Math.Max(chunkX * Main.sectionWidth + EdgeMarginX, 8401));
-			int newSizeY = Math.Min(ushort.MaxValue, Math.Max(chunkY * Main.sectionHeight + EdgeMarginY, 2401));
+			int newSizeX = Math.Max(chunkX * Main.sectionWidth + KnownLimits.EdgeMarginX, 8401);
+			int newSizeY = Math.Max(chunkY * Main.sectionHeight + KnownLimits.EdgeMarginY, 2401);
 
-			if (KnownLimits.WillCrashMissingEwe(newSizeX, newSizeY))
+			if (!GiantWorlds.Enabled)
 			{
+				newSizeX = Math.Min(newSizeX, ushort.MaxValue);
+				newSizeY = Math.Min(newSizeY, ushort.MaxValue);
+			}
+
+			try
+			{
+				Allocate(newSizeX, newSizeY);
+			}
+			catch (Exception exception) when ((exception.InnerException ?? exception) is OutOfMemoryException or IOException)
+			{
+				// Some of the tile data has the new size: back to one size for all of it
+				Main.maxTilesX = 8400;
+				Main.maxTilesY = 2400;
+				Allocate(8401, 2401);
 				string message =
 					Language.GetTextValue("Mods.BigWorld.InvalidSizes.TooBigFromRAM", newSizeX, newSizeY);
 				Utils.ShowFancyErrorMessage(message, 0);
 				throw new Exception(message);
 			}
-
-			// Servers never use the map, which is 4 of the ~18 bytes per tile. Clients need it even while generating: the
-			// live viewer and World Gen Previewer read it then
-			Main.Map = Main.dedServ ? new WorldMap(8401, 2401) : new WorldMap(newSizeX, newSizeY);
-
-			ConstructorInfo constructorInfo = typeof(Tilemap).GetConstructor(
-				BindingFlags.NonPublic | BindingFlags.Instance, new[] { typeof(ushort), typeof(ushort) })!;
-			Main.tile = (Tilemap)constructorInfo.Invoke(new object?[] { (ushort)newSizeX, (ushort)newSizeY });
 		}
 
 		int newWidth = Main.maxTilesX / Main.textureMaxWidth + 2;

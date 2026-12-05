@@ -9,6 +9,10 @@ namespace BigWorld.CustomSized;
 /// Large world, spread over all of it, and the areas around players, their beds and the world spawn are updated as
 /// often as in vanilla. Far from them, things grow and spread more slowly. Also Calamity's extra herb growth, which
 /// does the same.
+/// <para />
+/// On every world size, NPCs other mods place for good (saved with the world or never despawning, not counted for
+/// spawns: Starlight River's Loot Wraiths next to chests, Spooky's idle cultists...) wait while no player is near
+/// them. Every NPC goes through every mod's NPC hooks each tick: 75 Loot Wraiths alone took a quarter of a tick.
 /// </summary>
 public class WorldUpdates : ModSystem
 {
@@ -35,13 +39,7 @@ public class WorldUpdates : ModSystem
 		Underground = typeof(WorldGen).GetMethod("UpdateWorld_UndergroundTile", flags)?.CreateDelegate<TileUpdate>();
 		Edit(typeof(WorldGen).GetMethod("UpdateWorld_Inner", flags), "WorldGen.UpdateWorld_Inner");
 		On_WorldGen.UpdateWorld += NearPlayers;
-	}
-
-	public override void PostSetupContent()
-	{
-		if (ModLoader.TryGetMod("CalamityMod", out Mod calamity))
-			Edit(calamity.Code.GetType("CalamityMod.Systems.WorldMiscUpdateSystem")?.GetMethod("HandleTileGrowth",
-				BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic), "Calamity's HandleTileGrowth");
+		IL_Main.DoUpdateInWorld += SleepingNPCs;
 	}
 
 	public override void Unload()
@@ -50,6 +48,58 @@ public class WorldUpdates : ModSystem
 			hook.Dispose();
 		Hooks.Clear();
 		On_WorldGen.UpdateWorld -= NearPlayers;
+		IL_Main.DoUpdateInWorld -= SleepingNPCs;
+	}
+
+	public override void PostSetupContent()
+	{
+		Lasting = new bool[NPCLoader.NPCCount];
+		for (int type = NPCID.Count; type < NPCLoader.NPCCount; type++)
+			if (NPCLoader.GetNPC(type) is { } npc)
+			{
+				Type kind = npc.GetType();
+				Lasting[type] = kind.GetMethod(nameof(ModNPC.NeedSaving), Type.EmptyTypes)?.DeclaringType != typeof(ModNPC) ||
+				                kind.GetMethod(nameof(ModNPC.CheckActive), Type.EmptyTypes)?.DeclaringType != typeof(ModNPC);
+			}
+
+		if (ModLoader.TryGetMod("CalamityMod", out Mod calamity))
+			Edit(calamity.Code.GetType("CalamityMod.Systems.WorldMiscUpdateSystem")?.GetMethod("HandleTileGrowth",
+				BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic), "Calamity's HandleTileGrowth");
+	}
+
+	/// <summary>Modded NPCs that are saved with the world or decide themselves when they despawn</summary>
+	private static bool[] Lasting = Array.Empty<bool>();
+
+	/// <summary>About three screens</summary>
+	private const float Wake = 3000;
+
+	private void SleepingNPCs(ILContext il)
+	{
+		ILCursor cursor = new(il);
+		if (cursor.TryGotoNext(i => i.MatchCallvirt<NPC>(nameof(NPC.UpdateNPC))))
+		{
+			cursor.Remove();
+			cursor.EmitDelegate(UpdateNPC);
+		}
+		else
+			Mod.Logger.Info("Main.DoUpdateInWorld changed, NPCs far from players are not put to sleep");
+	}
+
+	private static void UpdateNPC(NPC npc, int i)
+	{
+		if (!Asleep(npc))
+			npc.UpdateNPC(i);
+	}
+
+	private static bool Asleep(NPC npc)
+	{
+		if (!npc.dontCountMe || npc.townNPC || npc.boss || npc.type >= Lasting.Length || !Lasting[npc.type] ||
+		    !WorldgenSettings.Instance.NearPlayerUpdates)
+			return false;
+		foreach (Player player in Main.player)
+			if (player.active && !player.dead && Vector2.DistanceSquared(player.Center, npc.Center) < Wake * Wake)
+				return false;
+		return true;
 	}
 
 	/// <summary>The rate its random tile updates are counted with is scaled</summary>

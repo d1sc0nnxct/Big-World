@@ -145,6 +145,10 @@ public partial class DungeonPass
 
 		DungeonRoom(GenVars.dungeonX, GenVars.dungeonY, tileType, wallType);
 		(int dX, int dY) = DungeonRoomPos[0];
+		// Halls going up from the first room made a second shaft beside the way up: it starts from the top of the
+		// dungeon near the first room instead
+		if (DungeonLayout.Wanted)
+			(dX, dY) = DungeonLayout.Top(dX, dY, wallType);
 		GenVars.dungeonX = dX;
 		GenVars.dungeonY = dY;
 		DungeonEntranceX = dX;

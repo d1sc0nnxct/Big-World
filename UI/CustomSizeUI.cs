@@ -47,14 +47,13 @@ public class CustomSizeUI : SettingsScreen
 		Add(new ConfigList(nameof(WorldgenSettings.FartherFromSpawn)));
 		Add(new ConfigList(nameof(WorldgenSettings.FlatterSpawn)));
 		Add(new ConfigList(nameof(WorldgenSettings.Multithreaded)));
+		Add(new ConfigList(nameof(WorldgenSettings.GiantWorlds)));
 		Add(new ConfigList(nameof(WorldgenSettings.ZenithEnabler)));
 
 		AddSection(Text("Sections.Size"));
 		AddSizePresets((4200, 1200), (6400, 1800), (8400, 2400), (12600, 3600), (16800, 4800));
-		Add(new ConfigNumberTextBox<int>(nameof(Params.SizeX), 100,
-			ushort.MaxValue / Main.sectionWidth * Main.sectionWidth, LocalizationPath));
-		Add(new ConfigNumberTextBox<int>(nameof(Params.SizeY), 100,
-			ushort.MaxValue / Main.sectionHeight * Main.sectionHeight, LocalizationPath));
+		Add(new ConfigNumberTextBox<int>(nameof(Params.SizeX), 100, KnownLimits.MaxX, LocalizationPath));
+		Add(new ConfigNumberTextBox<int>(nameof(Params.SizeY), 100, KnownLimits.MaxY(100), LocalizationPath));
 		Add(Memory);
 
 		AddSection(Text("Sections.Structures"));
@@ -179,6 +178,8 @@ public class CustomSizeUI : SettingsScreen
 		base.Update(gameTime);
 		if (MemorySize == (Params.SizeX, Params.SizeY))
 			return;
+		if (Params.SizeX > 0)
+			Params.SizeY = Math.Min(Params.SizeY, KnownLimits.MaxY(Params.SizeX));
 		MemorySize = (Params.SizeX, Params.SizeY);
 		long needed = KnownLimits.EstimatedBytes(Params.SizeX, Params.SizeY);
 		long free = KnownLimits.FreeBytes();
@@ -188,11 +189,19 @@ public class CustomSizeUI : SettingsScreen
 
 	protected override void Reset()
 	{
-		(int x, int y) = (Params.SizeX, Params.SizeY);
+		WorldgenSettings settings = WorldgenSettings.Instance;
+		foreach (FieldInfo field in typeof(WorldgenSettings).GetFields())
+			if (field.Name != nameof(WorldgenSettings.NearPlayerUpdates) && // Not on this screen
+			    field.GetCustomAttribute<DefaultValueAttribute>() is { } standard)
+				field.SetValue(settings, standard.Value);
+		settings.KeepVanillaPasses.Clear();
+		settings.HiddenWarnings.Clear();
+		settings.SaveChanges();
+
+		OptionHelper.ClearAll();
 		Params.Wipe();
-		Params.SizeX = x;
-		Params.SizeY = y;
-		Main.MenuUI.SetState(new CustomSizeUI());
+		WorldSettings.SetDefaultSize();
+		Reload();
 	}
 
 	protected override void Back()
@@ -213,20 +222,6 @@ public class CustomSizeUI : SettingsScreen
 		UIState? Next()
 		{
 			return BigWorldMod.Instance.UIChanger.UIWorldCreation;
-		}
-
-		int oldSizeX = Main.tile.Width;
-		int oldSizeY = Main.tile.Height;
-		if (oldSizeX < Params.SizeX || oldSizeY < Params.SizeY)
-		{
-			int newSizeX = Math.Max(Params.SizeX, 8400);
-			int newSizeY = Math.Max(Params.SizeY, 2100);
-
-			if (KnownLimits.WillCrashMissingEwe(newSizeX, newSizeY))
-			{
-				WarningUI.Show("TooBigFromRAM", Prev, Next, newSizeX, newSizeY);
-				return;
-			}
 		}
 
 		if (WorldgenSettings.Instance.FasterWorldgen)

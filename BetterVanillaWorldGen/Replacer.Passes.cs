@@ -34,6 +34,7 @@ public static partial class Replacer
 		TryOverhaulPass(genPasses, "Floating Island Houses", _ => new FloatingHouses());
 		TryOverhaulPass(genPasses, "Surface Ore and Stone", _ => new SurfaceOreAndStone());
 		TryOverhaulPass(genPasses, "Micro Biomes", _ => new MicroBiomes());
+		TryOverhaulPass(genPasses, "Remove Broken Traps", vanilla => new RemoveBrokenTraps((float)(vanilla?.Weight ?? 1)));
 	}
 
 	/// <summary>

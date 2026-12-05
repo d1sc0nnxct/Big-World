@@ -79,6 +79,85 @@ public class WideWorldPoints : ModSystem
 
 		BigWorldMod.Instance.Logger.Info(
 			$"Worlds wider than 32767: {Hooks.Count} vanilla methods read points unsigned ({stopwatch.ElapsedMilliseconds} ms)");
+		stopwatch.Restart();
+		int edited = Hooks.Count;
+		foreach (Mod mod in ModLoader.Mods)
+			if (mod.Code != null)
+				FixTileReads(mod);
+		BigWorldMod.Instance.Logger.Info(
+			$"Worlds wider than 32767: {Hooks.Count - edited} methods of mods read tiles with 32 bit positions ({stopwatch.ElapsedMilliseconds} ms)");
+	}
+
+	/// <summary>
+	/// Mods read the tile under a position with <c>Main.tile[position.ToTileCoordinates16()]</c>: a position past 32767 does
+	/// not fit in 16 bits (past 65535 not even unsigned). Both calls are swapped for their 32 bit versions.
+	/// </summary>
+	private static void FixTileReads(Mod mod)
+	{
+		MethodInfo to16 = typeof(Utils).GetMethod(nameof(Utils.ToTileCoordinates16), new[] { typeof(Vector2) })!;
+		MethodInfo to32 = typeof(Utils).GetMethod(nameof(Utils.ToTileCoordinates), new[] { typeof(Vector2) })!;
+		(MethodInfo from, MethodInfo to)[] reads =
+		{
+			(typeof(Tilemap).GetMethod("get_Item", new[] { typeof(Point16) })!, typeof(Tilemap).GetMethod("get_Item", new[] { typeof(Point) })!),
+			(typeof(Framing).GetMethod(nameof(Framing.GetTileSafely), new[] { typeof(Point16) })!,
+				typeof(Framing).GetMethod(nameof(Framing.GetTileSafely), new[] { typeof(Point) })!)
+		};
+
+		// The mod calls the game's methods through its own tokens
+		Module module = mod.Code.ManifestModule;
+		Dictionary<MethodBase, int> tokens = new();
+		for (int row = 1;; row++)
+		{
+			try
+			{
+				if (module.ResolveMember(0x0A000000 | row) is MethodBase member)
+					tokens.TryAdd(member, 0x0A000000 | row);
+			}
+			catch (ArgumentOutOfRangeException)
+			{
+				break; // Past the last reference
+			}
+			catch (Exception)
+			{
+				// A reference to a mod that is not loaded
+			}
+		}
+
+		if (!tokens.TryGetValue(to16, out int to16Token))
+			return;
+		byte[][] patterns = reads.Where(read => tokens.ContainsKey(read.from))
+			.Select(read => Call(to16Token).Concat(Call(tokens[read.from])).ToArray()).ToArray();
+		if (patterns.Length == 0)
+			return;
+
+		foreach (MethodBase method in Underworld.Find(mod.Code, (_, il) => patterns.Any(pattern => il.AsSpan().IndexOf(pattern) >= 0)))
+		{
+			try
+			{
+				Hooks.Add(new ILHook(method, il =>
+				{
+					ILCursor cursor = new(il);
+					foreach ((MethodInfo from, MethodInfo to) in reads)
+					{
+						cursor.Index = 0;
+						while (cursor.TryGotoNext(i => i.MatchCall(to16), i => i.MatchCall(from)))
+						{
+							cursor.Next!.Operand = il.Import(to32);
+							cursor.Next.Next.Operand = il.Import(to);
+						}
+					}
+				}));
+			}
+			catch (Exception exception)
+			{
+				BigWorldMod.Instance.Logger.Warn($"{mod.Name}: {method.DeclaringType?.Name}.{method.Name} not edited: {exception.Message}");
+			}
+		}
+	}
+
+	private static byte[] Call(int token)
+	{
+		return new byte[] { 0x28, (byte)token, (byte)(token >> 8), (byte)(token >> 16), (byte)(token >> 24) };
 	}
 
 	private static ILHook? Edit(MethodBase method)
